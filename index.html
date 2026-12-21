@@ -689,9 +689,6 @@ textarea.form-control { resize:vertical; min-height:85px; }
 .outlook-preview.warning {color:#a05a17}
 
 /* HISTORIAL */
-.history-filters {display:grid;grid-template-columns:2fr 1.15fr 1fr 1fr;gap:12px}
-.history-filters label {display:block;font-size:12px;font-weight:bold;color:#64748b;margin:0 0 6px}
-.history-filters > div {min-width:0}
 .history-list {display:grid;gap:10px}
 .history-item {background:white;border:1px solid var(--border);border-radius:11px;overflow:hidden}
 .history-item summary {display:flex;align-items:center;gap:14px;padding:17px 18px;list-style:none;cursor:pointer}
@@ -718,18 +715,14 @@ textarea.form-control { resize:vertical; min-height:85px; }
 .history-old {color:#7c4650}
 .history-new {color:#18694c}
 .history-duration {background:#edf6f1;padding:10px 12px;border-radius:7px;color:#18694c;font-size:12px;margin:12px 0 0}
-.history-task-filter {display:flex;gap:8px;align-items:center;margin-top:12px;background:#edf4fc;color:#234e7c;padding:9px 12px;border-radius:7px;font-size:12px;overflow-wrap:anywhere}
-.history-task-filter span {flex:1}
 .history-empty {background:white;border:1px solid var(--border);border-radius:10px;padding:28px 18px;text-align:center;color:#64748b;font-size:14px}
 .history-error {color:#a52a2a;background:#fff2f2}
-@media(max-width:850px) {.history-filters {grid-template-columns:1fr 1fr}}
 @media(max-width:720px) {
   .history-item summary {padding:13px;gap:9px;flex-wrap:wrap}
   .history-main {min-width:150px}
   .history-diff {padding:8px 12px 12px}
   .history-diff-heading,.history-diff-row {grid-template-columns:1fr 1fr;gap:7px}
   .history-diff-heading span:first-child,.history-diff-row strong {grid-column:1/-1}
-  .history-filters {gap:9px}
 }
 
 /* SECCIÓN DE TAREAS COMPLETADAS */
@@ -749,6 +742,24 @@ textarea.form-control { resize:vertical; min-height:85px; }
   .completed-summary-title {font-size:14px}
   .completed-content {padding:10px}
   .completed-summary-count {font-size:11px;padding:4px 8px}
+}
+
+/* HISTORIAL DE UNA TAREA */
+.history-action {color:#46577f;border-color:#dbe1ef;background:#f5f7fc;font-weight:bold}
+.history-action:hover {background:#e8edf7}
+#historyModal {border:0;border-radius:13px;padding:0;width:min(760px,calc(100% - 32px));max-height:calc(100dvh - 32px);color:var(--text);box-shadow:0 20px 70px #0003}
+#historyModal[open] {display:flex;flex-direction:column}
+#historyModal::backdrop {background:#101e32a8}
+#historyModal .modal-header {flex-shrink:0}
+.history-modal-body {padding:18px 22px;overflow:auto;min-height:0;background:#f8fafc}
+.history-modal-task {font-size:17px;color:var(--navy);margin:0 0 8px;overflow-wrap:anywhere}
+.history-modal-body .history-list {margin-top:13px}
+.history-modal-footer {display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid var(--border);flex-shrink:0;background:white;flex-wrap:wrap}
+.history-modal-footer .pagination {margin:0}
+@media(max-width:720px) {
+  #historyModal {width:calc(100% - 20px);max-height:calc(100dvh - 20px)}
+  .history-modal-body {padding:12px}
+  .history-modal-footer {padding:10px 12px}
 }
 </style>
 </head>
@@ -786,7 +797,6 @@ textarea.form-control { resize:vertical; min-height:85px; }
       <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span>Resumen</button>
       <button class="nav-item" data-page="tasks"><span class="nav-icon">☷</span>Tareas</button>
       <button class="nav-item" data-page="calendar"><span class="nav-icon">▣</span>Calendario</button>
-      <button class="nav-item" data-page="history"><span class="nav-icon">◷</span>Historial</button>
       <button class="nav-item" data-page="backup"><span class="nav-icon">▤</span>Copias de seguridad</button>
     </nav>
 
@@ -985,34 +995,6 @@ textarea.form-control { resize:vertical; min-height:85px; }
         </div>
       </section>
 
-      <section class="page-section" id="page-history" hidden>
-        <div class="page-heading"><div><h1>Historial</h1><p>Registro de cambios y evolución de las tareas.</p></div></div>
-        <div class="toolbar">
-          <div class="history-filters">
-            <div><label for="historySearch">Buscar tarea</label><input id="historySearch" type="search" class="filter-control" placeholder="Descripción u observaciones"></div>
-            <div><label for="historyType">Tipo de cambio</label><select id="historyType" class="filter-control">
-              <option value="">Todos los cambios</option>
-              <option>Creada</option><option>Duplicada</option><option>Modificada</option>
-              <option>Completada</option><option>Reabierta</option><option>Cancelada</option><option>Eliminada</option>
-            </select></div>
-            <div><label for="historyFrom">Desde</label><input id="historyFrom" type="date" class="filter-control"></div>
-            <div><label for="historyTo">Hasta</label><input id="historyTo" type="date" class="filter-control"></div>
-          </div>
-          <div id="historyTaskFilter" class="history-task-filter" hidden><span id="historyTaskLabel"></span><button id="historyTaskClear" class="clear-filters" type="button">Quitar filtro</button></div>
-          <div class="toolbar-bottom">
-            <span id="historyCount" class="results-count" role="status">Cargando historial…</span>
-            <button id="historyClear" class="clear-filters" type="button">Limpiar filtros</button>
-          </div>
-        </div>
-        <div id="historyList" class="history-list"></div>
-        <div class="pagination">
-          <button id="historyPrev">Anterior</button>
-          <span id="historyPageInfo">Página 1</span>
-          <button id="historyNext">Siguiente</button>
-        </div>
-        <p class="footer-note">Los cambios se registran desde esta versión de la aplicación. Las tareas anteriores conservan sus datos actuales.</p>
-      </section>
-
       <section class="page-section" id="page-backup" hidden>
         <div class="page-heading"><div><h1>Copias de seguridad</h1><p>Protección y recuperación de tus datos.</p></div></div>
         <div class="section-placeholder">
@@ -1127,6 +1109,27 @@ textarea.form-control { resize:vertical; min-height:85px; }
   </div>
 </dialog>
 
+<!-- HISTORIAL INDIVIDUAL -->
+<dialog id="historyModal" aria-labelledby="historyModalTitle">
+  <div class="modal-header">
+    <h2 id="historyModalTitle">Historial de la tarea</h2>
+    <button id="historyClose" type="button" class="close-modal" aria-label="Cerrar historial">×</button>
+  </div>
+  <div class="history-modal-body">
+    <h3 id="historyTaskName" class="history-modal-task"></h3>
+    <span id="historyCount" class="results-count" role="status">Cargando historial…</span>
+    <div id="historyList" class="history-list"></div>
+  </div>
+  <div class="history-modal-footer">
+    <div class="pagination">
+      <button id="historyPrev" type="button">Anterior</button>
+      <span id="historyPageInfo">Página 1</span>
+      <button id="historyNext" type="button">Siguiente</button>
+    </div>
+    <button id="historyDone" type="button" class="secondary-button">Cerrar</button>
+  </div>
+</dialog>
+
 <!-- PERSONALIZAR AVISO OUTLOOK -->
 <dialog id="outlookModal" aria-labelledby="outlookTitle">
   <div class="modal-header">
@@ -1184,6 +1187,8 @@ import {
   collection,
   doc,
   writeBatch,
+  query,
+  where,
   onSnapshot,
   runTransaction,
   serverTimestamp
@@ -1212,7 +1217,7 @@ let unsubscribeHistory = null;
 let historyLoadState = "idle";
 let historyPage = 1;
 let historyTaskId = null;
-let historyTaskTitle = "";
+let historyRequest=0;
 const historyPageSize = 10;
 let editingVersion = null;
 let currentPage = 1;
@@ -1307,10 +1312,8 @@ onAuthStateChanged(auth, user => {
     $("appScreen").style.display = "block";
     $("sidebarUser").textContent = user.email;
     startTaskListener(user);
-    if (!$("page-history").hidden) startHistoryListener(user);
   } else {
-    stopHistoryListener(true);
-    clearHistoryFilters(false);
+    closeHistoryModal();
     if (unsubscribeTasks) {
       unsubscribeTasks();
       unsubscribeTasks = null;
@@ -1338,7 +1341,6 @@ const pageTitles = {
   dashboard:"Resumen",
   tasks:"Tareas",
   calendar:"Calendario",
-  history:"Historial",
   backup:"Copias de seguridad"
 };
 
@@ -1355,12 +1357,6 @@ function showPage(name) {
 
   if (name === "tasks") renderTasks();
   if (name === "calendar") renderCalendar();
-  if (name === "history") {
-    if (currentUser && !unsubscribeHistory) startHistoryListener(currentUser);
-    renderHistory();
-  } else {
-    stopHistoryListener(false);
-  }
 }
 
 document.querySelectorAll(".nav-item").forEach(button => {
@@ -1553,6 +1549,7 @@ function makeTaskActions(id) {
     makeAction("Editar","edit",id),
     makeAction("Duplicar","duplicate",id),
     makeAction("Outlook","outlook",id,"outlook-action"),
+    makeAction("Historial","history",id,"history-action"),
     makeAction("Eliminar","delete",id,"delete-button")
   );
   return div;
@@ -1700,6 +1697,7 @@ function renderMobileCards(visible,completed=false) {
       makeAction("Editar","edit",task.id),
       makeAction("Duplicar","duplicate",task.id),
       makeAction("Outlook","outlook",task.id,"outlook-action"),
+      makeAction("Historial","history",task.id,"history-action"),
       makeAction("Eliminar","delete",task.id,"delete-button")
     );
     card.append(actions);
@@ -1943,6 +1941,10 @@ async function handleTaskAction(action,id) {
     return;
   }
 
+  if (action === "history") {
+    openHistoryModal(task);
+    return;
+  }
   if (action === "outlook") {
     openOutlookModal(task);
     return;
@@ -2322,44 +2324,38 @@ function makeHistoryEvent(id,type,before,after,sourceId=null) {
   return {tareaId:id,tipo:type,titulo:String((after||before)?.descripcion||"Sin descripción"),
     antes:historySnapshot(before),despues:historySnapshot(after),origenId:sourceId,fecha:serverTimestamp()};
 }
-function stopHistoryListener(clear=false) {
+function stopHistoryListener() {
+  historyRequest++;
   if(unsubscribeHistory) {unsubscribeHistory();unsubscribeHistory=null;}
-  if(clear) {historyEvents=[];historyLoadState="idle";historyPage=1;historyTaskId=null;historyTaskTitle="";renderHistory();}
 }
-function startHistoryListener(user) {
-  stopHistoryListener(false);
-  historyLoadState="loading";renderHistory();
-  unsubscribeHistory=onSnapshot(collection(db,"usuarios",user.uid,"historial"),snapshot=>{
-    if(currentUser?.uid!==user.uid) return;
-    historyEvents=snapshot.docs.map(item=>({...item.data(),id:item.id})).sort((a,b)=>
-      (b.fecha?.toMillis?.()??0)-(a.fecha?.toMillis?.()??0) || a.id.localeCompare(b.id));
+function closeHistoryModal() {
+  stopHistoryListener();
+  historyEvents=[];historyLoadState="idle";historyPage=1;historyTaskId=null;
+  $("historyTaskName").textContent="";
+  $("historyList").replaceChildren();
+  if($("historyModal").open) $("historyModal").close();
+}
+function openHistoryModal(task) {
+  if(!currentUser) return;
+  stopHistoryListener();
+  const uid=currentUser.uid, taskId=task.id, request=historyRequest;
+  historyTaskId=taskId;
+  historyEvents=[];historyLoadState="loading";historyPage=1;
+  $("historyTaskName").textContent=task.descripcion||"Tarea";
+  renderHistory();
+  if(!$("historyModal").open) $("historyModal").showModal();
+
+  // Consulta únicamente los movimientos de esta tarea; no carga todo el historial.
+  const ref=query(collection(db,"usuarios",uid,"historial"),where("tareaId","==",taskId));
+  unsubscribeHistory=onSnapshot(ref,snapshot=>{
+    if(currentUser?.uid!==uid || historyTaskId!==taskId || request!==historyRequest) return;
+    historyEvents=snapshot.docs.map(item=>({...item.data(),id:item.id})).filter(e=>e.tareaId===taskId)
+      .sort((a,b)=>(b.fecha?.toMillis?.()??0)-(a.fecha?.toMillis?.()??0) || a.id.localeCompare(b.id));
     historyLoadState="ready";renderHistory();
   },error=>{
-    if(currentUser?.uid!==user.uid) return;
+    if(currentUser?.uid!==uid || historyTaskId!==taskId || request!==historyRequest) return;
     historyLoadState="error";
     console.error("Error leyendo historial:",error);renderHistory();
-  });
-}
-function clearHistoryFilters(render=true) {
-  for(const id of ["historySearch","historyType","historyFrom","historyTo"]) $(id).value="";
-  historyTaskId=null;historyTaskTitle="";historyPage=1;
-  if(render) renderHistory();
-}
-function historySearchText(value) {
-  return String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
-}
-function filteredHistory() {
-  const search=historySearchText($("historySearch").value.trim()),type=$("historyType").value;
-  const from=$("historyFrom").value,to=$("historyTo").value;
-  return historyEvents.filter(e=>{
-    if(historyTaskId && e.tareaId!==historyTaskId) return false;
-    if(type && e.tipo!==type) return false;
-    const timestamp=e.fecha?.toDate?.();
-    const day=timestamp ? localDate(timestamp):"";
-    if(from && (!day || day<from)) return false;
-    if(to && (!day || day>to)) return false;
-    const haystack=historySearchText([e.titulo,e.antes?.descripcion,e.despues?.descripcion,e.antes?.observaciones,e.despues?.observaciones].join(" "));
-    return !search||haystack.includes(search);
   });
 }
 function historyValue(key,value,recordExists) {
@@ -2415,36 +2411,37 @@ function historyElement(e) {
 }
 function renderHistory() {
   const container=$("historyList");container.replaceChildren();
-  $("historyTaskFilter").hidden=!historyTaskId;
-  $("historyTaskLabel").textContent=historyTaskId?"Historial de: "+historyTaskTitle:"";
-  let filtered=historyLoadState==="ready"?filteredHistory():[];
-  const pages=Math.max(1,Math.ceil(filtered.length/historyPageSize));
+  const events=historyLoadState==="ready"?historyEvents:[];
+  const pages=Math.max(1,Math.ceil(events.length/historyPageSize));
   historyPage=Math.min(Math.max(1,historyPage),pages);
   $("historyPageInfo").textContent="Página "+historyPage+" de "+pages;
   $("historyPrev").disabled=historyPage<=1;
   $("historyNext").disabled=historyPage>=pages;
-  $("historyCount").textContent=historyLoadState==="ready"?filtered.length+" cambio"+(filtered.length===1?"":"s"):
+  $("historyCount").textContent=historyLoadState==="ready"?events.length+" cambio"+(events.length===1?"":"s"):
     historyLoadState==="error"?"Error de lectura":"Cargando historial…";
-  if(!filtered.length) {
+
+  if(!events.length) {
     const empty=document.createElement("div");empty.className="history-empty";
-    if(historyLoadState==="error") {empty.classList.add("history-error");empty.textContent="No se pudo cargar el historial. Comprueba las reglas de Firestore y vuelve a entrar en esta sección.";}
-    else if(historyLoadState==="ready") empty.textContent=historyEvents.length?"No hay cambios que coincidan con los filtros.":"Todavía no hay cambios registrados. Crea o modifica una tarea para empezar.";
+    if(historyLoadState==="error") {empty.classList.add("history-error");empty.textContent="No se pudo cargar el historial. Comprueba los permisos y vuelve a abrirlo.";}
+    else if(historyLoadState==="ready") empty.textContent="No hay cambios registrados para esta tarea. Solo se muestran los cambios desde la incorporación del historial.";
     else empty.textContent="Cargando historial…";
     container.append(empty);return;
   }
-  filtered.slice((historyPage-1)*historyPageSize,historyPage*historyPageSize).forEach(e=>container.append(historyElement(e)));
+  events.slice((historyPage-1)*historyPageSize,historyPage*historyPageSize).forEach((e,i)=>{
+    const card=historyElement(e);
+    // Muestra el cambio más reciente de cada página sin exigir otro clic.
+    card.open=i===0;
+    container.append(card);
+  });
 }
-for(const id of ["historySearch","historyType","historyFrom","historyTo"]) $(id).addEventListener("input",()=>{historyPage=1;renderHistory();});
-$("historyClear").addEventListener("click",()=>clearHistoryFilters());
-$("historyTaskClear").addEventListener("click",()=>{historyTaskId=null;historyTaskTitle="";historyPage=1;renderHistory();});
 $("historyPrev").addEventListener("click",()=>{historyPage--;renderHistory();});
 $("historyNext").addEventListener("click",()=>{historyPage++;renderHistory();});
+$("historyClose").addEventListener("click",closeHistoryModal);
+$("historyDone").addEventListener("click",closeHistoryModal);
+$("historyModal").addEventListener("close",()=>{if(!$("historyModal").open) closeHistoryModal();});
 $("detailHistory").addEventListener("click",()=>{
   const task=tasks.find(t=>t.id===detailTaskId);
-  if(!task)return;
-  $("detailModal").close();
-  clearHistoryFilters(false);historyTaskId=task.id;historyTaskTitle=task.descripcion||"Tarea";
-  showPage("history");
+  if(task) openHistoryModal(task);
 });
 
 // INICIO
