@@ -1093,6 +1093,54 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   *,*::before,*::after {scroll-behavior:auto!important;transition:none!important}
 }
 
+/* FASE 4 — Subtareas y seguimiento */
+.follow-section {min-width:0;border:1px solid var(--border);border-radius:13px;padding:14px;background:#fbfcfe}
+.follow-section+ .follow-section {margin-top:14px}
+.follow-add {display:flex;align-items:center;gap:8px;min-width:0}
+.follow-add .form-control {flex:1;min-width:0}
+.follow-add button {flex:none;font-size:12px;padding:10px 12px}
+.subtask-list {display:grid;gap:7px;margin:12px 0}
+.subtask-list:empty {display:none}
+.subtask-row {display:flex;align-items:center;gap:9px;padding:8px 9px;background:white;border:1px solid var(--border);border-radius:9px;min-width:0}
+.subtask-row input[type=checkbox] {width:18px;height:18px;accent-color:var(--green);flex:none;margin:0}
+.subtask-text,.subtask-text-input {flex:1;min-width:0;font-size:13px;overflow-wrap:anywhere;white-space:break-spaces;color:var(--text)}
+.subtask-text-input {width:100%;border:0;background:transparent;padding:5px 3px;border-radius:4px}
+.subtask-row.done .subtask-text,.subtask-row.done .subtask-text-input {text-decoration:line-through;color:#607b6f}
+.subtask-row.done {background:#f2f8f4;border-color:#d6e5db}
+.subtask-row .action-button {flex:0 0 34px;width:34px;height:34px}
+.follow-summary {display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;background:#f3f7fa;border:1px solid #e0e8ef;border-radius:9px;padding:7px 9px;margin:8px 0 0;max-width:100%;font-size:11px;color:#405b72;font-weight:600;text-align:left;min-width:0}
+.follow-summary:hover {background:#e8f1f8;border-color:#b3c9df}
+.follow-mini-track {width:58px;height:6px;border-radius:10px;background:#dde6ec;overflow:hidden}
+.follow-mini-fill {display:block;height:100%;background:#23866b;border-radius:10px}
+.follow-summary-comments {display:flex;align-items:center;gap:4px}
+.follow-summary-comments .ui-icon {width:14px;height:14px}
+#followModal {border:0;border-radius:17px;padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);color:var(--text);box-shadow:0 20px 70px #0003}
+#followModal[open] {display:flex;flex-direction:column}
+#followModal::backdrop {background:#101e32a8}
+#followModal .modal-header,#followModal .modal-footer {flex-shrink:0}
+.follow-body {padding:19px 22px;overflow:auto;min-height:0}
+.follow-body h3 {color:var(--navy);margin:0 0 15px;overflow-wrap:anywhere;font-size:17px}
+.follow-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.follow-heading h4 {margin:0;color:var(--navy-dark);font-size:14px}
+.follow-heading span {color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
+.follow-empty {color:var(--muted);font-size:12px;margin:4px 0;text-align:center;padding:11px 6px}
+.follow-comments {display:grid;gap:9px;margin:12px 0;max-height:320px;overflow:auto}
+.follow-comment {border:1px solid var(--border);background:white;border-radius:9px;padding:12px}
+.follow-comment time {font-size:11px;color:#61758c;font-weight:600}
+.follow-comment-text {font-size:13px;white-space:break-spaces;overflow-wrap:anywhere;margin-top:6px}
+.follow-label {font-size:12px;font-weight:600;color:var(--navy);display:block;margin-bottom:5px}
+.follow-comment-footer {display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:8px}
+.follow-comment-footer button {font-size:12px}
+@media(max-width:720px) {
+  .follow-body {padding:12px}
+  .follow-section {padding:10px}
+  .follow-heading h4 {font-size:13px}
+  .follow-add button {padding:9px}
+  .subtask-row .action-button {flex-basis:40px;width:40px;height:40px}
+  .task-card-actions {justify-content:flex-start}
+  .follow-summary {min-height:36px}
+}
+
 @media print {
   @page {size:A4 landscape;margin:12mm}
   html,body {background:white!important;color:#111!important;font:10pt Arial,sans-serif}
@@ -1106,12 +1154,27 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   #printArea th {background:#e8eef5!important;color:#18365b;print-color-adjust:exact}
   #printArea thead {display:table-header-group}
   #printArea tr {break-inside:avoid}
+  #printArea .report-followup-title {break-after:avoid;margin-top:8mm}
+  #printArea .report-task-group {margin:4mm 0 6mm}
+  #printArea .report-task-heading {font-size:11pt;color:#18365b;background:#e8eef5!important;print-color-adjust:exact;padding:2.5mm 3mm;border-left:3px solid #18365b;margin:0 0 2mm;break-after:avoid;overflow-wrap:anywhere;white-space:pre-wrap}
+  #printArea .report-task-heading .report-task-state {font-size:8.5pt;font-weight:normal;color:#52647a;display:block;margin-top:1mm}
+  #printArea .report-follow-section {margin:2mm 0 3mm 7mm;padding-left:3mm;border-left:1px solid #c9d4df}
+  #printArea .report-follow-section h4 {font-size:10pt;color:#18365b;margin:0 0 1.5mm;break-after:avoid}
+  #printArea .report-follow-list {list-style:none;padding:0;margin:0}
+  #printArea .report-follow-list li {margin:0;padding:1.6mm 0 1.6mm 1mm;border-bottom:1px solid #e0e5eb;break-inside:avoid;white-space:pre-wrap;overflow-wrap:anywhere}
+  #printArea .report-follow-list li:last-child {border-bottom:0}
+  #printArea .report-subtask-item {display:table;width:100%;table-layout:fixed}
+  #printArea .report-subtask-marker,#printArea .report-subtask-text {display:table-cell;vertical-align:top}
+  #printArea .report-subtask-marker {width:23mm;font-size:8.5pt;font-weight:bold;color:#6b512b}
+  #printArea .report-subtask-item.is-done .report-subtask-marker {color:#23744f}
+  #printArea .report-comment-date {display:block;font-size:8.5pt;font-weight:bold;color:#52647a;margin-bottom:1mm}
+  #printArea .report-comment-text {display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 }
 </style>
 </head>
 
 <body>
-<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m2-4h3m-3 6h3"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 9 1.4 1.4 2.4-2.5m-3.8 7 1.4 1.4 2.4-2.5M13 9h5m-5 6h5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3.5 8 3.5s8-1.8 8-3.5v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c4-3 8 3 14 0v11c-6 3-10-3-14 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-.8L20 7l-4-4L4 15zM13.5 5.5l4 4M4 20h16"/></symbol><symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-outlook" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v6m-3-3h6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v5h5M8 13h8m-8 4h8"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></symbol><symbol id="i-density" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol></defs></svg>
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m2-4h3m-3 6h3"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 9 1.4 1.4 2.4-2.5m-3.8 7 1.4 1.4 2.4-2.5M13 9h5m-5 6h5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3.5 8 3.5s8-1.8 8-3.5v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c4-3 8 3 14 0v11c-6 3-10-3-14 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-.8L20 7l-4-4L4 15zM13.5 5.5l4 4M4 20h16"/></symbol><symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-outlook" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v6m-3-3h6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v5h5M8 13h8m-8 4h8"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></symbol><symbol id="i-density" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-follow" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 13h8m-8 7 3-3h13v-4h-5"/><path d="m15 17 2 2 4-4"/></symbol></defs></svg>
 
 <!-- ACCESO -->
 <section id="loginScreen" class="login-screen">
@@ -1249,7 +1312,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
         <div class="toolbar">
           <div class="search-row">
             <div class="search-field"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-search"></use></svg>
-            <input id="searchInput" class="search-input" type="search" placeholder="Buscar por descripción u observaciones..." aria-label="Buscar tareas"></div>
+            <input id="searchInput" class="search-input" type="search" placeholder="Buscar tareas, observaciones o seguimiento..." aria-label="Buscar tareas"></div>
           </div>
           <div class="quick-filters" role="group" aria-label="Filtros rápidos del listado principal">
             <button type="button" data-quick-filter="all" aria-pressed="true">Todas</button>
@@ -1408,7 +1471,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <div class="backup-mark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-printer"></use></svg></div><h2>Informe imprimible / PDF</h2>
             <p>Genera un informe de las tareas. Utiliza la opción «Guardar como PDF» de la ventana de impresión.</p>
             <label><span class="backup-form-label">Estado de las tareas</span><select id="printStatus" class="filter-control">
-              <option value="">Todas las tareas</option><option>Pendiente</option><option>En curso</option><option>Bloqueada</option><option>Completada</option><option>Cancelada</option>
+              <option value="activas" selected>Activas (todas salvo completadas)</option><option value="">Todas las tareas</option><option>Pendiente</option><option>En curso</option><option>Bloqueada</option><option>Completada</option><option>Cancelada</option>
             </select></label>
             <button type="button" id="backupPrint" class="secondary-button">Imprimir / Guardar PDF</button>
           </article>
@@ -1476,6 +1539,12 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <textarea id="taskObservations" class="form-control" maxlength="3000" placeholder="Información adicional..."></textarea>
           </div>
 
+          <div class="form-group full follow-section">
+            <label for="draftSubtaskInput">Subtareas (opcionales)</label>
+            <div class="follow-add"><input id="draftSubtaskInput" class="form-control" maxlength="250" placeholder="Añadir un paso de la tarea"><button type="button" class="secondary-button" id="draftSubtaskAdd">Añadir</button></div>
+            <div id="draftSubtasks" class="subtask-list"></div>
+            <div class="form-help">Marca los pasos terminados. Se guardarán junto con la tarea.</div>
+          </div>
           <div class="form-group full">
             <label for="taskReminder">Fecha y hora del aviso</label>
             <input id="taskReminder" class="form-control" type="datetime-local">
@@ -1516,11 +1585,32 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   </div>
   <div id="detailContent" class="detail-content"></div>
   <div class="modal-footer">
+    <button id="detailFollow" type="button" class="secondary-button">Seguimiento</button>
     <button id="detailHistory" type="button" class="secondary-button">Historial</button>
     <button id="detailOutlook" type="button" class="secondary-button outlook-action">Outlook</button>
     <button id="detailDelete" type="button" class="secondary-button detail-delete">Eliminar</button>
     <button id="detailEdit" type="button" class="primary-button">Editar</button>
   </div>
+</dialog>
+
+<!-- SEGUIMIENTO DE TAREA -->
+<dialog id="followModal" aria-labelledby="followTitle">
+  <div class="modal-header"><h2 id="followTitle">Seguimiento de tarea</h2><button id="followClose" type="button" class="close-modal" aria-label="Cerrar seguimiento">×</button></div>
+  <div class="follow-body">
+    <h3 id="followTaskName"></h3>
+    <section class="follow-section"><div class="follow-heading"><h4>Subtareas</h4><span id="followProgressText"></span></div>
+      <div id="followTrack" class="progress-track" role="progressbar" aria-label="Progreso de subtareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="followProgress" class="progress-fill"></div></div>
+      <div id="followSubtasks" class="subtask-list"></div>
+      <label class="visually-hidden" for="followSubtaskInput">Nueva subtarea</label><div class="follow-add"><input id="followSubtaskInput" class="form-control" maxlength="250" placeholder="Nueva subtarea"><button type="button" id="followSubtaskAdd" class="secondary-button">Añadir</button></div>
+    </section>
+    <section class="follow-section"><div class="follow-heading"><h4>Comentarios de seguimiento</h4><span id="followCommentCount"></span></div>
+      <div id="followComments" class="follow-comments"></div>
+      <label class="follow-label" for="followCommentInput">Nuevo comentario</label><textarea id="followCommentInput" class="form-control" maxlength="1000" placeholder="Describe el avance, respuesta recibida o siguiente paso..."></textarea>
+      <div class="follow-comment-footer"><span id="followCommentLength" class="form-help">0 / 1000</span><button type="button" id="followCommentAdd" class="primary-button">Añadir comentario</button></div>
+    </section>
+    <div id="followError" class="modal-error" role="alert"></div>
+  </div>
+  <div class="modal-footer"><button id="followDone" type="button" class="secondary-button">Cerrar</button></div>
 </dialog>
 
 <!-- HISTORIAL INDIVIDUAL -->
@@ -1657,6 +1747,10 @@ let historyTaskId = null;
 let historyRequest=0;
 const historyPageSize = 10;
 let editingVersion = null;
+let draftSubtasks=[];
+let followupTaskId=null;
+let followSaving=false;
+const MAX_SUBTASKS=50, MAX_COMMENTS=50;
 let quickFilter = "all";
 let taskView = "list";
 let compactMode = false;
@@ -1835,7 +1929,7 @@ onAuthStateChanged(auth, user => {
   } else {
     taskListenerGeneration++;syncMetadata=null;syncListenerError=false;syncWriteCount=0;syncLastServer=null;renderSyncIndicator();clearToasts();
     resetBackupSession();
-    closeHistoryModal();
+    closeHistoryModal();closeFollowModal(true);
     if (unsubscribeTasks) {
       unsubscribeTasks();
       unsubscribeTasks = null;
@@ -1916,6 +2010,7 @@ function startTaskListener(user) {
     renderTasks();
     renderCalendar();
     if ($("detailModal").open) refreshDetail();
+    if ($("followModal").open) refreshFollowModal();
     if ($("outlookModal").open && !tasks.some(t=>t.id===outlookTaskId)) $("outlookModal").close();
   }, error => {
     if(generation!==taskListenerGeneration||currentUser?.uid!==user.uid)return;
@@ -2118,7 +2213,8 @@ function getFilteredTasks(completed=false) {
     const description = String(task.descripcion || "").toLowerCase();
     const observations = String(task.observaciones || "").toLowerCase();
 
-    if (search && !description.includes(search) && !observations.includes(search)) return false;
+    const followText=[...normalizedSubtasks(task.subtareas),...normalizedComments(task.comentarios)].map(x=>x.texto).join("\n").toLowerCase();
+    if (search && !description.includes(search) && !observations.includes(search) && !followText.includes(search)) return false;
     if (!completed && status && task.estado !== status) return false;
     if (priority && task.importancia !== priority) return false;
     if (from && (!task.fechaLimite || task.fechaLimite < from)) return false;
@@ -2174,6 +2270,7 @@ function makeTaskActions(id) {
     makeAction("Editar","edit",id),
     makeAction("Duplicar","duplicate",id),
     makeAction("Outlook","outlook",id,"outlook-action"),
+    makeAction("Seguimiento","follow",id,"history-action"),
     makeAction("Historial","history",id,"history-action"),
     makeAction("Eliminar","delete",id,"delete-button")
   );
@@ -2246,6 +2343,7 @@ function renderTaskGroup(completed) {
       descriptionCell.append(observation);
     }
 
+    const progress=makeFollowSummary(task);if(progress)descriptionCell.append(progress);
     const dateCell = document.createElement("td");
     dateCell.append(makeDueDisplay(task));
     if (completed) {
@@ -2356,12 +2454,14 @@ function buildTaskCard(task,completed=false,kanban=false) {
       card.append(obs);
     }
 
+    const progress=makeFollowSummary(task);if(progress)card.append(progress);
     const actions = document.createElement("div");
     actions.className = "task-card-actions";
     actions.append(
       makeAction("Editar","edit",task.id),
       makeAction("Duplicar","duplicate",task.id),
       makeAction("Outlook","outlook",task.id,"outlook-action"),
+      makeAction("Seguimiento","follow",task.id,"history-action"),
       makeAction("Historial","history",task.id,"history-action"),
       makeAction("Eliminar","delete",task.id,"delete-button")
     );
@@ -2568,6 +2668,51 @@ $("completedNext").addEventListener("click",()=> {
 
 // ABRIR Y CERRAR MODAL
 
+// Los datos se guardan en la propia tarea, sin nuevas colecciones.
+function normalizedSubtasks(value){
+  return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.texto==="string").map(x=>({id:x.id,texto:x.texto,hecha:x.hecha===true})):[];
+}
+function normalizedComments(value){
+  return Array.isArray(value)?value.filter(x=>x&&typeof x.id==="string"&&typeof x.texto==="string"&&typeof x.fecha==="string").map(x=>({id:x.id,texto:x.texto,fecha:x.fecha})):[];
+}
+function newItemId(){return globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);}
+function followMetrics(task){
+  const subs=normalizedSubtasks(task.subtareas),comments=normalizedComments(task.comentarios);
+  const done=subs.filter(x=>x.hecha).length;
+  return {total:subs.length,done,percent:subs.length?Math.round(done/subs.length*100):0,comments:comments.length};
+}
+function makeFollowSummary(task){
+  const m=followMetrics(task);if(!m.total&&!m.comments)return null;
+  const wrap=document.createElement("button");wrap.type="button";wrap.className="follow-summary";
+  wrap.dataset.action="follow";wrap.dataset.id=task.id;wrap.title="Abrir seguimiento";
+  wrap.setAttribute("aria-label","Seguimiento: "+m.done+" de "+m.total+" subtareas; "+m.comments+" comentarios");
+  if(m.total){const label=document.createElement("span");label.className="follow-summary-label";label.textContent=m.done+"/"+m.total+" subtareas";
+    const track=document.createElement("span");track.className="follow-mini-track";const fill=document.createElement("span");fill.className="follow-mini-fill";fill.style.width=m.percent+"%";track.append(fill);wrap.append(label,track);}
+  if(m.comments){const label=document.createElement("span");label.className="follow-summary-comments";label.append(makeUiIcon("follow"),document.createTextNode(m.comments+" comentario"+(m.comments===1?"":"s")));wrap.append(label);}
+  return wrap;
+}
+function subtaskRow(item,onToggle,onRemove,onEdit){
+  const row=document.createElement("div");row.className="subtask-row"+(item.hecha?" done":"");
+  const check=document.createElement("input");check.type="checkbox";check.checked=item.hecha;check.setAttribute("aria-label","Completar "+item.texto);
+  check.addEventListener("change",()=>onToggle(check.checked));
+  let text;
+  if(onEdit){text=document.createElement("input");text.type="text";text.className="subtask-text-input";text.maxLength=250;text.value=item.texto;text.setAttribute("aria-label","Descripción de subtarea");text.addEventListener("input",()=>onEdit(text.value));}
+  else {text=document.createElement("span");text.className="subtask-text";text.textContent=item.texto;}
+  const remove=document.createElement("button");remove.type="button";remove.className="action-button delete-button";remove.title="Eliminar subtarea";remove.setAttribute("aria-label","Eliminar subtarea "+item.texto);remove.append(makeUiIcon("delete"));remove.addEventListener("click",onRemove);
+  row.append(check,text,remove);return row;
+}
+function renderDraftSubtasks(){
+  const root=$("draftSubtasks");root.replaceChildren();
+  draftSubtasks.forEach(item=>root.append(subtaskRow(item,checked=>{item.hecha=checked;renderDraftSubtasks();},()=>{draftSubtasks=draftSubtasks.filter(x=>x.id!==item.id);renderDraftSubtasks();},text=>{item.texto=text;})));
+  $("draftSubtaskAdd").disabled=draftSubtasks.length>=MAX_SUBTASKS;
+}
+function addDraftSubtask(){
+  const input=$("draftSubtaskInput"),texto=input.value.trim();
+  if(!texto||busy||draftSubtasks.length>=MAX_SUBTASKS)return;
+  draftSubtasks.push({id:newItemId(),texto,hecha:false});input.value="";renderDraftSubtasks();input.focus();
+}
+$("draftSubtaskAdd").addEventListener("click",addDraftSubtask);
+$("draftSubtaskInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addDraftSubtask();}});
 function openModal(task=null,duplicate=false) {
   editingTaskId = task && !duplicate ? task.id : null;
   editingVersion = task && !duplicate ? (task.version || 1) : null;
@@ -2590,6 +2735,8 @@ function openModal(task=null,duplicate=false) {
   $("taskStatus").value = duplicate ? "Pendiente" : task ? task.estado : "Pendiente";
   $("taskPriority").value = task ? task.importancia : "Media";
   $("taskObservations").value = task ? (task.observaciones || "") : "";
+  draftSubtasks=normalizedSubtasks(task?.subtareas).map(item=>duplicate?{id:newItemId(),texto:item.texto,hecha:false}:item);
+  $("draftSubtaskInput").value="";renderDraftSubtasks();
   $("taskReminder").value = duplicate ? "" : task ? (task.fechaAviso || "") : "";
   $("taskAdvance").value = duplicate ? "0" : task ? String(task.anticipacionMinutos ?? 0) : "0";
 
@@ -2605,6 +2752,7 @@ function closeModal(force=false) {
   editingTaskId = null;
   editingVersion = null;
   duplicateSourceId = null;
+  draftSubtasks=[];renderDraftSubtasks();
   $("taskForm").reset();
   $("formError").textContent = "";
 }
@@ -2620,6 +2768,101 @@ document.addEventListener("keydown",event => {
   if (event.key === "Escape" && !$("taskModal").hidden) closeModal();
 });
 
+
+// SEGUIMIENTO DIRECTO
+function openFollowModal(task){
+  followupTaskId=task.id;
+  $("followSubtaskInput").value="";$("followCommentInput").value="";$("followError").textContent="";
+  refreshFollowModal();
+  if(!$("followModal").open)$("followModal").showModal();
+}
+function closeFollowModal(force=false){
+  if(followSaving&&force!==true)return;
+  if(force!==true&&$("followModal").open&&($("followCommentInput").value.trim()||$("followSubtaskInput").value.trim())&&!confirm("Hay texto sin guardar. ¿Cerrar el seguimiento?"))return;
+  followupTaskId=null;
+  if($("followModal").open)$("followModal").close();
+  $("followSubtaskInput").value="";$("followCommentInput").value="";
+}
+function refreshFollowModal(){
+  const task=tasks.find(t=>t.id===followupTaskId);
+  if(!task){closeFollowModal(true);return;}
+  $("followTaskName").textContent=task.descripcion||"Tarea";
+  const subs=normalizedSubtasks(task.subtareas),comments=normalizedComments(task.comentarios),m=followMetrics(task);
+  $("followProgressText").textContent=m.done+" / "+m.total+" completadas";
+  $("followProgress").style.width=m.percent+"%";$("followTrack").setAttribute("aria-valuenow",m.percent);
+  $("followCommentCount").textContent=comments.length+" / "+MAX_COMMENTS;
+  $("followCommentLength").textContent=$("followCommentInput").value.length+" / 1000";
+  const subRoot=$("followSubtasks");subRoot.replaceChildren();
+  if(!subs.length){const empty=document.createElement("p");empty.className="follow-empty";empty.textContent="Aún no hay subtareas.";subRoot.append(empty);}
+  for(const item of subs){
+    const row=subtaskRow(item,checked=>{refreshFollowModal();applyFollowChange({type:"toggle",id:item.id,checked});},()=>{if(confirm("¿Eliminar esta subtarea?"))applyFollowChange({type:"remove",id:item.id});});
+    row.querySelectorAll("input,button").forEach(el=>el.disabled=followSaving);subRoot.append(row);
+  }
+  const commentsRoot=$("followComments");commentsRoot.replaceChildren();
+  if(!comments.length){const empty=document.createElement("p");empty.className="follow-empty";empty.textContent="Aún no hay comentarios de seguimiento.";commentsRoot.append(empty);}
+  for(const item of [...comments].reverse()){
+    const article=document.createElement("article");article.className="follow-comment";
+    const date=document.createElement("time");date.dateTime=item.fecha;const d=new Date(item.fecha);date.textContent=Number.isFinite(d.getTime())?d.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"Fecha no disponible";
+    const body=document.createElement("div");body.className="follow-comment-text";body.textContent=item.texto;
+    article.append(date,body);commentsRoot.append(article);
+  }
+  $("followSubtaskAdd").disabled=followSaving||subs.length>=MAX_SUBTASKS;
+  $("followCommentAdd").disabled=followSaving||comments.length>=MAX_COMMENTS;
+  $("followClose").disabled=$("followDone").disabled=followSaving;
+  $("followSubtaskInput").disabled=$("followCommentInput").disabled=followSaving;
+}
+function applyFollowOperation(current,op){
+  let subs=normalizedSubtasks(current.subtareas),comments=normalizedComments(current.comentarios);
+  if(op.type==="add"){
+    if(subs.length>=MAX_SUBTASKS)throw new Error("Máximo de 50 subtareas por tarea.");
+    if(!op.item.texto.trim()||op.item.texto.length>250)throw new Error("Subtarea no válida.");
+    if(!subs.some(x=>x.id===op.item.id))subs.push(op.item);
+  }else if(op.type==="toggle"||op.type==="remove"){
+    const item=subs.find(x=>x.id===op.id);if(!item)throw new Error("La subtarea ya no existe.");
+    if(op.type==="toggle")item.hecha=op.checked===true;
+    else subs=subs.filter(x=>x.id!==op.id);
+  }else if(op.type==="comment"){
+    if(comments.length>=MAX_COMMENTS)throw new Error("Máximo de 50 comentarios por tarea.");
+    if(!op.item.texto.trim()||op.item.texto.length>1000)throw new Error("Comentario no válido.");
+    if(!comments.some(x=>x.id===op.item.id))comments.push(op.item);
+  }else throw new Error("Operación de seguimiento no válida.");
+  return {subtareas:subs,comentarios:comments};
+}
+async function applyFollowChange(op){
+  if(!currentUser||busy||!followupTaskId)return;
+  const id=followupTaskId,uid=currentUser.uid,task=tasks.find(t=>t.id===id);
+  if(!task)return;
+  const expected=task.version||1;
+  busy=true;followSaving=true;beginSyncWrite();$("followError").textContent="";refreshFollowModal();
+  try{
+    const ref=doc(db,"usuarios",uid,"tareas",id);
+    const hist=doc(collection(db,"usuarios",uid,"historial"));
+    await runTransaction(db,async tx=>{
+      const snap=await tx.get(ref);if(!snap.exists())throw new Error("La tarea ya no existe.");
+      const current=snap.data();if((current.version||1)!==expected)throw new Error("La tarea cambió en otro dispositivo. Revisa los datos y vuelve a intentarlo.");
+      const changes=applyFollowOperation(current,op);
+      const next={...current,...changes};
+      if(!historyChanges(historySnapshot(current),historySnapshot(next)).length)return;
+      tx.update(ref,{...changes,version:expected+1,actualizacion:serverTimestamp()});
+      tx.set(hist,makeHistoryEvent(id,op.type==="comment"?"Comentario": "Subtareas",current,next));
+    });
+    if(currentUser?.uid===uid&&followupTaskId===id){
+      if(op.type==="add")$("followSubtaskInput").value="";
+      if(op.type==="comment")$("followCommentInput").value="";
+      notify(op.type==="comment"?"Comentario guardado.":"Subtareas guardadas.","success");
+    }
+  }catch(error){if(currentUser?.uid===uid&&followupTaskId===id){$("followError").textContent=error.message||"No se pudo guardar.";notify($("followError").textContent,"error");}}
+  finally{busy=false;followSaving=false;endSyncWrite();if($("followModal").open)refreshFollowModal();}
+}
+function addFollowSubtask(){const text=$("followSubtaskInput").value.trim();if(text)applyFollowChange({type:"add",item:{id:newItemId(),texto:text,hecha:false}});}
+$("followSubtaskAdd").addEventListener("click",addFollowSubtask);
+$("followSubtaskInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addFollowSubtask();}});
+$("followCommentInput").addEventListener("input",()=>{$("followCommentLength").textContent=$("followCommentInput").value.length+" / 1000";});
+$("followCommentAdd").addEventListener("click",()=>{const text=$("followCommentInput").value;if(text.trim())applyFollowChange({type:"comment",item:{id:newItemId(),texto:text,fecha:new Date().toISOString()}});});
+$("followClose").addEventListener("click",()=>closeFollowModal());
+$("followDone").addEventListener("click",()=>closeFollowModal());
+$("followModal").addEventListener("cancel",event=>{event.preventDefault();closeFollowModal();});
+$("detailContent").addEventListener("click",event=>{const b=event.target.closest('button[data-action="follow"]');if(b){const task=tasks.find(t=>t.id===b.dataset.id);if(task){$("detailModal").close();openFollowModal(task);}}});
 
 // GUARDAR NUEVA TAREA O EDITAR
 
@@ -2653,6 +2896,12 @@ $("taskForm").addEventListener("submit",async event => {
     return;
   }
 
+  if($("draftSubtaskInput").value.trim()){
+    if(draftSubtasks.length>=MAX_SUBTASKS){$("formError").textContent="Máximo de 50 subtareas.";return;}
+    addDraftSubtask();
+  }
+  if(draftSubtasks.some(x=>!x.texto.trim())){$("formError").textContent="Escribe una descripción para cada subtarea o elimina la fila vacía.";return;}
+  const subtareas=draftSubtasks.map(x=>({...x,texto:x.texto.trim()}));
   const saveButton = $("saveTaskButton");
   busy = true;beginSyncWrite();
   const wasEditing=!!editingTaskId;
@@ -2673,6 +2922,7 @@ $("taskForm").addEventListener("submit",async event => {
       estado:status,
       importancia:priority,
       observaciones:$("taskObservations").value,
+      subtareas,comentarios:[],
       fechaAviso:reminder || null,
       anticipacionMinutos:advance,
       fechaFinalizacion:status === "Completada"
@@ -2713,7 +2963,7 @@ $("taskForm").addEventListener("submit",async event => {
           throw new Error("CONFLICT");
         }
 
-        const nextData = {...data,
+        const nextData = {...data,comentarios:normalizedComments(current.comentarios),
           fechaFinalizacion: data.estado === "Completada"
             ? (current.estado === "Completada" && current.fechaFinalizacion ? current.fechaFinalizacion : data.fechaFinalizacion)
             : null
@@ -2787,6 +3037,7 @@ async function handleTaskAction(action,id) {
     return;
   }
 
+  if (action === "follow") {openFollowModal(task);return;}
   if (action === "history") {
     openHistoryModal(task);
     return;
@@ -3001,12 +3252,14 @@ function refreshDetail() {
   field("Finalización",task.fechaFinalizacion ? new Date(task.fechaFinalizacion).toLocaleString("es-ES") : "—");
   field("Observaciones",task.observaciones || "Sin observaciones",true);
   content.append(title,badges,fields);
+  const progress=makeFollowSummary(task);if(progress)content.append(progress);
   return true;
 }
 function openDetail(id) {
   detailTaskId=id;
   if (refreshDetail() && !$("detailModal").open) $("detailModal").showModal();
 }
+$("detailFollow").addEventListener("click",()=>{const task=tasks.find(t=>t.id===detailTaskId);if(task){$("detailModal").close();openFollowModal(task);}});
 $("detailClose").addEventListener("click",()=>$("detailModal").close());
 $("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal")) $("detailModal").close();});
 $("detailEdit").addEventListener("click",()=>{
@@ -3135,22 +3388,24 @@ $("detailOutlook").addEventListener("click",()=>handleTaskAction("outlook",detai
 const historyFields=[
   ["descripcion","Descripción"],["fechaAsignacion","Fecha de asignación"],
   ["fechaLimite","Fecha límite"],["estado","Estado"],["importancia","Importancia"],
-  ["observaciones","Observaciones"],["fechaAviso","Fecha y hora del aviso"],
+  ["observaciones","Observaciones"],["subtareas","Subtareas"],["comentarios","Comentarios"],["fechaAviso","Fecha y hora del aviso"],
   ["anticipacionMinutos","Antelación del aviso"],["fechaFinalizacion","Fecha de finalización"]
 ];
 const historyClass={Creada:"created",Duplicada:"duplicated",Modificada:"edited",
-  Completada:"completed",Reabierta:"reopened",Cancelada:"cancelled",Eliminada:"deleted",Restaurada:"reopened"};
+  Completada:"completed",Reabierta:"reopened",Cancelada:"cancelled",Eliminada:"deleted",Restaurada:"reopened",Subtareas:"edited",Comentario:"created"};
 function historySnapshot(task) {
   if(!task) return null;
   const result={};
   for(const [key] of historyFields) {
     const value=task[key];
+    if(key==="subtareas"){result[key]=normalizedSubtasks(value);continue;}
+    if(key==="comentarios"){result[key]=normalizedComments(value);continue;}
     result[key]=key==="anticipacionMinutos" ? (Number(value)||0) : (value??(key==="fechaAviso"||key==="fechaFinalizacion"?null:""));
   }
   return result;
 }
 function historyChanges(before,after) {
-  return historyFields.filter(([key])=>!before || !after || before[key]!==after[key]);
+  return historyFields.filter(([key])=>!before || !after || ((key==="subtareas"||key==="comentarios")?JSON.stringify(before[key]||[])!==JSON.stringify(after[key]||[]):before[key]!==after[key]));
 }
 function historyAction(before,after) {
   if(before.estado!==after.estado) {
@@ -3200,6 +3455,8 @@ function openHistoryModal(task) {
 }
 function historyValue(key,value,recordExists) {
   if(!recordExists) return "—";
+  if(key==="subtareas")return normalizedSubtasks(value).map(x=>(x.hecha?"☑ ":"☐ ")+x.texto).join("\n")||"Sin subtareas";
+  if(key==="comentarios")return normalizedComments(value).map(x=>new Date(x.fecha).toLocaleString("es-ES")+" · "+x.texto).join("\n\n")||"Sin comentarios";
   if(key==="fechaLimite") return formatDueDate(value);
   if(value===null||value===undefined||value==="") return "—";
   if(key==="fechaAsignacion") return formatDate(value);
@@ -3250,7 +3507,7 @@ function historyElement(e) {
   }
   card.append(diff);return card;
 }
-const timelineIcons={Creada:"plus",Duplicada:"duplicate",Modificada:"edit",Completada:"check",Reabierta:"history",Cancelada:"close",Eliminada:"delete",Restaurada:"backup"};
+const timelineIcons={Creada:"plus",Duplicada:"duplicate",Modificada:"edit",Completada:"check",Reabierta:"history",Cancelada:"close",Eliminada:"delete",Restaurada:"backup",Subtareas:"tasks",Comentario:"follow"};
 function timelineDate(event){
   const date=event.fecha?.toDate?.();
   return date&&Number.isFinite(date.getTime())?{key:localDate(date),label:date.toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}:{key:event.pending?"pending":"unknown",label:event.pending?"Pendiente de sincronización":"Fecha no disponible"};
@@ -3308,7 +3565,7 @@ $("detailHistory").addEventListener("click",()=>{
 
 // COPIAS DE SEGURIDAD Y RESTAURACIÓN
 const backupFormat="GESTOR-TAREAS-JCOS";
-const backupSchema=1;
+const backupSchema=2;
 let restorePlan=null;
 let restoreRunning=false;
 let reminderDismissed=false;
@@ -3419,6 +3676,19 @@ function validateStamp(value,name,nullable=true){
   backupAssert(value&&Number.isInteger(value.seconds)&&Number.isInteger(value.nanoseconds)&&value.seconds>=-62135596800&&value.seconds<=253402300799&&value.nanoseconds>=0&&value.nanoseconds<1e9,"Marca temporal no válida: "+name);
   return {seconds:value.seconds,nanoseconds:value.nanoseconds};
 }
+function validateFollowItems(value,name,type){
+  if(value===undefined)return [];
+  const isSub=type==="subtareas",max=isSub?MAX_SUBTASKS:MAX_COMMENTS;
+  backupAssert(Array.isArray(value)&&value.length<=max,"Listado "+type+" no válido: "+name);
+  const ids=new Set();
+  return value.map(x=>{
+    backupAssert(x&&validBackupId(x.id)&&!ids.has(x.id)&&typeof x.texto==="string"&&x.texto.trim()&&x.texto.length<=(isSub?250:1000),"Elemento "+type+" no válido: "+name);
+    ids.add(x.id);
+    if(isSub){backupAssert(typeof x.hecha==="boolean","Estado de subtarea no válido.");return {id:x.id,texto:x.texto,hecha:x.hecha};}
+    backupAssert(typeof x.fecha==="string"&&Number.isFinite(Date.parse(x.fecha)),"Fecha de comentario no válida.");
+    return {id:x.id,texto:x.texto,fecha:x.fecha};
+  });
+}
 function validateTaskFields(value,name) {
   backupAssert(value&&typeof value==="object"&&!Array.isArray(value),"Datos de tarea no válidos: "+name);
   backupAssert(typeof value.descripcion==="string"&&value.descripcion.trim()&&value.descripcion.length<=300,"Descripción no válida: "+name);
@@ -3431,16 +3701,16 @@ function validateTaskFields(value,name) {
   backupAssert(outlookAdvances.includes(value.anticipacionMinutos),"Antelación no válida: "+name);
   backupAssert(value.fechaFinalizacion===null||value.fechaFinalizacion===""||(typeof value.fechaFinalizacion==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(value.fechaFinalizacion)&&Number.isFinite(Date.parse(value.fechaFinalizacion))),"Finalización no válida: "+name);
   return {descripcion:value.descripcion,fechaAsignacion:value.fechaAsignacion,fechaLimite:value.fechaLimite||"",estado:value.estado,
-    importancia:value.importancia,observaciones:value.observaciones,fechaAviso:value.fechaAviso||null,
+    importancia:value.importancia,observaciones:value.observaciones,subtareas:validateFollowItems(value.subtareas,name,"subtareas"),comentarios:validateFollowItems(value.comentarios,name,"comentarios"),fechaAviso:value.fechaAviso||null,
     anticipacionMinutos:value.anticipacionMinutos,fechaFinalizacion:value.fechaFinalizacion||null};
 }
 function validateBackup(data,uid) {
-  backupAssert(data&&data.format===backupFormat&&data.version===backupSchema,"El archivo no pertenece al formato de copias de JCOS o su versión no es compatible.");
+  backupAssert(data&&data.format===backupFormat&&[1,backupSchema].includes(data.version),"El archivo no pertenece al formato de copias de JCOS o su versión no es compatible.");
   backupAssert(data.ownerUid===uid,"Esta copia pertenece a otra cuenta de Firebase.");
   backupAssert(typeof data.exportedAt==="string"&&Number.isFinite(Date.parse(data.exportedAt)),"Fecha de la copia no válida.");
   backupAssert(Array.isArray(data.tareas)&&Array.isArray(data.historial),"Faltan los listados de tareas o historial.");
   backupAssert(data.tareas.length<=10000&&data.historial.length<=50000,"La copia supera el límite de recuperación de esta aplicación.");
-  const taskIds=new Set(),historyIds=new Set(),types=["Creada","Duplicada","Modificada","Completada","Reabierta","Cancelada","Eliminada","Restaurada"];
+  const taskIds=new Set(),historyIds=new Set(),types=["Creada","Duplicada","Modificada","Completada","Reabierta","Cancelada","Eliminada","Restaurada","Subtareas","Comentario"];
   const cleanTasks=data.tareas.map(t=>{
     backupAssert(t&&validBackupId(t.id)&&!taskIds.has(t.id),"Identificador de tarea no válido o repetido.");
     taskIds.add(t.id);
@@ -3457,7 +3727,7 @@ function validateBackup(data,uid) {
       antes:h.antes===null?null:validateTaskFields(h.antes,h.id),despues:h.despues===null?null:validateTaskFields(h.despues,h.id),
       origenId:h.origenId,fecha:validateStamp(h.fecha,h.id,false)};
   });
-  return {format:backupFormat,version:backupSchema,exportedAt:data.exportedAt,ownerUid:uid,tareas:cleanTasks,historial:cleanHistory};
+  return {format:backupFormat,version:data.version,exportedAt:data.exportedAt,ownerUid:uid,tareas:cleanTasks,historial:cleanHistory};
 }
 function restoreFields(t) {const r=historySnapshot(t);r.fechaLimite=r.fechaLimite||"";r.fechaAviso=r.fechaAviso||null;r.fechaFinalizacion=r.fechaFinalizacion||null;return r;}
 function taskFingerprint(t){return JSON.stringify([restoreFields(t),t.version||1,stampData(t.actualizacion)]);}
@@ -3468,8 +3738,10 @@ function makeRestorePlan(data,live) {
   for(const item of data.tareas) {
     const existing=current.get(item.id);
     if(!existing)added.push(item);
-    else if(taskDataDiff(existing,item).length)conflicts.push({incoming:item,current:existing,fingerprint:taskFingerprint(existing)});
-    else equal++;
+    else {
+      const incoming=data.version===1?{...item,subtareas:normalizedSubtasks(existing.subtareas),comentarios:normalizedComments(existing.comentarios)}:item;
+      if(taskDataDiff(existing,incoming).length)conflicts.push({incoming,current:existing,fingerprint:taskFingerprint(existing)});else equal++;
+    }
   }
   const knownTaskIds=new Set([...current.keys(),...data.tareas.map(t=>t.id)]);
   const missing=data.historial.filter(h=>!histIds.has(h.id));
@@ -3670,10 +3942,21 @@ function buildWorkbookSheets(data) {
   const sorted=[...data.historial].sort((a,b)=>(b.fecha?.seconds||0)-(a.fecha?.seconds||0)||(b.fecha?.nanoseconds||0)-(a.fecha?.nanoseconds||0));
   for(const h of sorted){
     const changes=historyChanges(h.antes,h.despues);
-    for(const [key,label] of changes) rows.push([excelDateTime(h.fecha),h.titulo,h.tareaId,h.tipo,label,historyValue(key,h.antes?.[key],!!h.antes),historyValue(key,h.despues?.[key],!!h.despues),h.id]);
+    for(const [key,label] of changes){
+      const before=historyValue(key,h.antes?.[key],!!h.antes),after=historyValue(key,h.despues?.[key],!!h.despues);
+      const n=Math.max(1,Math.ceil(Math.max(before.length,after.length)/30000));
+      for(let i=0;i<n;i++)rows.push([excelDateTime(h.fecha),h.titulo,h.tareaId,h.tipo,label+(n>1?" ("+(i+1)+"/"+n+")":""),before.slice(i*30000,(i+1)*30000),after.slice(i*30000,(i+1)*30000),h.id]);
+    }
     if(!changes.length)rows.push([excelDateTime(h.fecha),h.titulo,h.tareaId,h.tipo,"—","—","—",h.id]);
   }
   sheets.push({name:"Historial",widths:[23,42,25,17,25,50,50,25],rows});
+  const subRows=[["Tarea","ID tarea","Subtarea","Completada"]];
+  const commentRows=[["Tarea","ID tarea","Fecha","Comentario"]];
+  for(const t of data.tareas){
+    for(const item of normalizedSubtasks(t.subtareas))subRows.push([t.descripcion,t.id,item.texto,item.hecha?"Sí":"No"]);
+    for(const item of normalizedComments(t.comentarios))commentRows.push([t.descripcion,t.id,excelDateTime(item.fecha),item.texto]);
+  }
+  sheets.push({name:"Subtareas",widths:[45,25,65,16],rows:subRows},{name:"Comentarios",widths:[45,25,23,85],rows:commentRows});
   return sheets;
 }
 function xlsxSheetXml(sheet) {
@@ -3741,8 +4024,8 @@ function printableTaskReport(data,status) {
   const area=$("printArea");area.replaceChildren();
   const heading=document.createElement("h1");heading.textContent="GESTIÓN DE TAREAS";
   const subtitle=document.createElement("div");subtitle.className="print-meta";subtitle.textContent="GESTOR DE TAREAS - JCOS · "+new Date(data.exportedAt).toLocaleString("es-ES");
-  const filtered=data.tareas.filter(t=>!status||t.estado===status);
-  const title=document.createElement("h2");title.textContent=(status||"Todas las tareas")+" · "+filtered.length+" registro"+(filtered.length===1?"":"s");
+  const filtered=data.tareas.filter(t=>status==="activas"?t.estado!=="Completada":!status||t.estado===status);
+  const title=document.createElement("h2");title.textContent=(status==="activas"?"Tareas activas (sin completadas)":status||"Todas las tareas")+" · "+filtered.length+" registro"+(filtered.length===1?"":"s");
   area.append(heading,subtitle,title);
   const table=document.createElement("table"),cols=document.createElement("colgroup");
   [30,12,12,12,10,24].forEach(w=>{const col=document.createElement("col");col.style.width=w+"%";cols.append(col);});
@@ -3757,6 +4040,41 @@ function printableTaskReport(data,status) {
   }
   if(!filtered.length){const row=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No hay tareas en este estado.";row.append(td);tbody.append(row);}
   table.append(tbody);area.append(table);
+  // Seguimiento agrupado por tarea: un solo encabezado para sus subtareas y comentarios.
+  const groups=filtered.map(t=>({task:t,subs:normalizedSubtasks(t.subtareas),comments:normalizedComments(t.comentarios)})).filter(g=>g.subs.length||g.comments.length);
+  if(!groups.length)return;
+  const followHeading=document.createElement("h2");followHeading.className="report-followup-title";followHeading.textContent="Seguimiento por tarea";area.append(followHeading);
+  for(const {task,subs,comments} of groups){
+    const group=document.createElement("section");group.className="report-task-group";
+    const name=document.createElement("h3");name.className="report-task-heading";name.textContent=task.descripcion||"Sin descripción";
+    const state=document.createElement("span");state.className="report-task-state";state.textContent=task.estado+" · "+task.importancia;name.append(state);group.append(name);
+    function makeSection(title){
+      const section=document.createElement("section");section.className="report-follow-section";
+      const head=document.createElement("h4");head.textContent=title;
+      const list=document.createElement("ul");list.className="report-follow-list";
+      section.append(head,list);group.append(section);return list;
+    }
+    if(subs.length){
+      const list=makeSection("Subtareas · "+subs.filter(x=>x.hecha).length+" de "+subs.length+" completadas");
+      for(const item of subs){
+        const li=document.createElement("li");li.className="report-subtask-item"+(item.hecha?" is-done":"");
+        const marker=document.createElement("span");marker.className="report-subtask-marker";marker.textContent=item.hecha?"Completada":"Pendiente";
+        const text=document.createElement("span");text.className="report-subtask-text";text.textContent=item.texto;
+        li.append(marker,text);list.append(li);
+      }
+    }
+    if(comments.length){
+      const list=makeSection("Comentarios de seguimiento · "+comments.length);
+      for(const item of [...comments].reverse()){
+        const li=document.createElement("li");
+        const date=document.createElement("time");date.className="report-comment-date";date.dateTime=item.fecha;
+        const d=new Date(item.fecha);date.textContent=Number.isFinite(d.getTime())?d.toLocaleString("es-ES"):"Fecha no disponible";
+        const text=document.createElement("span");text.className="report-comment-text";text.textContent=item.texto;
+        li.append(date,text);list.append(li);
+      }
+    }
+    area.append(group);
+  }
 }
 $("backupPrint").addEventListener("click",async()=>{
   if(!currentUser||busy)return;
