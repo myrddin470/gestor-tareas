@@ -2,487 +2,1027 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TASKFLOW | Gestor de tareas</title>
 
-  <title>TASKFLOW | Gestor de tareas</title>
+<style>
+:root {
+  --navy: #18365b;
+  --navy-dark: #122943;
+  --blue: #3978b9;
+  --background: #f3f6fa;
+  --white: #ffffff;
+  --text: #26364a;
+  --muted: #8290a3;
+  --border: #e6ebf1;
+  --green: #23866b;
+  --orange: #d78a32;
+  --red: #d65353;
+  --purple: #7864b5;
+}
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
+* {
+  box-sizing: border-box;
+}
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: Arial, sans-serif;
-      background: #f1f4f9;
-      color: #17243b;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
 
-    .container {
-      width: 100%;
-      max-width: 430px;
-      background: white;
-      padding: 38px;
-      border-radius: 16px;
-      box-shadow: 0 8px 35px rgba(20, 40, 70, 0.10);
-    }
+/* ACCESO */
 
-    .logo {
-      font-size: 29px;
-      font-weight: bold;
-      letter-spacing: 1px;
-      color: #18365b;
-      margin-bottom: 8px;
-    }
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
 
-    .subtitle {
-      color: #718096;
-      margin-bottom: 30px;
-      font-size: 14px;
-    }
+.login-card {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 38px;
+  border-radius: 15px;
+  box-shadow: 0 8px 35px #18365b15;
+}
 
-    label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 7px;
-    }
+.logo {
+  color: var(--navy);
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
 
-    input {
-      width: 100%;
-      padding: 13px;
-      margin-bottom: 20px;
-      border: 1px solid #d6deea;
-      border-radius: 8px;
-      font-size: 15px;
-    }
+.login-subtitle {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 9px 0 30px;
+}
 
-    input:focus {
-      outline: 2px solid #b8d2f3;
-      border-color: #376fae;
-    }
+.login-card label {
+  display: block;
+  font-size: 13px;
+  font-weight: bold;
+  margin-bottom: 7px;
+}
 
-    button {
-      width: 100%;
-      padding: 14px;
-      background: #183d68;
-      color: white;
-      border: 0;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: bold;
-      cursor: pointer;
-      margin-top: 5px;
-    }
+.login-card input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  margin-bottom: 20px;
+  font-size: 15px;
+}
 
-    button:hover {
-      background: #245586;
-    }
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
 
-    button:disabled {
-      opacity: 0.6;
-      cursor: wait;
-    }
+.primary-button {
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 13px 18px;
+  font-weight: bold;
+}
 
-    #message,
-    #firestoreMessage {
-      margin-top: 18px;
-      font-size: 13px;
-      line-height: 1.5;
-      text-align: center;
-    }
+.primary-button:hover {
+  background: var(--blue);
+}
 
-    .user-panel {
-      display: none;
-      text-align: center;
-    }
+.login-card .primary-button {
+  width: 100%;
+}
 
-    .user-panel p {
-      color: #64748b;
-      line-height: 1.5;
-      margin-bottom: 20px;
-    }
+#loginMessage {
+  font-size: 13px;
+  text-align: center;
+  margin-top: 15px;
+  color: var(--red);
+}
 
-    .logout {
-      background: #64748b;
-    }
+/* APLICACIÓN */
 
-    .logout:hover {
-      background: #475569;
-    }
+#appScreen {
+  display: none;
+  min-height: 100vh;
+}
 
-    .test-button {
-      background: #287b68;
-    }
+.app-layout {
+  display: flex;
+  min-height: 100vh;
+}
 
-    .test-button:hover {
-      background: #206352;
-    }
+/* MENÚ LATERAL */
 
-    .test-info {
-      background: #f1f5f9;
-      border-radius: 8px;
-      padding: 12px;
-      font-size: 12px;
-      color: #64748b;
-      margin-top: 20px;
-    }
-  </style>
+.sidebar {
+  width: 245px;
+  background: var(--navy-dark);
+  color: white;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}
+
+.sidebar-header {
+  padding: 28px 25px 32px;
+  border-bottom: 1px solid #ffffff15;
+}
+
+.sidebar .logo {
+  color: white;
+  font-size: 25px;
+}
+
+.sidebar-subtitle {
+  color: #a9bacd;
+  font-size: 11px;
+  margin-top: 6px;
+  letter-spacing: 1px;
+}
+
+.menu-label {
+  color: #8498ae;
+  font-size: 10px;
+  font-weight: bold;
+  letter-spacing: 1.3px;
+  padding: 28px 25px 12px;
+}
+
+.nav-menu {
+  padding: 0 12px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 13px 14px;
+  margin-bottom: 5px;
+  border: none;
+  border-radius: 7px;
+  color: #c2cede;
+  background: transparent;
+  text-align: left;
+  font-size: 14px;
+}
+
+.nav-item:hover {
+  background: #ffffff12;
+  color: white;
+}
+
+.nav-item.active {
+  background: #31577f;
+  color: white;
+  font-weight: bold;
+}
+
+.nav-icon {
+  width: 22px;
+  text-align: center;
+  font-size: 17px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 20px 17px;
+  border-top: 1px solid #ffffff15;
+}
+
+.sidebar-user {
+  color: #c2cede;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  margin-bottom: 15px;
+}
+
+.logout-button {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #ffffff35;
+  border-radius: 6px;
+  color: white;
+  background: transparent;
+  font-size: 13px;
+}
+
+.logout-button:hover {
+  background: #ffffff12;
+}
+
+/* CONTENIDO PRINCIPAL */
+
+.main-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.topbar {
+  height: 75px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 35px;
+}
+
+.topbar-title {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.topbar-date {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.content-area {
+  padding: 32px 35px;
+  max-width: 1500px;
+  margin: auto;
+}
+
+.page-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 27px;
+}
+
+.page-heading h1 {
+  font-size: 25px;
+  margin: 0 0 7px;
+  color: var(--navy-dark);
+}
+
+.page-heading p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* INDICADORES */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 22px;
+  min-height: 140px;
+}
+
+.stat-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.stat-name {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.stat-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+}
+
+.icon-blue {
+  background: #e9f1fb;
+  color: var(--blue);
+}
+
+.icon-orange {
+  background: #fff3e5;
+  color: var(--orange);
+}
+
+.icon-red {
+  background: #ffeded;
+  color: var(--red);
+}
+
+.icon-green {
+  background: #e7f5ef;
+  color: var(--green);
+}
+
+.stat-number {
+  font-size: 32px;
+  font-weight: bold;
+  color: var(--navy-dark);
+  margin-top: 15px;
+}
+
+/* BLOQUES INFERIORES */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 20px;
+}
+
+.panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 23px;
+  min-height: 240px;
+}
+
+.panel-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 22px;
+}
+
+.panel-heading h2 {
+  margin: 0;
+  font-size: 16px;
+  color: var(--navy-dark);
+}
+
+.panel-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 6px;
+}
+
+.empty-state {
+  text-align: center;
+  padding: 30px 10px;
+  color: var(--muted);
+}
+
+.empty-icon {
+  font-size: 31px;
+  margin-bottom: 12px;
+  opacity: .7;
+}
+
+.empty-state strong {
+  display: block;
+  color: var(--text);
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.empty-state p {
+  font-size: 13px;
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* OTRAS SECCIONES */
+
+.placeholder-panel {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 55px 25px;
+  text-align: center;
+}
+
+.placeholder-panel .empty-icon {
+  font-size: 40px;
+}
+
+.placeholder-panel h2 {
+  color: var(--navy);
+  font-size: 19px;
+}
+
+.placeholder-panel p {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: 480px;
+  margin: 10px auto 0;
+}
+
+.footer-note {
+  margin-top: 25px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+/* MÓVILES */
+
+@media (max-width: 1050px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .app-layout {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+
+  .sidebar-header {
+    padding: 16px 20px;
+  }
+
+  .sidebar-header .logo {
+    font-size: 21px;
+  }
+
+  .sidebar-subtitle,
+  .menu-label,
+  .sidebar-bottom {
+    display: none;
+  }
+
+  .nav-menu {
+    display: flex;
+    overflow-x: auto;
+    padding: 8px 10px;
+    gap: 5px;
+  }
+
+  .nav-item {
+    width: auto;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .nav-icon {
+    width: auto;
+  }
+
+  .topbar {
+    height: 52px;
+    padding: 0 18px;
+  }
+
+  .content-area {
+    padding: 24px 16px;
+  }
+
+  .page-heading h1 {
+    font-size: 21px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-card {
+    padding: 17px;
+    min-height: 125px;
+  }
+
+  .stat-number {
+    font-size: 27px;
+  }
+}
+
+@media (max-width: 380px) {
+  .stats-grid {
+    gap: 10px;
+  }
+
+  .stat-card {
+    padding: 13px;
+  }
+
+  .stat-name {
+    font-size: 11px;
+  }
+
+  .stat-icon {
+    width: 30px;
+    height: 30px;
+  }
+}
+</style>
 </head>
 
 <body>
 
-  <main class="container">
+<!-- ACCESO -->
 
-    <!-- PANTALLA DE ACCESO -->
+<section id="loginScreen" class="login-screen">
+  <div class="login-card">
+    <div class="logo">TASKFLOW</div>
+    <div class="login-subtitle">Gestor personal de tareas</div>
 
-    <section id="loginPanel">
+    <form id="loginForm">
+      <label for="email">Correo electrónico</label>
+      <input type="email" id="email"
+        autocomplete="username" required>
 
-      <div class="logo">TASKFLOW</div>
-      <div class="subtitle">Gestor personal de tareas</div>
+      <label for="password">Contraseña</label>
+      <input type="password" id="password"
+        autocomplete="current-password" required>
 
-      <form id="loginForm">
-
-        <label for="email">Correo electrónico</label>
-
-        <input
-          type="email"
-          id="email"
-          placeholder="usuario@correo.com"
-          autocomplete="username"
-          required
-        >
-
-        <label for="password">Contraseña</label>
-
-        <input
-          type="password"
-          id="password"
-          placeholder="Introduce tu contraseña"
-          autocomplete="current-password"
-          required
-        >
-
-        <button type="submit" id="loginButton">
-          Iniciar sesión
-        </button>
-
-      </form>
-
-      <div id="message" role="status" aria-live="polite"></div>
-
-    </section>
-
-
-    <!-- PANTALLA DE USUARIO AUTENTICADO -->
-
-    <section id="userPanel" class="user-panel">
-
-      <div class="logo">TASKFLOW</div>
-
-      <h2>Sesión iniciada</h2>
-
-      <p id="userEmail"></p>
-
-      <p>
-        La conexión con Firebase Authentication funciona correctamente.
-      </p>
-
-      <button
-        type="button"
-        id="testFirestoreButton"
-        class="test-button"
-      >
-        Comprobar Firestore
+      <button class="primary-button" id="loginButton">
+        Iniciar sesión
       </button>
+    </form>
 
-      <div
-        id="firestoreMessage"
-        role="status"
-        aria-live="polite"
-      ></div>
+    <div id="loginMessage" role="status"></div>
+  </div>
+</section>
 
-      <div class="test-info">
-        Esta prueba crea un documento temporal, lo recupera
-        y después lo elimina.
+
+<!-- APLICACIÓN -->
+
+<section id="appScreen">
+
+  <div class="app-layout">
+
+    <!-- MENÚ LATERAL -->
+
+    <aside class="sidebar">
+
+      <div class="sidebar-header">
+        <div class="logo">TASKFLOW</div>
+        <div class="sidebar-subtitle">GESTIÓN DE TAREAS</div>
       </div>
 
-      <button
-        type="button"
-        id="logoutButton"
-        class="logout"
-      >
-        Cerrar sesión
-      </button>
+      <div class="menu-label">MENÚ PRINCIPAL</div>
 
-    </section>
+      <nav class="nav-menu">
 
-  </main>
+        <button class="nav-item active" data-page="dashboard">
+          <span class="nav-icon">▦</span>
+          Resumen
+        </button>
+
+        <button class="nav-item" data-page="tasks">
+          <span class="nav-icon">☷</span>
+          Tareas
+        </button>
+
+        <button class="nav-item" data-page="calendar">
+          <span class="nav-icon">▣</span>
+          Calendario
+        </button>
+
+        <button class="nav-item" data-page="history">
+          <span class="nav-icon">◷</span>
+          Historial
+        </button>
+
+        <button class="nav-item" data-page="backup">
+          <span class="nav-icon">▤</span>
+          Copias de seguridad
+        </button>
+
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-user" id="sidebarUser"></div>
+        <button id="logoutButton" class="logout-button">
+          ↪ Cerrar sesión
+        </button>
+      </div>
+
+    </aside>
 
 
-  <!-- FIREBASE -->
+    <!-- ZONA PRINCIPAL -->
 
-  <script type="module">
+    <main class="main-content">
 
-    import {
-      initializeApp
-    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+      <header class="topbar">
+        <div class="topbar-title">Espacio de trabajo</div>
+        <div class="topbar-date" id="currentDate"></div>
+      </header>
 
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      onAuthStateChanged,
-      signOut
-    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+      <div class="content-area">
 
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      getDoc,
-      deleteDoc
-    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+        <!-- RESUMEN -->
+
+        <section class="page-section" id="page-dashboard">
+
+          <div class="page-heading">
+            <div>
+              <h1>Resumen general</h1>
+              <p>Estado y seguimiento de tus tareas.</p>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-name">Pendientes</span>
+                <span class="stat-icon icon-blue">☷</span>
+              </div>
+              <div class="stat-number" id="countPending">0</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-name">Urgentes</span>
+                <span class="stat-icon icon-orange">!</span>
+              </div>
+              <div class="stat-number" id="countUrgent">0</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-name">Retrasadas</span>
+                <span class="stat-icon icon-red">◷</span>
+              </div>
+              <div class="stat-number" id="countLate">0</div>
+            </article>
+
+            <article class="stat-card">
+              <div class="stat-top">
+                <span class="stat-name">Completadas</span>
+                <span class="stat-icon icon-green">✓</span>
+              </div>
+              <div class="stat-number" id="countCompleted">0</div>
+            </article>
+
+          </div>
 
 
-    // CONFIGURACIÓN DE FIREBASE
+          <div class="dashboard-grid">
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyAlBGL3RzhTxaZXnf1ORe2ZIAw0cKackAQ",
-      authDomain: "gestor-tareas-ae975.firebaseapp.com",
-      projectId: "gestor-tareas-ae975",
-      storageBucket: "gestor-tareas-ae975.firebasestorage.app",
-      messagingSenderId: "210971577602",
-      appId: "1:210971577602:web:f4e959dd5890339883461b"
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Actividad reciente</h2>
+                  <div class="panel-subtitle">
+                    Últimos movimientos de tus tareas
+                  </div>
+                </div>
+              </div>
+
+              <div class="empty-state">
+                <div class="empty-icon">☷</div>
+                <strong>Sin actividad todavía</strong>
+                <p>
+                  Cuando comiences a gestionar tareas,
+                  aquí aparecerá tu actividad reciente.
+                </p>
+              </div>
+            </article>
+
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Próximos vencimientos</h2>
+                  <div class="panel-subtitle">
+                    Tareas con fecha límite próxima
+                  </div>
+                </div>
+              </div>
+
+              <div class="empty-state">
+                <div class="empty-icon">▣</div>
+                <strong>No hay vencimientos</strong>
+                <p>
+                  Aquí aparecerán las tareas que se
+                  aproximen a su fecha límite.
+                </p>
+              </div>
+            </article>
+
+          </div>
+
+          <div class="footer-note">
+            TASKFLOW · Gestor personal de tareas
+          </div>
+
+        </section>
+
+
+        <!-- TAREAS -->
+
+        <section class="page-section" id="page-tasks" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Tareas</h1>
+              <p>Creación, seguimiento y gestión de tareas.</p>
+            </div>
+          </div>
+
+          <div class="placeholder-panel">
+            <div class="empty-icon">☷</div>
+            <h2>Gestión de tareas</h2>
+            <p>
+              En esta sección incorporaremos el formulario
+              de creación y edición, el listado, los filtros,
+              el buscador y las opciones de seguimiento.
+            </p>
+          </div>
+        </section>
+
+
+        <!-- CALENDARIO -->
+
+        <section class="page-section" id="page-calendar" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Calendario</h1>
+              <p>Planificación temporal de tus tareas.</p>
+            </div>
+          </div>
+
+          <div class="placeholder-panel">
+            <div class="empty-icon">▣</div>
+            <h2>Calendario de tareas</h2>
+            <p>
+              Incorporaremos las vistas mensual y semanal,
+              con las fechas de asignación, vencimientos
+              y recordatorios.
+            </p>
+          </div>
+        </section>
+
+
+        <!-- HISTORIAL -->
+
+        <section class="page-section" id="page-history" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Historial</h1>
+              <p>Registro de cambios y evolución de las tareas.</p>
+            </div>
+          </div>
+
+          <div class="placeholder-panel">
+            <div class="empty-icon">◷</div>
+            <h2>Historial de modificaciones</h2>
+            <p>
+              Aquí podremos consultar los cambios realizados,
+              las fechas de finalización y la duración de cada tarea.
+            </p>
+          </div>
+        </section>
+
+
+        <!-- COPIAS -->
+
+        <section class="page-section" id="page-backup" hidden>
+          <div class="page-heading">
+            <div>
+              <h1>Copias de seguridad</h1>
+              <p>Protección y recuperación de tus datos.</p>
+            </div>
+          </div>
+
+          <div class="placeholder-panel">
+            <div class="empty-icon">▤</div>
+            <h2>Copias y exportaciones</h2>
+            <p>
+              Añadiremos la exportación e importación JSON,
+              la restauración de copias y la exportación CSV.
+            </p>
+          </div>
+        </section>
+
+      </div>
+
+    </main>
+
+  </div>
+
+</section>
+
+
+<!-- FIREBASE -->
+
+<script type="module">
+
+import {
+  initializeApp
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+import {
+  getFirestore
+} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+
+// CONFIGURACIÓN
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAlBGL3RzhTxaZXnf1ORe2ZIAw0cKackAQ",
+  authDomain: "gestor-tareas-ae975.firebaseapp.com",
+  projectId: "gestor-tareas-ae975",
+  storageBucket: "gestor-tareas-ae975.firebasestorage.app",
+  messagingSenderId: "210971577602",
+  appId: "1:210971577602:web:f4e959dd5890339883461b"
+};
+
+
+// INICIALIZAR FIREBASE
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+
+// ELEMENTOS
+
+const loginScreen = document.getElementById("loginScreen");
+const appScreen = document.getElementById("appScreen");
+const loginForm = document.getElementById("loginForm");
+const loginButton = document.getElementById("loginButton");
+const loginMessage = document.getElementById("loginMessage");
+
+
+// FECHA ACTUAL
+
+function updateDate() {
+  const now = new Date();
+
+  document.getElementById("currentDate").textContent =
+    now.toLocaleDateString("es-ES", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+}
+
+updateDate();
+
+
+// INICIAR SESIÓN
+
+loginForm.addEventListener("submit", async (event) => {
+
+  event.preventDefault();
+
+  const email =
+    document.getElementById("email").value.trim();
+
+  const password =
+    document.getElementById("password").value;
+
+  loginButton.disabled = true;
+  loginButton.textContent = "Comprobando...";
+  loginMessage.textContent = "";
+
+  try {
+
+    await signInWithEmailAndPassword(
+      auth,
+      email,
+      password
+    );
+
+  } catch (error) {
+
+    const errors = {
+      "auth/invalid-credential":
+        "Correo electrónico o contraseña incorrectos.",
+      "auth/too-many-requests":
+        "Demasiados intentos. Espera antes de volver a intentarlo.",
+      "auth/network-request-failed":
+        "No se ha podido conectar. Comprueba tu conexión.",
+      "auth/invalid-email":
+        "El correo electrónico no es válido."
     };
 
+    loginMessage.textContent =
+      errors[error.code] || "Error de acceso: " + error.code;
 
-    // INICIALIZACIÓN
+    console.error(error);
 
-    const app = initializeApp(firebaseConfig);
+  } finally {
 
-    const auth = getAuth(app);
+    loginButton.disabled = false;
+    loginButton.textContent = "Iniciar sesión";
 
-    const db = getFirestore(app);
+  }
 
+});
 
-    // ELEMENTOS DE LA INTERFAZ
 
-    const loginPanel = document.getElementById("loginPanel");
+// CONTROL DE SESIÓN
 
-    const userPanel = document.getElementById("userPanel");
+onAuthStateChanged(auth, (user) => {
 
-    const loginForm = document.getElementById("loginForm");
+  if (user) {
 
-    const loginButton = document.getElementById("loginButton");
+    loginScreen.style.display = "none";
+    appScreen.style.display = "block";
 
-    const message = document.getElementById("message");
+    document.getElementById("sidebarUser").textContent =
+      user.email;
 
-    const firestoreMessage =
-      document.getElementById("firestoreMessage");
+  } else {
 
-    const testFirestoreButton =
-      document.getElementById("testFirestoreButton");
+    loginScreen.style.display = "flex";
+    appScreen.style.display = "none";
 
+    document.getElementById("password").value = "";
 
-    // INICIAR SESIÓN
+  }
 
-    loginForm.addEventListener("submit", async (event) => {
+});
 
-      event.preventDefault();
 
-      const email =
-        document.getElementById("email").value.trim();
+// CERRAR SESIÓN
 
-      const password =
-        document.getElementById("password").value;
+document.getElementById("logoutButton")
+  .addEventListener("click", async () => {
 
-      loginButton.disabled = true;
+    try {
+      await signOut(auth);
+    } catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
 
-      loginButton.textContent = "Comprobando...";
+  });
 
-      message.textContent = "";
 
-      try {
+// NAVEGACIÓN ENTRE SECCIONES
 
-        await signInWithEmailAndPassword(
-          auth,
-          email,
-          password
-        );
+const navButtons = document.querySelectorAll(".nav-item");
 
-      } catch (error) {
+const pages = document.querySelectorAll(".page-section");
 
-        const messages = {
+const pageTitles = {
+  dashboard: "Resumen",
+  tasks: "Tareas",
+  calendar: "Calendario",
+  history: "Historial",
+  backup: "Copias de seguridad"
+};
 
-          "auth/invalid-credential":
-            "Correo electrónico o contraseña incorrectos.",
+function showPage(pageName) {
 
-          "auth/too-many-requests":
-            "Demasiados intentos. Espera antes de volver a intentarlo.",
+  pages.forEach(page => {
+    page.hidden = page.id !== "page-" + pageName;
+  });
 
-          "auth/network-request-failed":
-            "No se ha podido conectar. Comprueba tu conexión.",
+  navButtons.forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageName
+    );
+  });
 
-          "auth/invalid-email":
-            "El formato del correo electrónico no es válido."
+  document.querySelector(".topbar-title").textContent =
+    pageTitles[pageName] || "TASKFLOW";
 
-        };
+}
 
-        message.textContent =
-          messages[error.code] ||
-          "Error de acceso: " + error.code;
+navButtons.forEach(button => {
 
-        console.error(error);
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 
-      } finally {
+});
 
-        loginButton.disabled = false;
 
-        loginButton.textContent = "Iniciar sesión";
+// COMENZAR EN RESUMEN
 
-      }
+showPage("dashboard");
 
-    });
-
-
-    // CERRAR SESIÓN
-
-    document.getElementById("logoutButton")
-      .addEventListener("click", async () => {
-
-        try {
-
-          await signOut(auth);
-
-        } catch (error) {
-
-          console.error(error);
-
-        }
-
-      });
-
-
-    // CONTROL DEL ESTADO DE AUTENTICACIÓN
-
-    onAuthStateChanged(auth, (user) => {
-
-      if (user) {
-
-        loginPanel.style.display = "none";
-
-        userPanel.style.display = "block";
-
-        document.getElementById("userEmail").textContent =
-          user.email;
-
-        firestoreMessage.textContent = "";
-
-      } else {
-
-        loginPanel.style.display = "block";
-
-        userPanel.style.display = "none";
-
-        document.getElementById("password").value = "";
-
-      }
-
-    });
-
-
-    // PRUEBA DE FIRESTORE: ESCRITURA, LECTURA Y ELIMINACIÓN
-
-    testFirestoreButton.addEventListener("click", async () => {
-
-      const user = auth.currentUser;
-
-      if (!user) {
-
-        firestoreMessage.textContent =
-          "No hay una sesión iniciada.";
-
-        return;
-
-      }
-
-      testFirestoreButton.disabled = true;
-
-      firestoreMessage.textContent =
-        "Comprobando conexión con Firestore...";
-
-      const testRef = doc(
-        db,
-        "usuarios",
-        user.uid,
-        "tareas",
-        "prueba-conexion"
-      );
-
-      try {
-
-        // 1. ESCRITURA
-
-        await setDoc(testRef, {
-
-          descripcion: "Prueba de conexión TASKFLOW",
-
-          fecha: new Date().toISOString()
-
-        });
-
-
-        // 2. LECTURA
-
-        const snapshot = await getDoc(testRef);
-
-        if (!snapshot.exists()) {
-
-          throw new Error(
-            "No se pudo recuperar el documento."
-          );
-
-        }
-
-
-        // 3. ELIMINACIÓN
-
-        await deleteDoc(testRef);
-
-
-        // RESULTADO CORRECTO
-
-        firestoreMessage.textContent =
-          "Correcto: Firestore permite guardar, leer y eliminar datos.";
-
-        firestoreMessage.style.color = "#287b68";
-
-      } catch (error) {
-
-        console.error("Error Firestore:", error);
-
-        firestoreMessage.textContent =
-          "Error en Firestore: " +
-          (error.code || error.message);
-
-        firestoreMessage.style.color = "#c0392b";
-
-      } finally {
-
-        testFirestoreButton.disabled = false;
-
-      }
-
-    });
-
-  </script>
+</script>
 
 </body>
 </html>
+
 
