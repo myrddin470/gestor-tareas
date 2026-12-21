@@ -5,6 +5,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GESTIÓN DE TAREAS</title>
+<meta name="theme-color" content="#203f61">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 
 <style>
 :root {
@@ -1141,6 +1146,20 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   .follow-summary {min-height:36px}
 }
 
+/* FASE 7 — Trabajo local e instalación */
+.offline-banner {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#eef5fc;border:1px solid #cbdced;color:#294c73;border-radius:12px;padding:12px 15px;margin-bottom:16px;font-size:13px}
+.offline-banner span {flex:1;min-width:150px}.offline-banner button {font-size:12px}
+.offline-draft-badge {background:#fff0d9;color:#895a12;margin-top:5px}
+.maintenance-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
+.maintenance-grid .backup-card {min-width:0}
+.offline-queue-list {display:grid;gap:8px;max-height:350px;overflow:auto}
+.offline-queue-row {padding:10px;border:1px solid var(--border);border-radius:8px;background:#f8fafc;overflow-wrap:anywhere}
+.offline-queue-row strong {font-size:13px;color:var(--navy)}
+.offline-queue-row p {font-size:12px;margin:6px 0}
+.offline-queue-actions {display:flex;gap:5px;flex-wrap:wrap}
+.offline-queue-actions .secondary-button {font-size:11px;padding:6px 8px;min-height:32px}
+@media(max-width:720px){.maintenance-grid{grid-template-columns:1fr;gap:12px}}
+
 @media print {
   @page {size:A4 landscape;margin:12mm}
   html,body {background:white!important;color:#111!important;font:10pt Arial,sans-serif}
@@ -1226,6 +1245,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
     </div>
 
     <div class="content-area">
+      <div id="offlineBanner" class="offline-banner" hidden><span id="offlineBannerText"></span><button type="button" class="secondary-button" id="offlineQueueGo">Ver cambios locales</button></div>
       <div id="backupReminder" class="backup-banner" hidden>
         <span id="backupReminderText"></span>
         <button type="button" class="secondary-button" id="backupReminderGo">Copias de seguridad</button>
@@ -1476,6 +1496,11 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <button type="button" id="backupPrint" class="secondary-button">Imprimir / Guardar PDF</button>
           </article>
         </div>
+        <div class="maintenance-grid">
+          <article class="backup-card"><div class="backup-mark"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-upload"></use></svg></div><h2>Instalar aplicación</h2><p id="installInfo">La aplicación puede instalarse en un dispositivo compatible y abrirse sin conexión tras la primera carga completa.</p><button id="installButton" class="secondary-button" type="button">Instalar aplicación</button></article>
+          <article class="backup-card"><h2>Trabajo sin conexión</h2><p id="offlineDeviceInfo">La caché y los borradores locales se conservan en este navegador de confianza.</p><div id="offlineQueueList" class="offline-queue-list"></div><button id="offlineRetry" class="secondary-button" type="button">Sincronizar pendientes</button><button id="offlineTrustToggle" class="secondary-button" type="button">Desactivar caché local</button></article>
+          <article class="backup-card"><h2>Mantenimiento del historial</h2><p>Busca registros históricos sin una tarea asociada. No se elimina nada hasta que confirmes.</p><div id="maintenanceStatus" class="backup-last" role="status">No se ha realizado ningún análisis.</div><button id="scanOrphans" class="secondary-button" type="button">Buscar historiales huérfanos</button><button id="deleteOrphans" class="secondary-button detail-delete" type="button" hidden>Eliminar historiales encontrados</button></article>
+        </div>
         <div id="backupStatus" class="backup-status" hidden role="status" aria-live="polite"></div>
         <p class="footer-note">Guarda el archivo JSON en una ubicación segura, como tu carpeta de OneDrive. Contiene información privada de tus tareas.</p>
       </section>
@@ -1706,7 +1731,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
 
 import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  memoryLocalCache,
   getFirestore,
+  terminate,
+  clearIndexedDbPersistence,
   getDocsFromServer,
   getDocFromServer,
   setDoc,
@@ -1732,7 +1763,23 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-const db = getFirestore(app);
+const TRUST_KEY="jcos-trusted-gestor-tareas-ae975";
+let trustedDevice=true;
+try{trustedDevice=localStorage.getItem(TRUST_KEY)!=="no";}catch{}
+let persistentCacheRequested=trustedDevice;
+let db;
+try{
+  db=initializeFirestore(app,{localCache:trustedDevice?persistentLocalCache({tabManager:persistentMultipleTabManager()}):memoryLocalCache()});
+}catch(error){console.warn("No se pudo inicializar la caché persistente:",error);persistentCacheRequested=false;db=getFirestore(app);}
+let serverTasks=[];
+let offlineItems=[];
+let offlineDbPromise=null;
+let offlineReady=false;
+let queueSyncing=false;
+let queueTimer=null;
+let queueEpoch=0;
+let offlineChannel=null;
+let orphanPlan=null;
 
 let currentUser = null;
 let tasks = [];
@@ -1741,7 +1788,7 @@ let editingTaskId = null;
 let duplicateSourceId = null;
 let historyEvents = [];
 let unsubscribeHistory = null;
-let historyLoadState = "idle";
+let historyLoadState = "idle";let historyFromCache=false;
 let historyPage = 1;
 let historyTaskId = null;
 let historyRequest=0;
@@ -1853,6 +1900,8 @@ function getSyncState(online,metadata,listenerError,writes){
 function renderSyncIndicator(){
   const state=getSyncState(navigator.onLine,syncMetadata,syncListenerError,syncWriteCount);
   const labels={error:"Error de conexión",offline:"Sin conexión",pending:"Guardando…",cache:"Datos en caché",connecting:"Conectando…",synced:"Tareas sincronizadas"};
+  const pendingCount=offlineItems.length;
+  if(pendingCount)labels[state]=state==="offline"?"Sin conexión · "+pendingCount+" local"+(pendingCount===1?"":"es"):state==="synced"||state==="pending"?pendingCount+" cambio"+(pendingCount===1?"":"s")+" pendiente"+(pendingCount===1?"":"s"):labels[state]+" · "+pendingCount+" local"+(pendingCount===1?"":"es");
   const details={
     error:"No se puede confirmar la conexión de tareas con Firestore. Revisa los permisos o recarga.",
     offline:"Sin conexión a Internet. Los cambios todavía no confirmados no se consideran guardados.",
@@ -1862,14 +1911,17 @@ function renderSyncIndicator(){
     synced:"El servidor confirmó el listado de tareas y no hay escrituras pendientes en él."
   };
   const box=$("syncIndicator");
-  if(box.dataset.state!==state)box.dataset.state=state;
+  const visualState=pendingCount&&state==="synced"?"pending":state;
+  if(box.dataset.state!==visualState)box.dataset.state=visualState;
   if($("syncLabel").textContent!==labels[state])$("syncLabel").textContent=labels[state];
-  box.title=details[state]+(syncLastServer?" Última confirmación: "+syncLastServer.toLocaleString("es-ES")+".":"");
+  box.title=details[state]+(pendingCount?" Además, hay "+pendingCount+" borradores locales aún no confirmados.":"")+(syncLastServer?" Última confirmación: "+syncLastServer.toLocaleString("es-ES")+".":"");
 }
 function beginSyncWrite(){syncWriteCount++;renderSyncIndicator();}
 function endSyncWrite(){syncWriteCount=Math.max(0,syncWriteCount-1);renderSyncIndicator();}
 window.addEventListener("offline",()=>{syncMetadata=null;renderSyncIndicator();});
 window.addEventListener("online",()=>{if(currentUser)startTaskListener(currentUser);else renderSyncIndicator();});
+window.addEventListener("offline",()=>renderOfflineUI());
+
 
 
 
@@ -1912,7 +1964,8 @@ $("loginForm").addEventListener("submit", async event => {
 });
 
 $("logoutButton").addEventListener("click", async () => {
-  if (busy) return;
+  if (busy||queueSyncing) {notify("Espera a que termine la operación en curso.","info");return;}
+  if(offlineItems.length&&!confirm("Hay cambios guardados localmente y pendientes de sincronizar. Permanecerán en este dispositivo hasta que vuelvas a entrar con esta cuenta. ¿Cerrar sesión?"))return;
   try { await signOut(auth); } catch (error) { showMessage("No se pudo cerrar sesión: " + error.message); }
 });
 
@@ -1924,9 +1977,12 @@ onAuthStateChanged(auth, user => {
     $("appScreen").style.display = "block";
     $("sidebarUser").textContent = user.email;
     $("sidebarUser").title = user.email||"";
+    serverTasks=[];offlineItems=[];offlineReady=false;
     startTaskListener(user);
+    initOfflineSession(user);
     refreshBackupReminder(user);
   } else {
+    queueEpoch++;clearTimeout(queueTimer);queueTimer=null;serverTasks=[];offlineItems=[];offlineReady=false;orphanPlan=null;$("deleteOrphans").hidden=true;$("maintenanceStatus").textContent="No se ha realizado ningún análisis.";renderOfflineUI();
     taskListenerGeneration++;syncMetadata=null;syncListenerError=false;syncWriteCount=0;syncLastServer=null;renderSyncIndicator();clearToasts();
     resetBackupSession();
     closeHistoryModal();closeFollowModal(true);
@@ -1997,21 +2053,16 @@ function startTaskListener(user) {
   unsubscribeTasks = onSnapshot(tasksRef,{includeMetadataChanges:true}, snapshot => {
     if(generation!==taskListenerGeneration||currentUser?.uid!==user.uid)return;
     syncMetadata=snapshot.metadata;syncListenerError=false;
-    if(!syncMetadata.fromCache&&!syncMetadata.hasPendingWrites)syncLastServer=new Date();
-    renderSyncIndicator();
+    if(!syncMetadata.fromCache&&!syncMetadata.hasPendingWrites){syncLastServer=new Date();scheduleQueueSync();}
+    renderSyncIndicator();renderOfflineUI();
     // Los cambios exclusivamente de metadatos no reconstruyen el tablero ni las tarjetas.
     if(!first&&!snapshot.docChanges().length)return;
     first=false;
-    tasks = snapshot.docs.map(item => ({
+    serverTasks = snapshot.docs.map(item => ({
       id:item.id,
       ...item.data()
     }));
-    updateDashboard();
-    renderTasks();
-    renderCalendar();
-    if ($("detailModal").open) refreshDetail();
-    if ($("followModal").open) refreshFollowModal();
-    if ($("outlookModal").open && !tasks.some(t=>t.id===outlookTaskId)) $("outlookModal").close();
+    renderMergedTasks();
   }, error => {
     if(generation!==taskListenerGeneration||currentUser?.uid!==user.uid)return;
     syncListenerError=true;renderSyncIndicator();
@@ -2335,6 +2386,7 @@ function renderTaskGroup(completed) {
     assigned.className="task-assigned";
     assigned.textContent="Asignada: "+formatDate(task.fechaAsignacion);
     descriptionCell.append(assigned);
+    if(task._localDraft)descriptionCell.append(makeBadge(task._localDraft.error?"Conflicto local":"Pendiente de sincronizar","offline-draft-badge"));
 
     if (task.observaciones) {
       const observation = document.createElement("div");
@@ -2445,6 +2497,7 @@ function buildTaskCard(task,completed=false,kanban=false) {
     dates.append(assigned,makeDueDisplay(task));
     if(completed){const finish=document.createElement("div");finish.className="completed-date";finish.textContent="Finalizada: "+formatCompletion(task);dates.append(finish);}
 
+    if(task._localDraft)badges.append(makeBadge(task._localDraft.error?"Conflicto local":"Pendiente de sincronizar","offline-draft-badge"));
     card.append(title,badges,dates);
 
     if (task.observaciones) {
@@ -2576,6 +2629,7 @@ function showKanbanNotice(text,error=false){
 }
 async function moveKanbanTask(id,targetStatus,expectedVersion){
   if(!currentUser||busy||!statuses.includes(targetStatus))return;
+  if(!allowDirectWrite(id))return;
   const task=tasks.find(t=>t.id===id);
   if(!task){showKanbanNotice("La tarea ya no está disponible.",true);return;}
   if((task.version||1)!==expectedVersion){showKanbanNotice("La tarea cambió en otro dispositivo. Revisa el tablero antes de moverla.",true);return;}
@@ -2830,6 +2884,7 @@ function applyFollowOperation(current,op){
 }
 async function applyFollowChange(op){
   if(!currentUser||busy||!followupTaskId)return;
+  if(!allowDirectWrite(followupTaskId))return;
   const id=followupTaskId,uid=currentUser.uid,task=tasks.find(t=>t.id===id);
   if(!task)return;
   const expected=task.version||1;
@@ -2932,6 +2987,15 @@ $("taskForm").addEventListener("submit",async event => {
         : null
     };
 
+    if(offlineReady&&trustedDevice){
+      const taskId=editingTaskId||doc(tasksRef).id;
+      await enqueueTaskForm(uid,taskId,data,editingTaskId?editingVersion:null,sourceId);
+      closeModal(true);
+      notify("Cambios guardados en este dispositivo. "+(navigator.onLine?"Se sincronizarán con Firebase.":"Se enviarán al recuperar la conexión."),"info");
+      scheduleQueueSync();
+      return;
+    }
+    if(!canWriteOnline())throw new Error("No hay conexión confirmada ni almacenamiento local disponible. Mantén abierto el formulario y vuelve a intentarlo.");
     if (!editingTaskId) {
       const newRef = doc(tasksRef);
 
@@ -3057,6 +3121,8 @@ async function handleTaskAction(action,id) {
   }
 
   if (action === "delete") {
+    if(task._localDraft){notify("Antes de eliminar esta tarea, sincroniza o descarta su borrador local en Copias de seguridad.","info");return;}
+    if(!allowDirectWrite(id))return;
     const confirmed = confirm(
       `¿Quieres eliminar definitivamente esta tarea y todos sus registros de historial?\n\n${task.descripcion}\n\nSe eliminarán de Firebase. Esta operación no se puede deshacer.`
     );
@@ -3425,7 +3491,7 @@ function stopHistoryListener() {
 }
 function closeHistoryModal() {
   stopHistoryListener();
-  historyEvents=[];historyLoadState="idle";historyPage=1;historyTaskId=null;
+  historyEvents=[];historyLoadState="idle";historyFromCache=false;historyPage=1;historyTaskId=null;
   $("historyTaskName").textContent="";
   $("historyList").replaceChildren();
   if($("historyModal").open) $("historyModal").close();
@@ -3435,7 +3501,7 @@ function openHistoryModal(task) {
   stopHistoryListener();
   const uid=currentUser.uid, taskId=task.id, request=historyRequest;
   historyTaskId=taskId;
-  historyEvents=[];historyLoadState="loading";historyPage=1;
+  historyEvents=[];historyLoadState="loading";historyFromCache=false;historyPage=1;
   $("historyTaskName").textContent=task.descripcion||"Tarea";
   renderHistory();
   if(!$("historyModal").open) $("historyModal").showModal();
@@ -3446,7 +3512,7 @@ function openHistoryModal(task) {
     if(currentUser?.uid!==uid || historyTaskId!==taskId || request!==historyRequest) return;
     historyEvents=snapshot.docs.map(item=>({...item.data(),id:item.id,pending:item.metadata.hasPendingWrites})).filter(e=>e.tareaId===taskId)
       .sort((a,b)=>Number(!!b.pending)-Number(!!a.pending)||(b.fecha?.toMillis?.()??0)-(a.fecha?.toMillis?.()??0) || a.id.localeCompare(b.id));
-    historyLoadState="ready";renderHistory();
+    historyFromCache=snapshot.metadata.fromCache;historyLoadState="ready";renderHistory();
   },error=>{
     if(currentUser?.uid!==uid || historyTaskId!==taskId || request!==historyRequest) return;
     historyLoadState="error";
@@ -3525,13 +3591,13 @@ function renderHistory() {
   $("historyPageInfo").textContent="Página "+historyPage+" de "+pages;
   $("historyPrev").disabled=historyPage<=1;
   $("historyNext").disabled=historyPage>=pages;
-  $("historyCount").textContent=historyLoadState==="ready"?events.length+" cambio"+(events.length===1?"":"s"):
+  $("historyCount").textContent=historyLoadState==="ready"?events.length+" cambio"+(events.length===1?"":"s")+(historyFromCache?" · caché local":""):
     historyLoadState==="error"?"Error de lectura":"Cargando historial…";
 
   if(!events.length) {
     const empty=document.createElement("div");empty.className="history-empty";
     if(historyLoadState==="error") {empty.classList.add("history-error");empty.textContent="No se pudo cargar el historial. Comprueba los permisos y vuelve a abrirlo.";}
-    else if(historyLoadState==="ready") empty.textContent="No hay cambios registrados para esta tarea. Solo se muestran los cambios desde la incorporación del historial.";
+    else if(historyLoadState==="ready") empty.textContent=historyFromCache?"No hay historial disponible en la caché. Conéctate para consultar todos los movimientos.":"No hay cambios registrados para esta tarea. Solo se muestran los cambios desde la incorporación del historial.";
     else empty.textContent="Cargando historial…";
     container.append(empty);return;
   }
@@ -3569,7 +3635,7 @@ const backupSchema=2;
 let restorePlan=null;
 let restoreRunning=false;
 let reminderDismissed=false;
-const backupButtons=["backupDownload","backupRestore","backupExcel","backupPrint"];
+const backupButtons=["backupDownload","backupRestore","backupExcel","backupPrint","scanOrphans","deleteOrphans"];
 function backupStatus(text,kind="") {
   const box=$("backupStatus");box.textContent=text;box.className="backup-status "+kind;box.hidden=!text;
   if(text&&kind==="error")notify(text,"error");
@@ -3593,6 +3659,7 @@ function historyBackupRecord(id,data) {
     despues:historySnapshot(data.despues),origenId:data.origenId??null,fecha:stampData(data.fecha)};
 }
 async function readBackup(uid) {
+  if(!canWriteOnline()||offlineItems.length)throw new Error("Conecta y sincroniza los borradores locales antes de realizar esta operación.");
   const [taskSnap,historySnap]=await Promise.all([
     getDocsFromServer(collection(db,"usuarios",uid,"tareas")),
     getDocsFromServer(collection(db,"usuarios",uid,"historial"))
@@ -3863,6 +3930,7 @@ async function restoreHistoryChunk(uid,entries) {
 }
 $("restoreApply").addEventListener("click",async()=>{
   if(!currentUser||busy||!restorePlan||restorePlan.uid!==currentUser.uid)return;
+  if(!canWriteOnline()||offlineItems.length){restoreProgress("Conecta y sincroniza los cambios locales antes de restaurar.","error");return;}
   const plan=restorePlan,uid=plan.uid;
   const selected=new Set([...$("restoreConflicts").querySelectorAll('input[data-restore-task-id]:checked')].map(e=>e.dataset.restoreTaskId));
   const added=$("restoreNew").checked?plan.added:[],updated=plan.conflicts.filter(c=>selected.has(c.incoming.id)),history=$("restoreHistory").checked?plan.missingHistory:[];
@@ -4023,7 +4091,7 @@ $("backupExcel").addEventListener("click",async()=>{
 function printableTaskReport(data,status) {
   const area=$("printArea");area.replaceChildren();
   const heading=document.createElement("h1");heading.textContent="GESTIÓN DE TAREAS";
-  const subtitle=document.createElement("div");subtitle.className="print-meta";subtitle.textContent="GESTOR DE TAREAS - JCOS · "+new Date(data.exportedAt).toLocaleString("es-ES");
+  const subtitle=document.createElement("div");subtitle.className="print-meta";subtitle.textContent="GESTOR DE TAREAS - JCOS · "+new Date(data.exportedAt).toLocaleString("es-ES")+(data.local?" · DATOS LOCALES: pueden contener cambios sin sincronizar":"");
   const filtered=data.tareas.filter(t=>status==="activas"?t.estado!=="Completada":!status||t.estado===status);
   const title=document.createElement("h2");title.textContent=(status==="activas"?"Tareas activas (sin completadas)":status||"Todas las tareas")+" · "+filtered.length+" registro"+(filtered.length===1?"":"s");
   area.append(heading,subtitle,title);
@@ -4080,15 +4148,266 @@ $("backupPrint").addEventListener("click",async()=>{
   if(!currentUser||busy)return;
   const status=$("printStatus").value,uid=currentUser.uid;setBackupBusy(true);backupStatus("Preparando informe…");
   try {
-    const snap=await getDocsFromServer(collection(db,"usuarios",uid,"tareas"));
-    if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
-    printableTaskReport({exportedAt:new Date().toISOString(),tareas:snap.docs.map(d=>taskBackupRecord(d.id,d.data()))},status);
+    if(!canWriteOnline()||offlineItems.length){
+      if(!confirm("El informe incluirá datos locales y posibles cambios sin sincronizar. ¿Continuar?"))return;
+      printableTaskReport({exportedAt:new Date().toISOString(),tareas:tasks,local:true},status);
+    }else{
+      const snap=await getDocsFromServer(collection(db,"usuarios",uid,"tareas"));
+      if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
+      printableTaskReport({exportedAt:new Date().toISOString(),tareas:snap.docs.map(d=>taskBackupRecord(d.id,d.data()))},status);
+    }
     backupStatus("Informe preparado. Selecciona «Guardar como PDF» si quieres conservarlo como archivo.","success");
     window.print();
   } catch(error){console.error(error);backupStatus("No se pudo generar el informe: "+error.message,"error");}
   finally{setBackupBusy(false);}
 });
 window.addEventListener("afterprint",()=>$("printArea").replaceChildren());
+
+// TRABAJO SIN CONEXIÓN: la cola almacena borradores, no confirma escrituras en Firebase.
+function canWriteOnline(){return navigator.onLine&&!!syncMetadata&&!syncMetadata.fromCache&&!syncListenerError;}
+function allowDirectWrite(id){
+  if(offlineItems.some(x=>x.taskId===id)){notify("Esta tarea tiene un borrador local. Ábrela con Editar o sincronízala primero.","info");return false;}
+  if(!canWriteOnline()){notify("Esta acción requiere conexión confirmada. Puedes crear o editar tareas desde el formulario mientras trabajas sin conexión.","info");return false;}
+  return true;
+}
+function openOfflineDb(){
+  if(offlineDbPromise)return offlineDbPromise;
+  offlineDbPromise=new Promise((resolve,reject)=>{
+    if(!globalThis.indexedDB){reject(new Error("IndexedDB no disponible."));return;}
+    const r=indexedDB.open("jcos-offline-gestor-tareas-ae975",1);
+    r.onupgradeneeded=()=>{r.result.createObjectStore("drafts",{keyPath:"key"});};
+    r.onsuccess=()=>resolve(r.result);
+    r.onerror=()=>reject(r.error||new Error("No se pudo abrir IndexedDB."));
+    r.onblocked=()=>reject(new Error("Otra pestaña bloquea la base local."));
+  });
+  return offlineDbPromise;
+}
+function queueKey(uid,id){return uid+"/"+id;}
+async function getQueue(uid){
+  const local=await openOfflineDb();
+  return new Promise((resolve,reject)=>{
+    const tx=local.transaction("drafts","readonly");const req=tx.objectStore("drafts").getAll();
+    req.onsuccess=()=>resolve(req.result.filter(r=>uid===undefined||r.uid===uid));req.onerror=()=>reject(req.error);
+  });
+}
+async function mutateQueue(key,expectedOp,next){
+  const local=await openOfflineDb();
+  return new Promise((resolve,reject)=>{
+    const tx=local.transaction("drafts","readwrite"),store=tx.objectStore("drafts"),req=store.get(key);let accepted=false;
+    req.onsuccess=()=>{
+      const existing=req.result;
+      if((existing?.opId||null)!==expectedOp)return;
+      if(next)store.put(next);else store.delete(key);accepted=true;
+    };
+    tx.oncomplete=()=>resolve(accepted);
+    tx.onerror=tx.onabort=()=>reject(tx.error||new Error("No se pudo guardar el borrador."));
+  });
+}
+function renderMergedTasks(){
+  const map=new Map(serverTasks.map(t=>[t.id,t]));
+  for(const entry of offlineItems){
+    const base=map.get(entry.taskId)||{};
+    map.set(entry.taskId,{...base,...entry.data,id:entry.taskId,version:entry.expectedVersion||1,comentarios:normalizedComments(base.comentarios||entry.data.comentarios),_localDraft:entry});
+  }
+  tasks=[...map.values()];updateDashboard();renderTasks();renderCalendar();
+  if($("detailModal").open)refreshDetail();
+  if($("followModal").open)refreshFollowModal();
+  if($("outlookModal").open&&!tasks.some(t=>t.id===outlookTaskId))$("outlookModal").close();
+}
+async function refreshLocalQueue(uid,render=true){
+  if(!trustedDevice||!offlineReady)return;
+  const rows=await getQueue(uid);
+  if(currentUser?.uid!==uid)return;
+  offlineItems=rows.sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+  if(render)renderMergedTasks();
+  renderOfflineUI();renderSyncIndicator();
+}
+function announceQueue(){try{offlineChannel?.postMessage({type:"refresh"});}catch{}}
+async function initOfflineSession(user){
+  if(!trustedDevice){renderOfflineUI();return;}
+  try{
+    await openOfflineDb();
+    if(currentUser?.uid!==user.uid)return;
+    offlineReady=true;await refreshLocalQueue(user.uid);scheduleQueueSync();
+  }catch(error){offlineReady=false;console.warn(error);renderOfflineUI();notify("El almacenamiento local de borradores no está disponible. Los cambios requieren Internet.","info");}
+}
+async function enqueueTaskForm(uid,taskId,data,expectedVersion,sourceId){
+  if(queueSyncing&&offlineItems.some(x=>x.taskId===taskId))throw new Error("Se está sincronizando esta tarea. Espera un momento y vuelve a guardarla.");
+  const current=offlineItems.find(e=>e.taskId===taskId);
+  const oldTask=tasks.find(t=>t.id===taskId);
+  if(expectedVersion!==null&&!current&&(!oldTask||(oldTask.version||1)!==expectedVersion))throw new Error("La tarea ha cambiado. Cierra el formulario y vuelve a abrirla.");
+  const clean=validateTaskFields({...data,comentarios:normalizedComments(oldTask?.comentarios)},taskId);
+  const next={key:queueKey(uid,taskId),uid,taskId,opId:newItemId(),expectedVersion:current?current.expectedVersion:expectedVersion,expectedFingerprint:current?current.expectedFingerprint:expectedVersion===null?null:taskFingerprint(oldTask),sourceId:current?current.sourceId:sourceId??null,data:clean,createdAt:current?.createdAt||new Date().toISOString(),error:current?.error||""};
+  if(!await mutateQueue(next.key,current?.opId||null,next))throw new Error("El borrador cambió desde otra pestaña. Vuelve a abrir la tarea.");
+  offlineItems=[...offlineItems.filter(x=>x.key!==next.key),next];
+  renderMergedTasks();renderOfflineUI();renderSyncIndicator();announceQueue();
+  try{await refreshLocalQueue(uid,false);}catch(error){console.warn("Borrador persistido; actualización de cola aplazada:",error);}
+}
+function scheduleQueueSync(){
+  if(queueTimer||queueSyncing||!currentUser||!offlineReady||!canWriteOnline()||!offlineItems.some(e=>!e.error))return;
+  queueTimer=setTimeout(()=>{queueTimer=null;syncOfflineQueue();},450);
+}
+async function replayDraft(entry){
+  const clean=validateTaskFields(entry.data,entry.taskId);
+  const ref=doc(db,"usuarios",entry.uid,"tareas",entry.taskId);
+  const hist=doc(db,"usuarios",entry.uid,"historial","local-"+entry.opId);
+  return runTransaction(db,async tx=>{
+    const [snapshot,history]=await Promise.all([tx.get(ref),tx.get(hist)]);
+    if(currentUser?.uid!==entry.uid)throw new Error("SESSION_CHANGED");
+    if(history.exists()){
+      if(history.data().tareaId!==entry.taskId)throw new Error("CONFLICT");
+      return;
+    }
+    if(entry.expectedVersion===null){
+      if(snapshot.exists())throw new Error("CONFLICT");
+      tx.set(ref,{...clean,version:1,creado:serverTimestamp(),actualizacion:serverTimestamp()});
+      tx.set(hist,makeHistoryEvent(entry.taskId,entry.sourceId?"Duplicada":"Creada",null,clean,entry.sourceId));return;
+    }
+    if(!snapshot.exists())throw new Error("NOT_FOUND");
+    const current=snapshot.data();
+    if((current.version||1)!==entry.expectedVersion||(entry.expectedFingerprint&&taskFingerprint(current)!==entry.expectedFingerprint))throw new Error("CONFLICT");
+    const next={...clean,comentarios:normalizedComments(current.comentarios),fechaFinalizacion:clean.estado==="Completada"?(current.estado==="Completada"&&current.fechaFinalizacion?current.fechaFinalizacion:clean.fechaFinalizacion||new Date().toISOString()):null};
+    if(!historyChanges(historySnapshot(current),historySnapshot(next)).length)return;
+    tx.update(ref,{...next,version:(current.version||1)+1,actualizacion:serverTimestamp()});
+    tx.set(hist,makeHistoryEvent(entry.taskId,historyAction(current,next),current,next));
+  });
+}
+async function syncOfflineQueue(){
+  if(queueSyncing||!offlineReady||!currentUser||!canWriteOnline())return;
+  if(busy){scheduleQueueSync();return;}
+  const uid=currentUser.uid,epoch=queueEpoch;
+  queueSyncing=true;beginSyncWrite();renderOfflineUI();
+  let confirmed=0;
+  try{
+    const work=async()=>{
+      await refreshLocalQueue(uid,false);
+      for(const entry of [...offlineItems]){
+        if(currentUser?.uid!==uid||epoch!==queueEpoch||!canWriteOnline())break;
+        if(entry.error)continue;
+        try{
+          await replayDraft(entry);
+          // En algunos navegadores el listener tarda más que la confirmación de la escritura.
+          // Solo consulta el documento si la copia en memoria no refleja el cambio todavía.
+          const observed=serverTasks.find(t=>t.id===entry.taskId);
+          const minimum=entry.expectedVersion===null?1:entry.expectedVersion+1;
+          if(!observed||(observed.version||1)<minimum){
+            const latest=await getDocFromServer(doc(db,"usuarios",uid,"tareas",entry.taskId));
+            if(latest.exists()&&currentUser?.uid===uid)serverTasks=[...serverTasks.filter(t=>t.id!==entry.taskId),{id:entry.taskId,...latest.data()}];
+          }
+          if(await mutateQueue(entry.key,entry.opId,null)){confirmed++;}
+        }catch(error){
+          const permanent=["CONFLICT","NOT_FOUND"].includes(error.message)||["permission-denied","invalid-argument"].includes(error.code)||(!error.code&&error.message!=="SESSION_CHANGED");
+          if(!permanent){console.warn("Sincronización aplazada:",error);break;}
+          const reason=error.message==="CONFLICT"?"La tarea cambió en Firebase. Revisa antes de sobrescribir.":error.message==="NOT_FOUND"?"La tarea fue eliminada en Firebase. Puedes duplicar el borrador o descartarlo.":"No se pudo sincronizar: "+(error.message||error.code);
+          await mutateQueue(entry.key,entry.opId,{...entry,error:reason});
+        }
+      }
+      await refreshLocalQueue(uid);announceQueue();
+    };
+    if(navigator.locks?.request)await navigator.locks.request("jcos-offline-"+uid,{ifAvailable:true},async lock=>{if(lock)await work();});
+    else await work();
+    if(confirmed&&currentUser?.uid===uid)notify(confirmed+" cambio"+(confirmed===1?" sincronizado":"s sincronizados")+" con Firebase.","success");
+  }catch(error){console.warn("Cola local:",error);}
+  finally{queueSyncing=false;endSyncWrite();renderOfflineUI();if(offlineItems.some(e=>!e.error)&&canWriteOnline()&&!queueTimer)queueTimer=setTimeout(()=>{queueTimer=null;syncOfflineQueue();},8000);}
+}
+function renderOfflineUI(){
+  const count=offlineItems.length,conflicts=offlineItems.filter(e=>e.error).length;
+  $("offlineBanner").hidden=!(count||!navigator.onLine);
+  $("offlineBannerText").textContent=count?count+" cambio"+(count===1?" local pendiente":"s locales pendientes")+(conflicts?" · "+conflicts+" requieren revisión":""):"Sin conexión. Puedes consultar los datos que haya en caché.";
+  $("offlineDeviceInfo").textContent=trustedDevice?(offlineReady?"Caché solicitada en IndexedDB y almacenamiento de borradores disponible. Usa únicamente dispositivos de confianza.":"Preparando almacenamiento local o no disponible."):"Caché persistente desactivada en este dispositivo.";
+  $("offlineTrustToggle").textContent=trustedDevice?"Desactivar caché local":"Activar dispositivo de confianza";
+  $("offlineRetry").disabled=queueSyncing||!count||!canWriteOnline();
+  const root=$("offlineQueueList");root.replaceChildren();
+  if(!count){const p=document.createElement("p");p.textContent="No hay cambios locales pendientes.";root.append(p);}
+  for(const entry of offlineItems){
+    const row=document.createElement("div");row.className="offline-queue-row";const title=document.createElement("strong");title.textContent=entry.data.descripcion;
+    const info=document.createElement("p");info.textContent=entry.error||"Pendiente de confirmación por el servidor.";
+    const actions=document.createElement("div");actions.className="offline-queue-actions";
+    function button(label,fn){const b=document.createElement("button");b.type="button";b.className="secondary-button";b.textContent=label;b.disabled=queueSyncing;b.addEventListener("click",fn);actions.append(b);}
+    button("Editar",()=>{const t=tasks.find(x=>x.id===entry.taskId);if(t){showPage("tasks");openModal(t);}});
+    if(entry.error&&canWriteOnline())button("Revisar conflicto",()=>reviewOfflineConflict(entry));
+    button("Descartar",async()=>{if(queueSyncing||!confirm("¿Descartar los cambios locales de esta tarea? Se conservará la versión de Firebase."))return;try{if(await mutateQueue(entry.key,entry.opId,null)){await refreshLocalQueue(entry.uid);announceQueue();}}catch(e){notify(e.message,"error");}});
+    row.append(title,info,actions);root.append(row);
+  }
+}
+async function reviewOfflineConflict(entry){
+  if(queueSyncing||!canWriteOnline()||currentUser?.uid!==entry.uid)return;
+  try{
+    const snap=await getDocFromServer(doc(db,"usuarios",entry.uid,"tareas",entry.taskId));
+    if(!snap.exists()){
+      if(!confirm("La tarea ya no existe en Firebase. ¿Guardar el borrador como una nueva tarea?"))return;
+      const taskId=doc(collection(db,"usuarios",entry.uid,"tareas")).id;
+      const next={...entry,key:queueKey(entry.uid,taskId),taskId,opId:newItemId(),expectedVersion:null,expectedFingerprint:null,sourceId:null,error:""};
+      if(!await mutateQueue(next.key,null,next))return;
+      if(!await mutateQueue(entry.key,entry.opId,null))notify("El borrador original cambió en otra pestaña; no se ha descartado.","info");
+    }else{
+      const current=snap.data();
+      const before=historySnapshot(current),after=historySnapshot({...entry.data,comentarios:normalizedComments(current.comentarios)});
+      const short=value=>value.length>150?value.slice(0,150)+"…":value;
+      const different=historyChanges(before,after).map(([field,label])=>label+":\nFirebase: "+short(historyValue(field,before[field],true))+"\nLocal: "+short(historyValue(field,after[field],true))).join("\n\n");
+      if(!confirm("Revisión del conflicto (los textos largos se abrevian):\n\n"+(different||"Sin diferencias.")+"\n\n¿Confirmas conservar la versión local? Los comentarios del servidor se mantienen."))return;
+      if(!await mutateQueue(entry.key,entry.opId,{...entry,opId:newItemId(),expectedVersion:current.version||1,expectedFingerprint:taskFingerprint(current),error:""}))return;
+    }
+    await refreshLocalQueue(entry.uid);announceQueue();scheduleQueueSync();
+  }catch(error){notify("No se pudo revisar el conflicto: "+error.message,"error");}
+}
+$("offlineQueueGo").addEventListener("click",()=>showPage("backup"));
+$("offlineRetry").addEventListener("click",()=>syncOfflineQueue());
+try{offlineChannel=new BroadcastChannel("jcos-offline-gestor-tareas-ae975");offlineChannel.onmessage=()=>{if(currentUser&&offlineReady)refreshLocalQueue(currentUser.uid).then(scheduleQueueSync).catch(console.warn);};}catch{}
+$("offlineTrustToggle").addEventListener("click",async()=>{
+  if(busy||queueSyncing||offlineItems.length){notify("Sincroniza o descarta los cambios locales antes de modificar la caché.","info");return;}
+  if(!trustedDevice){if(confirm("¿Activar caché persistente en este dispositivo de confianza?")){localStorage.setItem(TRUST_KEY,"yes");location.reload();}return;}
+  if(!confirm("¿Desactivar y borrar la caché de Firestore en este navegador? Cierra las demás pestañas de JCOS antes de continuar."))return;
+  try{
+    if((await getQueue()).length)throw new Error("Existen borradores locales de alguna cuenta. Sincronízalos o descártalos antes de desactivar la caché.");
+    await terminate(db);await clearIndexedDbPersistence(db);localStorage.setItem(TRUST_KEY,"no");location.reload();
+  }catch(error){notify("No se pudo borrar la caché. Cierra las otras pestañas y recarga: "+error.message,"error");}
+});
+
+// PWA: los archivos estáticos se cachean aparte, nunca las respuestas privadas de Firebase.
+let installPrompt=null;
+window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("installInfo").textContent="La aplicación está preparada para instalarse en este navegador.";});
+window.addEventListener("appinstalled",()=>{installPrompt=null;$("installInfo").textContent="Aplicación instalada.";notify("Aplicación instalada.","success");});
+$("installButton").addEventListener("click",async()=>{
+  if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;return;}
+  notify("En Android o Chrome de escritorio, abre el menú del navegador y busca Instalar aplicación. En iPhone, Safari → Compartir → Añadir a pantalla de inicio.","info");
+});
+if(matchMedia("(display-mode: standalone)").matches)$("installInfo").textContent="Aplicación abierta en modo instalado.";
+if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost")){
+  navigator.serviceWorker.register("./sw.js").then(()=>{console.info("Service worker registrado");}).catch(error=>{console.warn(error);$("installInfo").textContent="No se pudo preparar la PWA. Comprueba que sw.js y el resto de archivos estén publicados."});
+}
+
+// Mantenimiento: revalidación en transacción de cada historial y ausencia de su tarea.
+$("scanOrphans").addEventListener("click",async()=>{
+  if(!currentUser||busy)return;
+  if(!canWriteOnline()||offlineItems.length){notify("Sincroniza todos los cambios antes de analizar el historial.","info");return;}
+  const uid=currentUser.uid;setBackupBusy(true);orphanPlan=null;$("deleteOrphans").hidden=true;$("maintenanceStatus").textContent="Consultando Firestore…";
+  try{
+    const data=await readBackup(uid),known=new Set(data.tareas.map(t=>t.id));
+    orphanPlan={uid,entries:data.historial.filter(h=>!known.has(h.tareaId)).map(h=>({id:h.id,tareaId:h.tareaId}))};
+    $("maintenanceStatus").textContent=orphanPlan.entries.length+" registros históricos sin tarea encontrada.";
+    $("deleteOrphans").hidden=!orphanPlan.entries.length;
+  }catch(error){$("maintenanceStatus").textContent="No se pudo analizar: "+error.message;}
+  finally{setBackupBusy(false);}
+});
+$("deleteOrphans").addEventListener("click",async()=>{
+  if(busy||!currentUser||orphanPlan?.uid!==currentUser.uid||!canWriteOnline()||offlineItems.length)return;
+  const {uid,entries}=orphanPlan;if(!confirm("¿Eliminar definitivamente hasta "+entries.length+" registros históricos de tareas inexistentes? No se borrarán tareas ni historiales de tareas existentes."))return;
+  setBackupBusy(true);beginSyncWrite();let removed=0;
+  try{
+    for(let i=0;i<entries.length;i+=40){
+      const chunk=entries.slice(i,i+40);
+      removed+=await runTransaction(db,async tx=>{
+        const refs=chunk.map(e=>doc(db,"usuarios",uid,"historial",e.id)),taskRefs=chunk.map(e=>doc(db,"usuarios",uid,"tareas",e.tareaId));
+        const [h,t]=await Promise.all([Promise.all(refs.map(r=>tx.get(r))),Promise.all(taskRefs.map(r=>tx.get(r)))]);
+        if(currentUser?.uid!==uid)throw new Error("La sesión cambió.");
+        let count=0;for(let j=0;j<chunk.length;j++){if(h[j].exists()&&!t[j].exists()&&h[j].data().tareaId===chunk[j].tareaId){tx.delete(refs[j]);count++;}}return count;
+      });
+    }
+    $("maintenanceStatus").textContent=removed+" registros huérfanos eliminados.";notify("Mantenimiento completado: "+removed+" registros eliminados.","success");orphanPlan=null;$("deleteOrphans").hidden=true;
+  }catch(error){$("maintenanceStatus").textContent="Eliminados confirmados: "+removed+". Error: "+error.message+". Vuelve a analizar antes de continuar.";orphanPlan=null;$("deleteOrphans").hidden=true;}
+  finally{setBackupBusy(false);endSyncWrite();}
+});
 
 // INICIO
 showPage("dashboard");
