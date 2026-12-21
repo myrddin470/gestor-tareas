@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TASKFLOW | Gestor de tareas</title>
+<title>GESTIÓN DE TAREAS</title>
 
 <style>
 :root {
@@ -606,6 +606,74 @@ textarea.form-control { resize:vertical; min-height:85px; }
   .stat-card { padding:12px; }
   .stat-name { font-size:11px; }
 }
+
+/* CALENDARIO */
+.sidebar .logo {font-size:21px;line-height:1.2;letter-spacing:.3px}
+.login-card .logo {font-size:25px;line-height:1.2;letter-spacing:.3px}
+.status-en-curso {background:#e9f2ff;color:#3978b9}
+.calendar-panel {background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.calendar-tools {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px;border-bottom:1px solid var(--border)}
+.calendar-navigation,.calendar-controls {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.calendar-navigation button,.calendar-controls button {border:1px solid var(--border);background:white;color:var(--navy);border-radius:7px;padding:9px 12px;font-size:13px;font-weight:bold}
+.calendar-controls button[aria-pressed="true"] {background:var(--navy);color:white;border-color:var(--navy)}
+.calendar-controls select {width:auto;max-width:100%}
+.calendar-period {font-size:18px;margin:0;color:var(--navy);font-weight:bold;text-transform:capitalize}
+.calendar-legend {display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:12px 16px;font-size:12px;color:#52647a}
+.calendar-legend .badge {border-radius:5px}
+.calendar-grid {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--border)}
+.calendar-weekday {text-align:center;padding:11px 3px;background:#f8fafc;color:#64748b;font-size:12px;font-weight:bold;border-bottom:1px solid var(--border)}
+.calendar-day {min-height:110px;padding:7px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);min-width:0}
+.calendar-day:nth-child(7n) {border-right:0}
+.calendar-day.outside {background:#f8fafc}
+.calendar-day.today {background:#eff6ff}
+.calendar-day-number {font-size:12px;font-weight:bold;color:var(--navy);margin-bottom:7px;display:block}
+.calendar-day.outside .calendar-day-number {color:#8796a8}
+.calendar-day.today .calendar-day-number {color:#1261a3}
+.calendar-event {width:100%;text-align:left;border:0;border-left:3px solid currentColor;border-radius:5px;padding:6px;margin:0 0 5px;font-size:11px;line-height:1.35;overflow-wrap:anywhere;display:block}
+.calendar-event:hover {filter:brightness(.96)}
+.calendar-event:focus-visible {outline:2px solid var(--navy);outline-offset:2px}
+.calendar-event-type {display:block;font-weight:bold;font-size:10px;margin-bottom:3px}
+.calendar-event-title {display:block;font-weight:bold}
+.calendar-event-late {display:block;color:#a52a2a;font-weight:bold;font-size:10px;margin-top:3px}
+.calendar-event.closed .calendar-event-title {text-decoration:line-through}
+.calendar-agenda {display:none;padding:0 14px 14px}
+.agenda-day {padding:12px 0;border-bottom:1px solid var(--border)}
+.agenda-day:last-child {border-bottom:0}
+.agenda-day h3 {margin:0 0 9px;color:var(--navy);font-size:14px;text-transform:capitalize}
+.agenda-day .calendar-event {font-size:14px;padding:10px}
+.agenda-day .calendar-event-type,.agenda-day .calendar-event-late {font-size:11px}
+.agenda-empty {color:#64748b;font-size:13px;padding:16px 0}
+#detailModal {border:0;border-radius:13px;padding:0;width:min(600px,calc(100% - 32px));max-height:calc(100dvh - 32px);color:var(--text);box-shadow:0 20px 70px #0003}
+#detailModal::backdrop {background:#101e32a8}
+.detail-content {padding:22px 24px;overflow-wrap:anywhere}
+.detail-content h3 {margin:0 0 14px;font-size:19px;color:var(--navy)}
+.detail-fields {display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+.detail-field {min-width:0}
+.detail-field span {display:block;color:#64748b;font-size:12px;margin-bottom:5px}
+.detail-field strong {font-size:14px;white-space:pre-wrap}
+.detail-wide {grid-column:1/-1}
+.detail-delete {color:#b63b3b;border-color:#f1cece}
+#taskForm {display:flex;flex-direction:column;min-height:0}
+#taskForm .modal-body {min-height:0;overflow:auto}
+#taskForm .modal-footer {flex-shrink:0}
+.mobile-logout {display:none}
+@media(max-width:900px) {
+  .calendar-grid {display:none}
+  .calendar-agenda {display:block}
+}
+@media(max-width:720px) {
+  .sidebar-header .logo {font-size:20px}
+  .sidebar-subtitle {display:block}
+  .mobile-logout {display:block;border:1px solid var(--border);border-radius:6px;background:white;color:var(--navy);padding:8px;font-size:12px;white-space:nowrap}
+  .topbar-date {font-size:11px}
+  .calendar-tools {padding:12px}
+  .calendar-period {width:100%;font-size:17px}
+  .calendar-controls {width:100%}
+  .calendar-controls select {flex:1}
+  .detail-content {padding:16px}
+  .detail-fields {gap:12px}
+  #detailModal .modal-footer {flex-wrap:wrap}
+}
 </style>
 </head>
 
@@ -614,8 +682,8 @@ textarea.form-control { resize:vertical; min-height:85px; }
 <!-- ACCESO -->
 <section id="loginScreen" class="login-screen">
   <div class="login-card">
-    <div class="logo">TASKFLOW</div>
-    <div class="login-subtitle">Gestor personal de tareas</div>
+    <div class="logo">GESTIÓN DE TAREAS</div>
+    <div class="login-subtitle">GESTOR DE TAREAS - JCOS</div>
     <form id="loginForm">
       <label for="email">Correo electrónico</label>
       <input type="email" id="email" autocomplete="username" required>
@@ -633,8 +701,8 @@ textarea.form-control { resize:vertical; min-height:85px; }
 
   <aside class="sidebar">
     <div class="sidebar-header">
-      <div class="logo">TASKFLOW</div>
-      <div class="sidebar-subtitle">GESTIÓN DE TAREAS</div>
+      <div class="logo">GESTIÓN DE TAREAS</div>
+      <div class="sidebar-subtitle">GESTOR DE TAREAS - JCOS</div>
     </div>
 
     <div class="menu-label">MENÚ PRINCIPAL</div>
@@ -656,6 +724,7 @@ textarea.form-control { resize:vertical; min-height:85px; }
     <header class="topbar">
       <div class="topbar-title" id="topbarTitle">Resumen</div>
       <div class="topbar-date" id="currentDate"></div>
+      <button class="mobile-logout" id="mobileLogout" type="button">Salir</button>
     </header>
 
     <div class="content-area">
@@ -712,7 +781,7 @@ textarea.form-control { resize:vertical; min-height:85px; }
             </div>
           </article>
         </div>
-        <div class="footer-note">TASKFLOW · Gestor personal de tareas</div>
+        <div class="footer-note">GESTOR DE TAREAS - JCOS</div>
       </section>
 
       <!-- TAREAS -->
@@ -782,10 +851,37 @@ textarea.form-control { resize:vertical; min-height:85px; }
       <!-- OTRAS SECCIONES -->
       <section class="page-section" id="page-calendar" hidden>
         <div class="page-heading"><div><h1>Calendario</h1><p>Planificación temporal de tus tareas.</p></div></div>
-        <div class="section-placeholder">
-          <div class="empty-icon">▣</div>
-          <h2>Calendario de tareas</h2>
-          <p>En una siguiente fase incorporaremos las vistas mensual y semanal.</p>
+        <div class="calendar-panel">
+          <div class="calendar-tools">
+            <div class="calendar-navigation">
+              <button id="calendarPrev" aria-label="Periodo anterior">‹</button>
+              <button id="calendarToday">Hoy</button>
+              <button id="calendarNext" aria-label="Periodo siguiente">›</button>
+              <h2 id="calendarPeriod" class="calendar-period" aria-live="polite"></h2>
+            </div>
+            <div class="calendar-controls">
+              <button id="calendarMonth" aria-pressed="true">Mes</button>
+              <button id="calendarWeek" aria-pressed="false">Semana</button>
+              <select id="calendarStatus" class="filter-control" aria-label="Estado de las tareas">
+                <option value="">Todos los estados</option>
+                <option value="Pendiente">Pendiente</option>
+                <option value="En curso">En curso</option>
+                <option value="Bloqueada">Bloqueada</option>
+                <option value="Completada">Completada</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+          <div class="calendar-legend">
+            <strong>↗ Asignación</strong><strong>◆ Vencimiento</strong>
+            <span class="badge priority-baja">Baja</span>
+            <span class="badge priority-media">Media</span>
+            <span class="badge priority-alta">Alta</span>
+            <span class="badge priority-urgente">Urgente</span>
+            <span class="overdue">! Vencida</span>
+          </div>
+          <div id="calendarGrid" class="calendar-grid"></div>
+          <div id="calendarAgenda" class="calendar-agenda"></div>
         </div>
       </section>
 
@@ -896,6 +992,19 @@ textarea.form-control { resize:vertical; min-height:85px; }
     </form>
   </div>
 </div>
+
+<!-- FICHA DE DETALLE -->
+<dialog id="detailModal" aria-labelledby="detailTitle">
+  <div class="modal-header">
+    <h2 id="detailTitle">Detalle de tarea</h2>
+    <button id="detailClose" type="button" class="close-modal" aria-label="Cerrar">×</button>
+  </div>
+  <div id="detailContent" class="detail-content"></div>
+  <div class="modal-footer">
+    <button id="detailDelete" type="button" class="secondary-button detail-delete">Eliminar</button>
+    <button id="detailEdit" type="button" class="primary-button">Editar</button>
+  </div>
+</dialog>
 
 <!-- FIREBASE -->
 <script type="module">
@@ -1019,11 +1128,8 @@ $("loginForm").addEventListener("submit", async event => {
 });
 
 $("logoutButton").addEventListener("click", async () => {
-  if (unsubscribeTasks) {
-    unsubscribeTasks();
-    unsubscribeTasks = null;
-  }
-  await signOut(auth);
+  if (busy) return;
+  try { await signOut(auth); } catch (error) { showMessage("No se pudo cerrar sesión: " + error.message); }
 });
 
 onAuthStateChanged(auth, user => {
@@ -1040,6 +1146,11 @@ onAuthStateChanged(auth, user => {
       unsubscribeTasks = null;
     }
     tasks = [];
+    if ($("detailModal").open) $("detailModal").close();
+    closeModal(true);
+    updateDashboard();
+    renderTasks();
+    renderCalendar();
     $("loginScreen").style.display = "flex";
     $("appScreen").style.display = "none";
     $("password").value = "";
@@ -1066,9 +1177,10 @@ function showPage(name) {
     button.classList.toggle("active",button.dataset.page === name);
   });
 
-  $("topbarTitle").textContent = pageTitles[name] || "TASKFLOW";
+  $("topbarTitle").textContent = pageTitles[name] || "GESTIÓN DE TAREAS";
 
   if (name === "tasks") renderTasks();
+  if (name === "calendar") renderCalendar();
 }
 
 document.querySelectorAll(".nav-item").forEach(button => {
@@ -1093,6 +1205,8 @@ function startTaskListener(user) {
 
     updateDashboard();
     renderTasks();
+    renderCalendar();
+    if ($("detailModal").open) refreshDetail();
   }, error => {
     console.error("Error leyendo tareas:",error);
     showMessage("No se pudieron cargar las tareas: " + error.message);
@@ -1132,7 +1246,7 @@ function updateDashboard() {
 
 function renderDashboardLists() {
   const recent = [...tasks].sort((a,b) =>
-    String(b.actualizada || "").localeCompare(String(a.actualizada || ""))
+    (b.actualizacion?.toMillis?.() || 0) - (a.actualizacion?.toMillis?.() || 0)
   ).slice(0,5);
 
   const recentBox = $("recentActivity");
@@ -1448,7 +1562,8 @@ function openModal(task=null,duplicate=false) {
   $("taskDescription").focus();
 }
 
-function closeModal() {
+function closeModal(force=false) {
+  if (busy && force !== true) return;
   $("taskModal").hidden = true;
   document.body.style.overflow = "";
   editingTaskId = null;
@@ -1563,7 +1678,7 @@ $("taskForm").addEventListener("submit",async event => {
       });
     }
 
-    closeModal();
+    closeModal(true);
 
   } catch(error) {
     console.error("Error guardando tarea:",error);
@@ -1618,7 +1733,14 @@ async function handleTaskAction(action,id) {
         db,"usuarios",currentUser.uid,"tareas",id
       );
 
-      await deleteDoc(taskRef);
+      const expectedVersion = task.version || 1;
+      await runTransaction(db, async tx => {
+        const snap = await tx.get(taskRef);
+        if (!snap.exists()) throw new Error("La tarea ya no existe.");
+        if ((snap.data().version || 1) !== expectedVersion)
+          throw new Error("La tarea ha cambiado desde otro dispositivo. Revisa sus datos antes de eliminarla.");
+        tx.delete(taskRef);
+      });
 
     } catch(error) {
       console.error(error);
@@ -1640,9 +1762,188 @@ $("mobileCards").addEventListener("click",event => {
 });
 
 
-// INICIO
+// CALENDARIO: fechas locales, semanas de lunes a domingo
+let calendarDate = new Date();
+let calendarMode = "month";
+let detailTaskId = null;
+const dateLabel = (d, options) => d.toLocaleDateString("es-ES",options);
+function calendarStartOfWeek(date) {
+  const d = new Date(date.getFullYear(),date.getMonth(),date.getDate(),12);
+  d.setDate(d.getDate()-((d.getDay()+6)%7));
+  return d;
+}
+function addDays(date,n) {
+  const d = new Date(date);
+  d.setDate(d.getDate()+n);
+  return d;
+}
+function calendarRange() {
+  if (calendarMode === "week") {
+    const start = calendarStartOfWeek(calendarDate);
+    return {start,count:7};
+  }
+  const first = new Date(calendarDate.getFullYear(),calendarDate.getMonth(),1,12);
+  const last = new Date(calendarDate.getFullYear(),calendarDate.getMonth()+1,0,12);
+  const start = calendarStartOfWeek(first);
+  const count = Math.ceil((((first.getDay()+6)%7)+last.getDate())/7)*7;
+  return {start,count};
+}
+function calendarEvents() {
+  const filter = $("calendarStatus").value;
+  const map = new Map();
+  for (const task of tasks) {
+    if (filter && task.estado !== filter) continue;
+    for (const [date,type] of [[task.fechaAsignacion,"Asignación"],[task.fechaLimite,"Vencimiento"]]) {
+      if (!date) continue;
+      if (!map.has(date)) map.set(date,[]);
+      map.get(date).push({task,type});
+    }
+  }
+  for (const events of map.values()) events.sort((a,b) =>
+    priorities.indexOf(b.task.importancia)-priorities.indexOf(a.task.importancia)
+    || a.type.localeCompare(b.type,"es")
+    || String(a.task.descripcion || "").localeCompare(String(b.task.descripcion || ""),"es"));
+  return map;
+}
+function calendarEventButton(event) {
+  const {task,type} = event;
+  const b = document.createElement("button");
+  b.type="button";
+  b.className="calendar-event priority-"+(priorities.includes(task.importancia)?escapeStatus(task.importancia):"media");
+  if (["Completada","Cancelada"].includes(task.estado)) b.classList.add("closed");
+  const kind=document.createElement("span");
+  kind.className="calendar-event-type";
+  kind.textContent=(type==="Asignación"?"↗ ":"◆ ")+type+" · "+(task.importancia || "Media");
+  const title=document.createElement("span");
+  title.className="calendar-event-title";
+  title.textContent=task.descripcion || "Sin descripción";
+  b.append(kind,title);
+  if (type==="Vencimiento" && isOverdue(task)) {
+    const late=document.createElement("span");
+    late.className="calendar-event-late";
+    late.textContent="! Vencida";
+    b.append(late);
+  }
+  b.addEventListener("click",()=>openDetail(task.id));
+  return b;
+}
+function renderCalendar() {
+  const {start,count} = calendarRange();
+  const end=addDays(start,count-1);
+  const grid=$("calendarGrid"), agenda=$("calendarAgenda");
+  grid.replaceChildren();
+  agenda.replaceChildren();
+  $("calendarMonth").setAttribute("aria-pressed",String(calendarMode==="month"));
+  $("calendarWeek").setAttribute("aria-pressed",String(calendarMode==="week"));
+  $("calendarPeriod").textContent=calendarMode==="month"
+    ? dateLabel(calendarDate,{month:"long",year:"numeric"})
+    : dateLabel(start,{day:"numeric",month:"short",year:"numeric"})+" – "+dateLabel(end,{day:"numeric",month:"short",year:"numeric"});
+  ["Lun","Mar","Mié","Jue","Vie","Sáb","Dom"].forEach(name => {
+    const h=document.createElement("div");
+    h.className="calendar-weekday";
+    h.textContent=name;
+    grid.append(h);
+  });
+  const events=calendarEvents();
+  let agendaCount=0;
+  for(let i=0;i<count;i++) {
+    const day=addDays(start,i), key=localDate(day);
+    const outside=calendarMode==="month" && day.getMonth()!==calendarDate.getMonth();
+    const dayEvents=outside ? [] : (events.get(key)||[]);
+    const cell=document.createElement("div");
+    cell.className="calendar-day"+(outside?" outside":"")+(key===localDate()?" today":"");
+    const number=document.createElement("span");
+    number.className="calendar-day-number";
+    number.textContent=day.getDate()+(key===localDate()?" · Hoy":"");
+    cell.append(number);
+    dayEvents.forEach(e=>cell.append(calendarEventButton(e)));
+    grid.append(cell);
+    if (!outside && (calendarMode==="week" || dayEvents.length || key===localDate())) {
+      const row=document.createElement("section");
+      row.className="agenda-day";
+      const header=document.createElement("h3");
+      header.textContent=dateLabel(day,{weekday:"long",day:"numeric",month:"long"})+(key===localDate()?" · Hoy":"");
+      row.append(header);
+      if (!dayEvents.length) {
+        const empty=document.createElement("div");
+        empty.className="agenda-empty";
+        empty.textContent="Sin tareas";
+        row.append(empty);
+      }
+      dayEvents.forEach(e=>row.append(calendarEventButton(e)));
+      agenda.append(row);
+      agendaCount++;
+    }
+  }
+  if (!agendaCount) {
+    const empty=document.createElement("p");
+    empty.className="agenda-empty";
+    empty.textContent="No hay asignaciones ni vencimientos en este periodo.";
+    agenda.append(empty);
+  }
+}
+function moveCalendar(n) {
+  calendarDate=calendarMode==="month"
+    ? new Date(calendarDate.getFullYear(),calendarDate.getMonth()+n,1,12)
+    : addDays(calendarDate,n*7);
+  renderCalendar();
+}
+$("calendarPrev").addEventListener("click",()=>moveCalendar(-1));
+$("calendarNext").addEventListener("click",()=>moveCalendar(1));
+$("calendarToday").addEventListener("click",()=>{calendarDate=new Date();renderCalendar();});
+$("calendarMonth").addEventListener("click",()=>{calendarMode="month";renderCalendar();});
+$("calendarWeek").addEventListener("click",()=>{calendarMode="week";renderCalendar();});
+$("calendarStatus").addEventListener("change",renderCalendar);
 
+function refreshDetail() {
+  const task=tasks.find(t=>t.id===detailTaskId);
+  if (!task) { if ($("detailModal").open) $("detailModal").close(); return false; }
+  const content=$("detailContent");
+  content.replaceChildren();
+  const title=document.createElement("h3");
+  title.textContent=task.descripcion || "Sin descripción";
+  const badges=document.createElement("div");
+  badges.className="task-card-badges";
+  badges.append(makeBadge(task.estado,"status-"+escapeStatus(task.estado)),makeBadge(task.importancia,"priority-"+escapeStatus(task.importancia)));
+  if(isOverdue(task)) badges.append(makeBadge("Vencida","priority-urgente"));
+  const fields=document.createElement("div");
+  fields.className="detail-fields";
+  function field(label,value,wide=false) {
+    const el=document.createElement("div");
+    el.className="detail-field"+(wide?" detail-wide":"");
+    const caption=document.createElement("span");
+    caption.textContent=label;
+    const strong=document.createElement("strong");
+    strong.textContent=value;
+    el.append(caption,strong);
+    fields.append(el);
+  }
+  field("Fecha de asignación",formatDate(task.fechaAsignacion));
+  field("Fecha límite",formatDate(task.fechaLimite));
+  field("Fecha y hora del aviso",task.fechaAviso ? formatDate(task.fechaAviso.split("T")[0])+" · "+(task.fechaAviso.split("T")[1]||"") : "Sin aviso");
+  field("Antelación",task.fechaAviso ? (Number(task.anticipacionMinutos)||0)+" min" : "—");
+  field("Finalización",task.fechaFinalizacion ? new Date(task.fechaFinalizacion).toLocaleString("es-ES") : "—");
+  field("Observaciones",task.observaciones || "Sin observaciones",true);
+  content.append(title,badges,fields);
+  return true;
+}
+function openDetail(id) {
+  detailTaskId=id;
+  if (refreshDetail() && !$("detailModal").open) $("detailModal").showModal();
+}
+$("detailClose").addEventListener("click",()=>$("detailModal").close());
+$("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal")) $("detailModal").close();});
+$("detailEdit").addEventListener("click",()=>{
+  const id=detailTaskId;
+  $("detailModal").close();
+  handleTaskAction("edit",id);
+});
+$("detailDelete").addEventListener("click",()=>handleTaskAction("delete",detailTaskId));
+$("mobileLogout").addEventListener("click",()=>$("logoutButton").click());
+
+// INICIO
 showPage("dashboard");
+renderCalendar();
 
 </script>
 </body>
