@@ -1032,8 +1032,9 @@ textarea.form-control { resize:vertical; min-height:85px; }
           </div>
 
           <div class="form-group">
-            <label for="taskDue">Fecha límite *</label>
-            <input id="taskDue" class="form-control" type="date" required>
+            <label for="taskDue">Fecha límite (opcional)</label>
+            <input id="taskDue" class="form-control" type="date">
+            <button type="button" id="clearTaskDue" class="clear-filters" style="padding:6px 0 0">Quitar fecha límite</button>
           </div>
 
           <div class="form-group">
@@ -1247,6 +1248,10 @@ function formatDate(value) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
+function formatDueDate(value) {
+  return value ? formatDate(value) : "Sin vencimiento";
+}
+
 function escapeStatus(value) {
   return String(value || "").toLowerCase()
     .replaceAll(" ","-");
@@ -1441,7 +1446,7 @@ function renderDashboardLists() {
       title.textContent = task.descripcion || "Sin descripción";
       const detail = document.createElement("div");
       detail.style.cssText = "color:#8290a3;font-size:11px;margin-top:5px;";
-      detail.textContent = `${task.estado || ""} · ${formatDate(task.fechaLimite)}`;
+      detail.textContent = `${task.estado || ""} · ${formatDueDate(task.fechaLimite)}`;
       row.append(title,detail);
       recentBox.append(row);
     });
@@ -1469,7 +1474,7 @@ function renderDashboardLists() {
       title.textContent = task.descripcion || "Sin descripción";
       const detail = document.createElement("div");
       detail.style.cssText = "color:#8290a3;font-size:11px;margin-top:5px;";
-      detail.textContent = `Vence: ${formatDate(task.fechaLimite)}`;
+      detail.textContent = `Vence: ${formatDueDate(task.fechaLimite)}`;
       row.append(title,detail);
       upcomingBox.append(row);
     });
@@ -1611,7 +1616,7 @@ function renderTaskGroup(completed) {
     }
 
     const dateCell = document.createElement("td");
-    dateCell.textContent = formatDate(task.fechaLimite);
+    dateCell.textContent = formatDueDate(task.fechaLimite);
     if (completed) {
       const finish = document.createElement("div");
       finish.className = "completed-date";
@@ -1677,7 +1682,7 @@ function renderMobileCards(visible,completed=false) {
     const dates = document.createElement("div");
     dates.className = "task-card-dates";
     dates.textContent =
-      `Asignada: ${formatDate(task.fechaAsignacion)}\nVencimiento: ${formatDate(task.fechaLimite)}`;
+      `Asignada: ${formatDate(task.fechaAsignacion)}\nVencimiento: ${formatDueDate(task.fechaLimite)}`;
     if (completed) dates.textContent += "\nFinalizada: " + formatCompletion(task);
     dates.style.whiteSpace = "pre-line";
     if (isOverdue(task)) dates.classList.add("overdue");
@@ -1791,6 +1796,7 @@ function closeModal(force=false) {
 }
 
 $("newTaskButton").addEventListener("click",() => openModal());
+$("clearTaskDue").addEventListener("click",()=>{$("taskDue").value="";});
 $("closeModal").addEventListener("click",closeModal);
 $("cancelModal").addEventListener("click",closeModal);
 
@@ -1816,9 +1822,9 @@ $("taskForm").addEventListener("submit",async event => {
   const reminder = $("taskReminder").value;
   const advance = Number($("taskAdvance").value);
 
-  if (!description || !assigned || !due) {
+  if (!description || !assigned) {
     $("formError").textContent =
-      "Completa la descripción, la fecha de asignación y la fecha límite.";
+      "Completa la descripción y la fecha de asignación.";
     return;
   }
 
@@ -1827,7 +1833,7 @@ $("taskForm").addEventListener("submit",async event => {
     return;
   }
 
-  if (due < assigned) {
+  if (due && due < assigned) {
     $("formError").textContent =
       "La fecha límite no puede ser anterior a la fecha de asignación.";
     return;
@@ -2157,7 +2163,7 @@ function refreshDetail() {
     fields.append(el);
   }
   field("Fecha de asignación",formatDate(task.fechaAsignacion));
-  field("Fecha límite",formatDate(task.fechaLimite));
+  field("Fecha límite",formatDueDate(task.fechaLimite));
   field("Fecha y hora del aviso",task.fechaAviso ? formatDate(task.fechaAviso.split("T")[0])+" · "+(task.fechaAviso.split("T")[1]||"") : "Sin aviso");
   field("Antelación",task.fechaAviso ? (Number(task.anticipacionMinutos)||0)+" min" : "—");
   field("Finalización",task.fechaFinalizacion ? new Date(task.fechaFinalizacion).toLocaleString("es-ES") : "—");
@@ -2223,7 +2229,7 @@ function buildOutlookIcs(task,dateValue,advanceValue,now=new Date()) {
     "Estado: "+(task.estado||"—"),
     "Importancia: "+(task.importancia||"—"),
     "Asignación: "+formatDate(task.fechaAsignacion),
-    "Fecha límite: "+formatDate(task.fechaLimite),
+    "Fecha límite: "+formatDueDate(task.fechaLimite),
     "Observaciones: "+(task.observaciones||"Sin observaciones")
   ].join("\n");
   const uid=encodeURIComponent(String(task.id||"tarea"))+"-"+toIcsUtc(start)+"@gestor-tareas-jcos";
@@ -2360,8 +2366,9 @@ function openHistoryModal(task) {
 }
 function historyValue(key,value,recordExists) {
   if(!recordExists) return "—";
+  if(key==="fechaLimite") return formatDueDate(value);
   if(value===null||value===undefined||value==="") return "—";
-  if(key==="fechaAsignacion"||key==="fechaLimite") return formatDate(value);
+  if(key==="fechaAsignacion") return formatDate(value);
   if(key==="fechaAviso") return formatDate(String(value).split("T")[0])+" · "+(String(value).split("T")[1]||"");
   if(key==="fechaFinalizacion") {
     const d=new Date(value);return Number.isFinite(d.getTime())?d.toLocaleString("es-ES"):String(value);
