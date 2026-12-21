@@ -4,6 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>TASKFLOW | Gestor de tareas</title>
 
   <style>
@@ -77,6 +78,7 @@
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
+      margin-top: 5px;
     }
 
     button:hover {
@@ -88,7 +90,8 @@
       cursor: wait;
     }
 
-    #message {
+    #message,
+    #firestoreMessage {
       margin-top: 18px;
       font-size: 13px;
       line-height: 1.5;
@@ -103,7 +106,7 @@
     .user-panel p {
       color: #64748b;
       line-height: 1.5;
-      margin-bottom: 25px;
+      margin-bottom: 20px;
     }
 
     .logout {
@@ -113,6 +116,23 @@
     .logout:hover {
       background: #475569;
     }
+
+    .test-button {
+      background: #287b68;
+    }
+
+    .test-button:hover {
+      background: #206352;
+    }
+
+    .test-info {
+      background: #f1f5f9;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 20px;
+    }
   </style>
 </head>
 
@@ -120,12 +140,17 @@
 
   <main class="container">
 
+    <!-- PANTALLA DE ACCESO -->
+
     <section id="loginPanel">
+
       <div class="logo">TASKFLOW</div>
       <div class="subtitle">Gestor personal de tareas</div>
 
       <form id="loginForm">
+
         <label for="email">Correo electrónico</label>
+
         <input
           type="email"
           id="email"
@@ -135,6 +160,7 @@
         >
 
         <label for="password">Contraseña</label>
+
         <input
           type="password"
           id="password"
@@ -146,35 +172,85 @@
         <button type="submit" id="loginButton">
           Iniciar sesión
         </button>
+
       </form>
 
       <div id="message" role="status" aria-live="polite"></div>
+
     </section>
 
-    <section id="userPanel" class="user-panel">
-      <div class="logo">TASKFLOW</div>
-      <h2>Sesión iniciada</h2>
-      <p id="userEmail"></p>
-      <p>La conexión con Firebase funciona correctamente.</p>
 
-      <button id="logoutButton" class="logout">
+    <!-- PANTALLA DE USUARIO AUTENTICADO -->
+
+    <section id="userPanel" class="user-panel">
+
+      <div class="logo">TASKFLOW</div>
+
+      <h2>Sesión iniciada</h2>
+
+      <p id="userEmail"></p>
+
+      <p>
+        La conexión con Firebase Authentication funciona correctamente.
+      </p>
+
+      <button
+        type="button"
+        id="testFirestoreButton"
+        class="test-button"
+      >
+        Comprobar Firestore
+      </button>
+
+      <div
+        id="firestoreMessage"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div class="test-info">
+        Esta prueba crea un documento temporal, lo recupera
+        y después lo elimina.
+      </div>
+
+      <button
+        type="button"
+        id="logoutButton"
+        class="logout"
+      >
         Cerrar sesión
       </button>
+
     </section>
 
   </main>
 
+
+  <!-- FIREBASE -->
+
   <script type="module">
-    import { initializeApp } from
-      "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+
+    import {
+      initializeApp
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
 
     import {
       getAuth,
       signInWithEmailAndPassword,
       onAuthStateChanged,
       signOut
-    } from
-      "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      deleteDoc
+    } from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+
+
+    // CONFIGURACIÓN DE FIREBASE
 
     const firebaseConfig = {
       apiKey: "AIzaSyAlBGL3RzhTxaZXnf1ORe2ZIAw0cKackAQ",
@@ -185,62 +261,228 @@
       appId: "1:210971577602:web:f4e959dd5890339883461b"
     };
 
+
+    // INICIALIZACIÓN
+
     const app = initializeApp(firebaseConfig);
+
     const auth = getAuth(app);
 
+    const db = getFirestore(app);
+
+
+    // ELEMENTOS DE LA INTERFAZ
+
     const loginPanel = document.getElementById("loginPanel");
+
     const userPanel = document.getElementById("userPanel");
+
     const loginForm = document.getElementById("loginForm");
+
     const loginButton = document.getElementById("loginButton");
+
     const message = document.getElementById("message");
 
+    const firestoreMessage =
+      document.getElementById("firestoreMessage");
+
+    const testFirestoreButton =
+      document.getElementById("testFirestoreButton");
+
+
+    // INICIAR SESIÓN
+
     loginForm.addEventListener("submit", async (event) => {
+
       event.preventDefault();
 
-      const email = document.getElementById("email").value.trim();
-      const password = document.getElementById("password").value;
+      const email =
+        document.getElementById("email").value.trim();
+
+      const password =
+        document.getElementById("password").value;
 
       loginButton.disabled = true;
+
       loginButton.textContent = "Comprobando...";
+
       message.textContent = "";
 
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+
+        await signInWithEmailAndPassword(
+          auth,
+          email,
+          password
+        );
+
       } catch (error) {
+
         const messages = {
+
           "auth/invalid-credential":
             "Correo electrónico o contraseña incorrectos.",
+
           "auth/too-many-requests":
             "Demasiados intentos. Espera antes de volver a intentarlo.",
+
           "auth/network-request-failed":
-            "No se ha podido conectar. Comprueba tu conexión."
+            "No se ha podido conectar. Comprueba tu conexión.",
+
+          "auth/invalid-email":
+            "El formato del correo electrónico no es válido."
+
         };
 
         message.textContent =
-          messages[error.code] || "Error de acceso: " + error.code;
+          messages[error.code] ||
+          "Error de acceso: " + error.code;
+
+        console.error(error);
+
       } finally {
+
         loginButton.disabled = false;
+
         loginButton.textContent = "Iniciar sesión";
+
       }
+
     });
+
+
+    // CERRAR SESIÓN
 
     document.getElementById("logoutButton")
       .addEventListener("click", async () => {
-        await signOut(auth);
+
+        try {
+
+          await signOut(auth);
+
+        } catch (error) {
+
+          console.error(error);
+
+        }
+
       });
 
+
+    // CONTROL DEL ESTADO DE AUTENTICACIÓN
+
     onAuthStateChanged(auth, (user) => {
+
       if (user) {
+
         loginPanel.style.display = "none";
+
         userPanel.style.display = "block";
-        document.getElementById("userEmail").textContent = user.email;
+
+        document.getElementById("userEmail").textContent =
+          user.email;
+
+        firestoreMessage.textContent = "";
+
       } else {
+
         loginPanel.style.display = "block";
+
         userPanel.style.display = "none";
+
         document.getElementById("password").value = "";
+
       }
+
     });
+
+
+    // PRUEBA DE FIRESTORE: ESCRITURA, LECTURA Y ELIMINACIÓN
+
+    testFirestoreButton.addEventListener("click", async () => {
+
+      const user = auth.currentUser;
+
+      if (!user) {
+
+        firestoreMessage.textContent =
+          "No hay una sesión iniciada.";
+
+        return;
+
+      }
+
+      testFirestoreButton.disabled = true;
+
+      firestoreMessage.textContent =
+        "Comprobando conexión con Firestore...";
+
+      const testRef = doc(
+        db,
+        "usuarios",
+        user.uid,
+        "tareas",
+        "prueba-conexion"
+      );
+
+      try {
+
+        // 1. ESCRITURA
+
+        await setDoc(testRef, {
+
+          descripcion: "Prueba de conexión TASKFLOW",
+
+          fecha: new Date().toISOString()
+
+        });
+
+
+        // 2. LECTURA
+
+        const snapshot = await getDoc(testRef);
+
+        if (!snapshot.exists()) {
+
+          throw new Error(
+            "No se pudo recuperar el documento."
+          );
+
+        }
+
+
+        // 3. ELIMINACIÓN
+
+        await deleteDoc(testRef);
+
+
+        // RESULTADO CORRECTO
+
+        firestoreMessage.textContent =
+          "Correcto: Firestore permite guardar, leer y eliminar datos.";
+
+        firestoreMessage.style.color = "#287b68";
+
+      } catch (error) {
+
+        console.error("Error Firestore:", error);
+
+        firestoreMessage.textContent =
+          "Error en Firestore: " +
+          (error.code || error.message);
+
+        firestoreMessage.style.color = "#c0392b";
+
+      } finally {
+
+        testFirestoreButton.disabled = false;
+
+      }
+
+    });
+
   </script>
 
 </body>
 </html>
+
