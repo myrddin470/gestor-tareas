@@ -674,6 +674,19 @@ textarea.form-control { resize:vertical; min-height:85px; }
   .detail-fields {gap:12px}
   #detailModal .modal-footer {flex-wrap:wrap}
 }
+
+/* AVISOS OUTLOOK */
+.action-buttons {flex-wrap:wrap}
+.outlook-action {color:#185b9a;border-color:#cddff1;background:#f2f7fd;font-weight:bold}
+.outlook-action:hover {background:#e5effb;color:#124a82}
+#detailModal .modal-footer {flex-wrap:wrap}
+#outlookModal {border:0;border-radius:13px;padding:0;width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 32px);color:var(--text);box-shadow:0 20px 70px #0003}
+#outlookModal::backdrop {background:#101e32a8}
+#outlookModal .modal-footer {flex-wrap:wrap}
+.outlook-task-name {font-size:15px;font-weight:bold;color:var(--navy);margin:0 0 16px;overflow-wrap:anywhere}
+.outlook-info {background:#f1f6fc;border:1px solid #dce8f4;border-radius:8px;color:#425870;font-size:12px;line-height:1.55;padding:12px;margin:12px 0 0}
+.outlook-preview {font-size:13px;margin:12px 0;color:var(--navy);line-height:1.5}
+.outlook-preview.warning {color:#a05a17}
 </style>
 </head>
 
@@ -964,7 +977,7 @@ textarea.form-control { resize:vertical; min-height:85px; }
           <div class="form-group full">
             <label for="taskReminder">Fecha y hora del aviso</label>
             <input id="taskReminder" class="form-control" type="datetime-local">
-            <div class="form-help">Campo opcional. Se utilizará posteriormente para los recordatorios.</div>
+            <div class="form-help">Campo opcional. Se utiliza para generar el archivo de aviso de Outlook.</div>
           </div>
 
           <div class="form-group full">
@@ -1001,9 +1014,50 @@ textarea.form-control { resize:vertical; min-height:85px; }
   </div>
   <div id="detailContent" class="detail-content"></div>
   <div class="modal-footer">
+    <button id="detailOutlook" type="button" class="secondary-button outlook-action">Outlook (.ics)</button>
+    <button id="detailOutlookCustom" type="button" class="secondary-button">Ajustar aviso</button>
     <button id="detailDelete" type="button" class="secondary-button detail-delete">Eliminar</button>
     <button id="detailEdit" type="button" class="primary-button">Editar</button>
   </div>
+</dialog>
+
+<!-- PERSONALIZAR AVISO OUTLOOK -->
+<dialog id="outlookModal" aria-labelledby="outlookTitle">
+  <div class="modal-header">
+    <h2 id="outlookTitle">Aviso de Outlook</h2>
+    <button type="button" id="outlookClose" class="close-modal" aria-label="Cerrar">×</button>
+  </div>
+  <form id="outlookForm">
+    <div class="detail-content">
+      <p class="outlook-task-name" id="outlookTaskName"></p>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label for="outlookDate">Fecha y hora del evento *</label>
+          <input type="datetime-local" id="outlookDate" class="form-control" required>
+        </div>
+        <div class="form-group full">
+          <label for="outlookAdvance">Recordatorio</label>
+          <select id="outlookAdvance" class="form-control">
+            <option value="0">En el momento indicado</option>
+            <option value="5">5 minutos antes</option>
+            <option value="15">15 minutos antes</option>
+            <option value="30">30 minutos antes</option>
+            <option value="60">1 hora antes</option>
+            <option value="1440">1 día antes</option>
+            <option value="2880">2 días antes</option>
+            <option value="10080">1 semana antes</option>
+          </select>
+        </div>
+      </div>
+      <div id="outlookPreview" class="outlook-preview" aria-live="polite"></div>
+      <div class="outlook-info">Se descargará un evento de 15 minutos con un recordatorio. No bloqueará tu disponibilidad. Abre el archivo en Outlook y guarda el evento. Los ajustes de esta ventana solo se aplican al archivo descargado; no modifican la tarea.</div>
+      <div id="outlookError" class="modal-error" role="alert"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="outlookCancel" type="button" class="secondary-button">Cancelar</button>
+      <button type="submit" class="primary-button">Descargar .ics</button>
+    </div>
+  </form>
 </dialog>
 
 <!-- FIREBASE -->
@@ -1146,6 +1200,7 @@ onAuthStateChanged(auth, user => {
       unsubscribeTasks = null;
     }
     tasks = [];
+    if ($("outlookModal").open) $("outlookModal").close();
     if ($("detailModal").open) $("detailModal").close();
     closeModal(true);
     updateDashboard();
@@ -1207,6 +1262,7 @@ function startTaskListener(user) {
     renderTasks();
     renderCalendar();
     if ($("detailModal").open) refreshDetail();
+    if ($("outlookModal").open && !tasks.some(t=>t.id===outlookTaskId)) $("outlookModal").close();
   }, error => {
     console.error("Error leyendo tareas:",error);
     showMessage("No se pudieron cargar las tareas: " + error.message);
@@ -1365,6 +1421,8 @@ function makeTaskActions(id) {
   div.append(
     makeAction("Editar","edit",id),
     makeAction("Duplicar","duplicate",id),
+    makeAction("Outlook","outlook",id,"outlook-action"),
+    makeAction("Ajustar aviso","outlook-custom",id),
     makeAction("Eliminar","delete",id,"delete-button")
   );
   return div;
@@ -1490,6 +1548,8 @@ function renderMobileCards(visible,total) {
     actions.append(
       makeAction("Editar","edit",task.id),
       makeAction("Duplicar","duplicate",task.id),
+      makeAction("Outlook","outlook",task.id,"outlook-action"),
+      makeAction("Ajustar aviso","outlook-custom",task.id),
       makeAction("Eliminar","delete",task.id,"delete-button")
     );
     card.append(actions);
@@ -1711,6 +1771,19 @@ async function handleTaskAction(action,id) {
     return;
   }
 
+  if (action === "outlook") {
+    if (!parseOutlookDate(task.fechaAviso)) {
+      openOutlookModal(task);
+    } else {
+      try { downloadOutlookEvent(task,task.fechaAviso,task.anticipacionMinutos ?? 0); }
+      catch(error) { showMessage("No se pudo generar el aviso: " + error.message); }
+    }
+    return;
+  }
+  if (action === "outlook-custom") {
+    openOutlookModal(task);
+    return;
+  }
   if (action === "edit") {
     openModal(task);
     return;
@@ -1940,6 +2013,119 @@ $("detailEdit").addEventListener("click",()=>{
 });
 $("detailDelete").addEventListener("click",()=>handleTaskAction("delete",detailTaskId));
 $("mobileLogout").addEventListener("click",()=>$("logoutButton").click());
+
+// AVISOS OUTLOOK: iCalendar (RFC 5545)
+const outlookAdvances=[0,5,15,30,60,1440,2880,10080];
+let outlookTaskId=null;
+function parseOutlookDate(value) {
+  if(typeof value!=="string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value)) return null;
+  const d=new Date(value);
+  if(!Number.isFinite(d.getTime())) return null;
+  // No normalizar silenciosamente una fecha inexistente o una hora del cambio de horario.
+  const pad=n=>String(n).padStart(2,"0");
+  const check=localDate(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());
+  if(check!==(value.length===16 ? value+":00" : value)) return null;
+  return d;
+}
+function toIcsUtc(date) {
+  return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
+}
+function escapeIcsText(value) {
+  return String(value??"").replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
+}
+function foldIcsLine(line) {
+  // 75 octetos por línea física, sin dividir caracteres UTF-8.
+  const encoder=new TextEncoder();
+  const lines=[];
+  let current="", bytes=0;
+  for(const char of line) {
+    const n=encoder.encode(char).length;
+    if(bytes+n>75) {lines.push(current);current=" ";bytes=1;}
+    current+=char;bytes+=n;
+  }
+  lines.push(current);
+  return lines.join("\r\n");
+}
+function buildOutlookIcs(task,dateValue,advanceValue,now=new Date()) {
+  const start=parseOutlookDate(dateValue), advance=Number(advanceValue);
+  if(!start) throw new Error("Introduce una fecha y hora válidas en la zona horaria del dispositivo.");
+  if(!outlookAdvances.includes(advance)) throw new Error("La antelación del recordatorio no es válida.");
+  const end=new Date(start.getTime()+15*60000);
+  const title=task.descripcion || "Tarea";
+  const priority=({Urgente:1,Alta:3,Media:5,Baja:9})[task.importancia]||5;
+  const description=[
+    "GESTOR DE TAREAS - JCOS",
+    "Estado: "+(task.estado||"—"),
+    "Importancia: "+(task.importancia||"—"),
+    "Asignación: "+formatDate(task.fechaAsignacion),
+    "Fecha límite: "+formatDate(task.fechaLimite),
+    "Observaciones: "+(task.observaciones||"Sin observaciones")
+  ].join("\n");
+  const uid=encodeURIComponent(String(task.id||"tarea"))+"-"+toIcsUtc(start)+"@gestor-tareas-jcos";
+  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JCOS//Gestor de tareas//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
+    "UID:"+uid,"DTSTAMP:"+toIcsUtc(now),"DTSTART:"+toIcsUtc(start),"DTEND:"+toIcsUtc(end),
+    "SUMMARY:"+escapeIcsText(title),"DESCRIPTION:"+escapeIcsText(description),
+    "PRIORITY:"+priority,"TRANSP:TRANSPARENT","STATUS:CONFIRMED",
+    "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:"+(advance===0?"PT0M":"-PT"+advance+"M"),
+    "DESCRIPTION:"+escapeIcsText(title),"END:VALARM","END:VEVENT","END:VCALENDAR"];
+  return lines.map(foldIcsLine).join("\r\n")+"\r\n";
+}
+function downloadOutlookEvent(task,dateValue,advanceValue) {
+  const start=parseOutlookDate(dateValue), advance=Number(advanceValue);
+  const ics=buildOutlookIcs(task,dateValue,advance);
+  if(start.getTime()-advance*60000<=Date.now() &&
+     !confirm("El momento del recordatorio ya ha pasado. ¿Quieres descargar el evento igualmente?")) return false;
+  const name=String(task.descripcion||"tarea").normalize("NFC").replace(/[<>:"/\\|?*\x00-\x1f]/g," ").replace(/\s+/g," ").trim().slice(0,65).replace(/[. ]+$/,"")||"tarea";
+  const filename="Aviso-"+name+"-"+dateValue.slice(0,10)+".ics";
+  const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;link.download=filename;
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  return true;
+}
+function outlookLocalInput(d) {
+  return localDate(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
+}
+function updateOutlookPreview() {
+  const date=parseOutlookDate($("outlookDate").value);
+  const box=$("outlookPreview");
+  box.className="outlook-preview";
+  if(!date) {box.textContent="Selecciona una fecha y hora válidas.";return;}
+  const alarm=new Date(date.getTime()-Number($("outlookAdvance").value)*60000);
+  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone || "zona local";
+  box.textContent="Outlook avisará: "+alarm.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"})+" ("+zone+").";
+  if(alarm.getTime()<=Date.now()) {box.classList.add("warning");box.textContent+=" El momento del aviso ya ha pasado.";}
+}
+function openOutlookModal(task) {
+  outlookTaskId=task.id;
+  $("outlookTaskName").textContent=task.descripcion||"Tarea";
+  const saved=parseOutlookDate(task.fechaAviso);
+  const due=parseOutlookDate(String(task.fechaLimite||"")+"T09:00");
+  const next=new Date(Date.now()+60*60000);next.setSeconds(0,0);
+  $("outlookDate").value=outlookLocalInput(saved || (due && due.getTime()>Date.now()?due:next));
+  const advance=Number(task.anticipacionMinutos??0);
+  $("outlookAdvance").value=String(saved && outlookAdvances.includes(advance)?advance:15);
+  $("outlookError").textContent="";
+  updateOutlookPreview();
+  if(!$("outlookModal").open) $("outlookModal").showModal();
+}
+$("outlookDate").addEventListener("input",updateOutlookPreview);
+$("outlookAdvance").addEventListener("change",updateOutlookPreview);
+$("outlookClose").addEventListener("click",()=>$("outlookModal").close());
+$("outlookCancel").addEventListener("click",()=>$("outlookModal").close());
+$("outlookModal").addEventListener("close",()=>{outlookTaskId=null;});
+$("outlookForm").addEventListener("submit",event=>{
+  event.preventDefault();
+  $("outlookError").textContent="";
+  const task=tasks.find(t=>t.id===outlookTaskId);
+  if(!task || !currentUser) {$("outlookError").textContent="La tarea ya no está disponible.";return;}
+  try {
+    if(downloadOutlookEvent(task,$("outlookDate").value,$("outlookAdvance").value)) $("outlookModal").close();
+  } catch(error) {$("outlookError").textContent=error.message;}
+});
+$("detailOutlook").addEventListener("click",()=>handleTaskAction("outlook",detailTaskId));
+$("detailOutlookCustom").addEventListener("click",()=>handleTaskAction("outlook-custom",detailTaskId));
 
 // INICIO
 showPage("dashboard");
