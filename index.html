@@ -761,6 +761,51 @@ textarea.form-control { resize:vertical; min-height:85px; }
   .history-modal-body {padding:12px}
   .history-modal-footer {padding:10px 12px}
 }
+
+/* COPIAS Y EXPORTACIONES */
+.backup-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.backup-card {background:white;border:1px solid var(--border);border-radius:11px;padding:20px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.backup-card h2 {font-size:17px;color:var(--navy);margin:0}
+.backup-card p {font-size:13px;color:#52647a;line-height:1.55;margin:0}
+.backup-card .primary-button,.backup-card .secondary-button {align-self:flex-start;margin-top:auto}
+.backup-form-label {font-size:12px;font-weight:bold;color:#46576c;display:block;margin-bottom:6px}
+.backup-banner {display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff7e9;border:1px solid #f1dfb8;border-radius:10px;padding:13px 15px;margin-bottom:20px;color:#77551d;font-size:13px}
+.backup-banner span {flex:1;min-width:160px}
+.backup-banner button {font-size:12px}
+.backup-status {margin-top:16px;border-radius:8px;padding:12px 14px;background:#eef5fc;color:#28578b;font-size:13px;overflow-wrap:anywhere;white-space:pre-wrap}
+.backup-status.error {background:#fff0f0;color:#a52a2a}
+.backup-status.success {background:#edf6f1;color:#18694c}
+.backup-last {font-size:12px;color:#52647a;padding:10px 12px;border:1px solid var(--border);border-radius:7px;background:#f8fafc}
+#restoreModal {border:0;border-radius:13px;padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);color:var(--text);box-shadow:0 20px 70px #0003}
+#restoreModal[open] {display:flex;flex-direction:column}
+#restoreModal::backdrop {background:#101e32a8}
+.restore-body {overflow:auto;padding:17px 20px;min-height:0}
+.restore-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.restore-stat {background:#f3f6fa;padding:10px;border-radius:6px;font-size:12px;color:#425870}
+.restore-stat strong {display:block;color:var(--navy);font-size:19px}
+.restore-option {display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border);font-size:13px;overflow-wrap:anywhere}
+.restore-option input {flex-shrink:0;margin-top:3px}
+.restore-conflict {border:1px solid var(--border);border-radius:8px;margin:10px 0;padding:10px}
+.restore-conflict summary {font-size:13px;cursor:pointer;color:var(--navy)}
+.restore-conflict .history-diff-row {font-size:12px}
+.restore-note {color:#64748b;font-size:12px;line-height:1.5}
+.restore-footer {display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:13px 20px;border-top:1px solid var(--border);flex-shrink:0}
+.print-area {display:none}
+@media(max-width:720px) {.backup-grid {grid-template-columns:1fr;gap:12px}.backup-card {padding:16px}.restore-body {padding:12px}}
+@media print {
+  @page {size:A4 landscape;margin:12mm}
+  html,body {background:white!important;color:#111!important;font:10pt Arial,sans-serif}
+  body > :not(#printArea) {display:none!important}
+  #printArea {display:block!important}
+  #printArea h1 {font-size:20pt;margin:0 0 2mm;color:#18365b}
+  #printArea h2 {font-size:14pt;margin:6mm 0 2mm}
+  #printArea .print-meta {font-size:9pt;color:#444;margin:0 0 4mm}
+  #printArea table {width:100%;border-collapse:collapse;table-layout:fixed;font-size:9pt}
+  #printArea th,#printArea td {padding:5px;border:1px solid #b9c3cf;text-align:left;vertical-align:top;overflow-wrap:anywhere;white-space:pre-wrap}
+  #printArea th {background:#e8eef5!important;color:#18365b;print-color-adjust:exact}
+  #printArea thead {display:table-header-group}
+  #printArea tr {break-inside:avoid}
+}
 </style>
 </head>
 
@@ -814,6 +859,11 @@ textarea.form-control { resize:vertical; min-height:85px; }
     </header>
 
     <div class="content-area">
+      <div id="backupReminder" class="backup-banner" hidden>
+        <span id="backupReminderText"></span>
+        <button type="button" class="secondary-button" id="backupReminderGo">Copias de seguridad</button>
+        <button type="button" class="clear-filters" id="backupReminderDismiss">Ahora no</button>
+      </div>
 
       <!-- RESUMEN -->
       <section class="page-section" id="page-dashboard">
@@ -997,11 +1047,35 @@ textarea.form-control { resize:vertical; min-height:85px; }
 
       <section class="page-section" id="page-backup" hidden>
         <div class="page-heading"><div><h1>Copias de seguridad</h1><p>Protección y recuperación de tus datos.</p></div></div>
-        <div class="section-placeholder">
-          <div class="empty-icon">▤</div>
-          <h2>Copias y exportaciones</h2>
-          <p>Incorporaremos la importación y exportación JSON y la exportación CSV.</p>
+        <div class="backup-grid">
+          <article class="backup-card">
+            <h2>Copia de seguridad completa</h2>
+            <p>Descarga las tareas de todos los estados y todos los registros del historial, incluso los de tareas eliminadas.</p>
+            <div id="backupLast" class="backup-last">Consultando la última copia…</div>
+            <button type="button" id="backupDownload" class="primary-button">Descargar JSON</button>
+          </article>
+          <article class="backup-card">
+            <h2>Restaurar una copia</h2>
+            <p>Selecciona un JSON de esta cuenta. Revisarás las tareas nuevas y cada actualización antes de confirmar. No elimina datos existentes.</p>
+            <input id="backupFile" type="file" accept=".json,application/json" hidden>
+            <button type="button" id="backupRestore" class="secondary-button">Seleccionar archivo JSON</button>
+          </article>
+          <article class="backup-card">
+            <h2>Exportar a Excel</h2>
+            <p>Descarga un libro XLSX con resumen, tareas separadas por estado y todos los cambios históricos.</p>
+            <button type="button" id="backupExcel" class="primary-button">Descargar Excel (.xlsx)</button>
+          </article>
+          <article class="backup-card">
+            <h2>Informe imprimible / PDF</h2>
+            <p>Genera un informe de las tareas. Utiliza la opción «Guardar como PDF» de la ventana de impresión.</p>
+            <label><span class="backup-form-label">Estado de las tareas</span><select id="printStatus" class="filter-control">
+              <option value="">Todas las tareas</option><option>Pendiente</option><option>En curso</option><option>Bloqueada</option><option>Completada</option><option>Cancelada</option>
+            </select></label>
+            <button type="button" id="backupPrint" class="secondary-button">Imprimir / Guardar PDF</button>
+          </article>
         </div>
+        <div id="backupStatus" class="backup-status" hidden role="status" aria-live="polite"></div>
+        <p class="footer-note">Guarda el archivo JSON en una ubicación segura, como tu carpeta de OneDrive. Contiene información privada de tus tareas.</p>
       </section>
 
     </div>
@@ -1170,6 +1244,24 @@ textarea.form-control { resize:vertical; min-height:85px; }
   </form>
 </dialog>
 
+<!-- REVISAR RESTAURACIÓN -->
+<dialog id="restoreModal" aria-labelledby="restoreTitle">
+  <div class="modal-header"><h2 id="restoreTitle">Revisar restauración</h2><button type="button" class="close-modal" id="restoreClose" aria-label="Cerrar">×</button></div>
+  <div class="restore-body">
+    <p id="restoreFileInfo" class="restore-note"></p>
+    <div id="restoreStats" class="restore-stats"></div>
+    <label class="restore-option"><input id="restoreNew" type="checkbox" checked><span>Recuperar tareas nuevas (identificadores que faltan).</span></label>
+    <details id="restoreNewDetails" hidden style="margin:8px 0 12px"><summary class="restore-note" style="cursor:pointer">Ver tareas nuevas que contiene la copia</summary><ul id="restoreNewList" class="restore-note"></ul></details>
+    <label class="restore-option"><input id="restoreHistory" type="checkbox" checked><span>Recuperar registros históricos que faltan, sin modificar los existentes.</span></label>
+    <h3 style="font-size:15px;color:var(--navy)">Tareas coincidentes con diferencias</h3>
+    <p class="restore-note">Selecciona individualmente las tareas que deseas actualizar. Cada actualización conservará el historial actual y dejará un nuevo registro.</p>
+    <div id="restoreConflicts"></div>
+    <div id="restoreProgress" class="backup-status" hidden role="status" aria-live="polite"></div>
+  </div>
+  <div class="restore-footer"><button id="restoreCancel" type="button" class="secondary-button">Cancelar</button><button id="restoreApply" type="button" class="primary-button">Confirmar restauración</button></div>
+</dialog>
+<section id="printArea" class="print-area"></section>
+
 <!-- FIREBASE -->
 <script type="module">
 
@@ -1185,6 +1277,10 @@ import {
 
 import {
   getFirestore,
+  getDocsFromServer,
+  getDocFromServer,
+  setDoc,
+  Timestamp,
   collection,
   doc,
   writeBatch,
@@ -1317,7 +1413,9 @@ onAuthStateChanged(auth, user => {
     $("appScreen").style.display = "block";
     $("sidebarUser").textContent = user.email;
     startTaskListener(user);
+    refreshBackupReminder(user);
   } else {
+    resetBackupSession();
     closeHistoryModal();
     if (unsubscribeTasks) {
       unsubscribeTasks();
@@ -2305,7 +2403,7 @@ const historyFields=[
   ["anticipacionMinutos","Antelación del aviso"],["fechaFinalizacion","Fecha de finalización"]
 ];
 const historyClass={Creada:"created",Duplicada:"duplicated",Modificada:"edited",
-  Completada:"completed",Reabierta:"reopened",Cancelada:"cancelled",Eliminada:"deleted"};
+  Completada:"completed",Reabierta:"reopened",Cancelada:"cancelled",Eliminada:"deleted",Restaurada:"reopened"};
 function historySnapshot(task) {
   if(!task) return null;
   const result={};
@@ -2450,6 +2548,457 @@ $("detailHistory").addEventListener("click",()=>{
   const task=tasks.find(t=>t.id===detailTaskId);
   if(task) openHistoryModal(task);
 });
+
+// COPIAS DE SEGURIDAD Y RESTAURACIÓN
+const backupFormat="GESTOR-TAREAS-JCOS";
+const backupSchema=1;
+let restorePlan=null;
+let restoreRunning=false;
+let reminderDismissed=false;
+const backupButtons=["backupDownload","backupRestore","backupExcel","backupPrint"];
+function backupStatus(text,kind="") {
+  const box=$("backupStatus");box.textContent=text;box.className="backup-status "+kind;box.hidden=!text;
+}
+function setBackupBusy(value) {
+  busy=value;
+  backupButtons.forEach(id=>{$(id).disabled=value;});
+}
+function stampData(value) {
+  return value && Number.isInteger(value.seconds) && Number.isInteger(value.nanoseconds)
+    ? {seconds:value.seconds,nanoseconds:value.nanoseconds} : null;
+}
+function stampFromData(value) {return value===null ? null : new Timestamp(value.seconds,value.nanoseconds);}
+function taskBackupRecord(id,data) {
+  return {id,...historySnapshot(data),version:Number.isInteger(data.version)&&data.version>=1?data.version:1,
+    creado:stampData(data.creado),actualizacion:stampData(data.actualizacion)};
+}
+function historyBackupRecord(id,data) {
+  return {id,tareaId:data.tareaId,tipo:data.tipo,titulo:String(data.titulo||"Tarea"),antes:historySnapshot(data.antes),
+    despues:historySnapshot(data.despues),origenId:data.origenId??null,fecha:stampData(data.fecha)};
+}
+async function readBackup(uid) {
+  const [taskSnap,historySnap]=await Promise.all([
+    getDocsFromServer(collection(db,"usuarios",uid,"tareas")),
+    getDocsFromServer(collection(db,"usuarios",uid,"historial"))
+  ]);
+  if(currentUser?.uid!==uid) throw new Error("La sesión ha cambiado.");
+  return {format:backupFormat,version:backupSchema,exportedAt:new Date().toISOString(),ownerUid:uid,
+    tareas:taskSnap.docs.map(d=>taskBackupRecord(d.id,d.data())),
+    historial:historySnap.docs.map(d=>historyBackupRecord(d.id,d.data()))};
+}
+function backupFileStem(label) {
+  const d=new Date();return "GESTOR_TAREAS_JCOS_"+label+"_"+localDate(d)+"_"+String(d.getHours()).padStart(2,"0")+"-"+String(d.getMinutes()).padStart(2,"0");
+}
+function downloadBackupBlob(blob,name) {
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download=name;document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function displayBackupDate(date,unknown=false) {
+  $("backupLast").textContent=unknown?"No se pudo consultar la fecha de la última copia."
+    :date?"Última copia generada: "+date.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"Todavía no has generado una copia de seguridad.";
+  const due=!date||Date.now()-date.getTime()>=7*86400000;
+  $("backupReminder").hidden=unknown||!due||reminderDismissed;
+  $("backupReminderText").textContent=date?"Han pasado siete días desde la última copia de seguridad.":"Todavía no has generado una copia de seguridad. Es recomendable hacer una.";
+}
+async function refreshBackupReminder(user) {
+  reminderDismissed=false;
+  $("backupReminder").hidden=true;
+  $("backupLast").textContent="Consultando la última copia…";
+  try {
+    const snap=await getDocFromServer(doc(db,"usuarios",user.uid));
+    if(currentUser?.uid!==user.uid)return;
+    const value=snap.data()?.ultimaCopiaSeguridad;
+    displayBackupDate(value?.toDate?.()||null);
+  } catch(error) {
+    if(currentUser?.uid===user.uid)displayBackupDate(null,true);
+    console.warn("No se pudo consultar la última copia:",error);
+  }
+}
+function resetBackupSession() {
+  reminderDismissed=false;
+  $("backupReminder").hidden=true;
+  $("backupLast").textContent="Consultando la última copia…";
+  backupStatus("");
+  $("printArea").replaceChildren();
+  if(!restoreRunning)closeRestore();
+}
+$("backupReminderGo").addEventListener("click",()=>showPage("backup"));
+$("backupReminderDismiss").addEventListener("click",()=>{reminderDismissed=true;$("backupReminder").hidden=true;});
+$("backupDownload").addEventListener("click",async()=>{
+  if(!currentUser||busy)return;
+  const uid=currentUser.uid;setBackupBusy(true);backupStatus("Consultando tareas e historial en Firestore…");
+  try {
+    const data=await readBackup(uid);
+    // Verifica que lo que exportamos también puede restaurarse desde esta aplicación.
+    validateBackup(data,uid);
+    downloadBackupBlob(new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"}),backupFileStem("COPIA")+".json");
+    let status="Copia generada: "+data.tareas.length+" tareas y "+data.historial.length+" movimientos. Comprueba que se ha descargado y guárdala en un lugar seguro.";
+    try {
+      await setDoc(doc(db,"usuarios",uid),{ultimaCopiaSeguridad:serverTimestamp()},{merge:true});
+      if(currentUser?.uid===uid)displayBackupDate(new Date());
+    } catch(error) {status+="\nNo se pudo actualizar la fecha del recordatorio.";}
+    if(currentUser?.uid===uid)backupStatus(status,"success");
+  } catch(error){console.error(error);if(currentUser?.uid===uid)backupStatus("No se pudo generar la copia: "+error.message,"error");}
+  finally{setBackupBusy(false);}
+});
+
+// Validación estricta: solo los campos conocidos, ningún objeto arbitrario.
+function backupAssert(ok,msg){if(!ok)throw new Error(msg);}
+function validBackupId(id){return typeof id==="string"&&/^[A-Za-z0-9_-]{1,128}$/.test(id)&&!/^__.*__$/.test(id);}
+function validYmd(value) {
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const d=new Date(value+"T00:00:00Z");
+  return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===value;
+}
+function validLocalReminder(value){
+  if(typeof value!=="string"||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value))return false;
+  return validYmd(value.slice(0,10))&&Number(value.slice(11,13))<=23&&Number(value.slice(14,16))<=59&&(value.length===16||Number(value.slice(17,19))<=59);
+}
+function validateStamp(value,name,nullable=true){
+  if(value===null&&nullable)return null;
+  backupAssert(value&&Number.isInteger(value.seconds)&&Number.isInteger(value.nanoseconds)&&value.seconds>=-62135596800&&value.seconds<=253402300799&&value.nanoseconds>=0&&value.nanoseconds<1e9,"Marca temporal no válida: "+name);
+  return {seconds:value.seconds,nanoseconds:value.nanoseconds};
+}
+function validateTaskFields(value,name) {
+  backupAssert(value&&typeof value==="object"&&!Array.isArray(value),"Datos de tarea no válidos: "+name);
+  backupAssert(typeof value.descripcion==="string"&&value.descripcion.trim()&&value.descripcion.length<=300,"Descripción no válida: "+name);
+  backupAssert(validYmd(value.fechaAsignacion),"Fecha de asignación no válida: "+name);
+  backupAssert(value.fechaLimite===""||value.fechaLimite===null||validYmd(value.fechaLimite),"Vencimiento no válido: "+name);
+  backupAssert(!value.fechaLimite||value.fechaLimite>=value.fechaAsignacion,"Vencimiento anterior a asignación: "+name);
+  backupAssert(statuses.includes(value.estado)&&priorities.includes(value.importancia),"Estado o importancia no válidos: "+name);
+  backupAssert(typeof value.observaciones==="string"&&value.observaciones.length<=3000,"Observaciones no válidas: "+name);
+  backupAssert(value.fechaAviso===null||value.fechaAviso===""||validLocalReminder(value.fechaAviso),"Aviso no válido: "+name);
+  backupAssert(outlookAdvances.includes(value.anticipacionMinutos),"Antelación no válida: "+name);
+  backupAssert(value.fechaFinalizacion===null||value.fechaFinalizacion===""||(typeof value.fechaFinalizacion==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(value.fechaFinalizacion)&&Number.isFinite(Date.parse(value.fechaFinalizacion))),"Finalización no válida: "+name);
+  return {descripcion:value.descripcion,fechaAsignacion:value.fechaAsignacion,fechaLimite:value.fechaLimite||"",estado:value.estado,
+    importancia:value.importancia,observaciones:value.observaciones,fechaAviso:value.fechaAviso||null,
+    anticipacionMinutos:value.anticipacionMinutos,fechaFinalizacion:value.fechaFinalizacion||null};
+}
+function validateBackup(data,uid) {
+  backupAssert(data&&data.format===backupFormat&&data.version===backupSchema,"El archivo no pertenece al formato de copias de JCOS o su versión no es compatible.");
+  backupAssert(data.ownerUid===uid,"Esta copia pertenece a otra cuenta de Firebase.");
+  backupAssert(typeof data.exportedAt==="string"&&Number.isFinite(Date.parse(data.exportedAt)),"Fecha de la copia no válida.");
+  backupAssert(Array.isArray(data.tareas)&&Array.isArray(data.historial),"Faltan los listados de tareas o historial.");
+  backupAssert(data.tareas.length<=10000&&data.historial.length<=50000,"La copia supera el límite de recuperación de esta aplicación.");
+  const taskIds=new Set(),historyIds=new Set(),types=["Creada","Duplicada","Modificada","Completada","Reabierta","Cancelada","Eliminada","Restaurada"];
+  const cleanTasks=data.tareas.map(t=>{
+    backupAssert(t&&validBackupId(t.id)&&!taskIds.has(t.id),"Identificador de tarea no válido o repetido.");
+    taskIds.add(t.id);
+    backupAssert(Number.isInteger(t.version)&&t.version>=1&&t.version<Number.MAX_SAFE_INTEGER,"Versión de tarea no válida: "+t.id);
+    return {id:t.id,...validateTaskFields(t,t.id),version:t.version,creado:validateStamp(t.creado,t.id),actualizacion:validateStamp(t.actualizacion,t.id)};
+  });
+  const cleanHistory=data.historial.map(h=>{
+    backupAssert(h&&validBackupId(h.id)&&!historyIds.has(h.id)&&validBackupId(h.tareaId),"Identificador de historial no válido o repetido.");
+    historyIds.add(h.id);
+    backupAssert(types.includes(h.tipo)&&typeof h.titulo==="string"&&h.titulo.length<=300,"Tipo o título histórico inválido.");
+    backupAssert(h.origenId===null||validBackupId(h.origenId),"Origen de historial no válido.");
+    backupAssert(h.antes!==null||h.despues!==null,"Registro histórico vacío.");
+    return {id:h.id,tareaId:h.tareaId,tipo:h.tipo,titulo:h.titulo,
+      antes:h.antes===null?null:validateTaskFields(h.antes,h.id),despues:h.despues===null?null:validateTaskFields(h.despues,h.id),
+      origenId:h.origenId,fecha:validateStamp(h.fecha,h.id,false)};
+  });
+  return {format:backupFormat,version:backupSchema,exportedAt:data.exportedAt,ownerUid:uid,tareas:cleanTasks,historial:cleanHistory};
+}
+function restoreFields(t) {const r=historySnapshot(t);r.fechaLimite=r.fechaLimite||"";r.fechaAviso=r.fechaAviso||null;r.fechaFinalizacion=r.fechaFinalizacion||null;return r;}
+function taskFingerprint(t){return JSON.stringify([restoreFields(t),t.version||1,stampData(t.actualizacion)]);}
+function taskDataDiff(cur,other){return historyChanges(restoreFields(cur),restoreFields(other));}
+function makeRestorePlan(data,live) {
+  const current=new Map(live.tareas.map(t=>[t.id,t])),histIds=new Set(live.historial.map(h=>h.id));
+  const added=[],conflicts=[];let equal=0;
+  for(const item of data.tareas) {
+    const existing=current.get(item.id);
+    if(!existing)added.push(item);
+    else if(taskDataDiff(existing,item).length)conflicts.push({incoming:item,current:existing,fingerprint:taskFingerprint(existing)});
+    else equal++;
+  }
+  return {uid:data.ownerUid,data,added,conflicts,equal,missingHistory:data.historial.filter(h=>!histIds.has(h.id)),existingHistory:data.historial.filter(h=>histIds.has(h.id)).length};
+}
+function closeRestore() {
+  if(restoreRunning)return;
+  restorePlan=null;
+  $("restoreConflicts").replaceChildren();
+  $("restoreStats").replaceChildren();
+  $("restoreNewList").replaceChildren();
+  $("restoreProgress").hidden=true;
+  if($("restoreModal").open)$("restoreModal").close();
+}
+function renderRestorePlan(plan) {
+  $("restoreFileInfo").textContent="Copia del "+new Date(plan.data.exportedAt).toLocaleString("es-ES")+" · "+plan.data.tareas.length+" tareas · "+plan.data.historial.length+" movimientos.";
+  $("restoreStats").replaceChildren();
+  for(const [name,n] of [["Tareas nuevas",plan.added.length],["Tareas con diferencias",plan.conflicts.length],["Tareas iguales (se omiten)",plan.equal],["Registros históricos nuevos",plan.missingHistory.length]]) {
+    const row=document.createElement("div");row.className="restore-stat";const strong=document.createElement("strong");strong.textContent=n;
+    row.append(strong,document.createTextNode(name));$("restoreStats").append(row);
+  }
+  $("restoreNew").checked=plan.added.length>0;$("restoreNew").disabled=!plan.added.length;
+  $("restoreNewDetails").hidden=!plan.added.length;
+  $("restoreNewDetails").open=false;
+  $("restoreNewList").replaceChildren();
+  for(const item of plan.added) {
+    const li=document.createElement("li");li.textContent=item.descripcion+" · "+item.estado+" · "+formatDueDate(item.fechaLimite);
+    $("restoreNewList").append(li);
+  }
+  $("restoreHistory").checked=plan.missingHistory.length>0;$("restoreHistory").disabled=!plan.missingHistory.length;
+  $("restoreConflicts").replaceChildren();
+  for(const item of plan.conflicts) {
+    const card=document.createElement("div");card.className="restore-conflict";
+    const label=document.createElement("label");label.className="restore-option";
+    const checkbox=document.createElement("input");checkbox.type="checkbox";checkbox.dataset.restoreTaskId=item.incoming.id;
+    const name=document.createElement("span");name.textContent="Actualizar: "+item.incoming.descripcion;label.append(checkbox,name);
+    const detail=document.createElement("details");const head=document.createElement("summary");head.textContent="Comparar "+taskDataDiff(item.current,item.incoming).length+" campos";detail.append(head);
+    const heading=document.createElement("div");heading.className="history-diff-heading";for(const v of ["Campo","Actual","Copia"]) {const span=document.createElement("span");span.textContent=v;heading.append(span);}detail.append(heading);
+    for(const [key,title] of taskDataDiff(item.current,item.incoming)) {
+      const row=document.createElement("div");row.className="history-diff-row";
+      for(const [tag,text] of [["strong",title],["span",historyValue(key,item.current[key],true)],["span",historyValue(key,item.incoming[key],true)]]){const e=document.createElement(tag);e.textContent=text;row.append(e);}detail.append(row);
+    }
+    card.append(label,detail);$("restoreConflicts").append(card);
+  }
+  if(!plan.conflicts.length)$("restoreConflicts").textContent="No hay tareas coincidentes con diferencias.";
+  $("restoreProgress").hidden=true;
+  $("restoreApply").disabled=false;
+  $("restoreCancel").disabled=false;
+  $("restoreCancel").textContent="Cancelar";
+  $("restoreClose").disabled=false;
+}
+$("backupRestore").addEventListener("click",()=>{if(currentUser&&!busy){$("backupFile").value="";$("backupFile").click();}});
+$("backupFile").addEventListener("change",async()=>{
+  const file=$("backupFile").files?.[0];
+  if(!file||!currentUser||busy)return;
+  const uid=currentUser.uid;setBackupBusy(true);backupStatus("Validando copia y comparando con Firestore…");
+  try {
+    backupAssert(file.size<=50*1024*1024,"El archivo supera el límite de 50 MB.");
+    let input;try{input=JSON.parse(await file.text());}catch{throw new Error("El archivo no contiene un JSON válido.");}
+    const data=validateBackup(input,uid), live=await readBackup(uid);
+    restorePlan=makeRestorePlan(data,live);
+    renderRestorePlan(restorePlan);
+    backupStatus("");
+    $("restoreModal").showModal();
+  } catch(error){console.error(error);if(currentUser?.uid===uid)backupStatus("No se ha importado nada: "+error.message,"error");}
+  finally{setBackupBusy(false);}
+});
+$("restoreClose").addEventListener("click",closeRestore);
+$("restoreCancel").addEventListener("click",closeRestore);
+$("restoreModal").addEventListener("cancel",e=>{if(restoreRunning)e.preventDefault();});
+$("restoreModal").addEventListener("close",()=>{if(!$("restoreModal").open&&!restoreRunning)closeRestore();});
+function restoreProgress(text,kind="") {
+  const el=$("restoreProgress");el.className="backup-status "+kind;el.textContent=text;el.hidden=false;
+}
+async function restoreOneTask(uid,item,expected) {
+  const taskRef=doc(db,"usuarios",uid,"tareas",item.id),eventRef=doc(collection(db,"usuarios",uid,"historial"));
+  return runTransaction(db,async tx=>{
+    const snap=await tx.get(taskRef);
+    if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
+    const incoming=restoreFields(item);
+    if(expected===null) {
+      if(snap.exists())return "conflict";
+      tx.set(taskRef,{...incoming,version:item.version,creado:stampFromData(item.creado)||serverTimestamp(),actualizacion:serverTimestamp()});
+      tx.set(eventRef,makeHistoryEvent(item.id,"Restaurada",null,incoming));
+      return "added";
+    }
+    if(!snap.exists()||taskFingerprint(snap.data())!==expected)return "conflict";
+    const existing=snap.data();
+    if(!taskDataDiff(existing,incoming).length)return "same";
+    tx.update(taskRef,{...incoming,version:(existing.version||1)+1,actualizacion:serverTimestamp()});
+    tx.set(eventRef,makeHistoryEvent(item.id,"Restaurada",existing,incoming));
+    return "updated";
+  });
+}
+async function restoreHistoryChunk(uid,entries) {
+  return runTransaction(db,async tx=>{
+    const refs=entries.map(e=>doc(db,"usuarios",uid,"historial",e.id));
+    const snaps=await Promise.all(refs.map(ref=>tx.get(ref)));
+    if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
+    let count=0;
+    for(let i=0;i<entries.length;i++) {
+      if(snaps[i].exists())continue;
+      const {id,...data}=entries[i];
+      tx.set(refs[i],{...data,fecha:stampFromData(data.fecha)});
+      count++;
+    }
+    return count;
+  });
+}
+$("restoreApply").addEventListener("click",async()=>{
+  if(!currentUser||busy||!restorePlan||restorePlan.uid!==currentUser.uid)return;
+  const plan=restorePlan,uid=plan.uid;
+  const selected=new Set([...$("restoreConflicts").querySelectorAll('input[data-restore-task-id]:checked')].map(e=>e.dataset.restoreTaskId));
+  const added=$("restoreNew").checked?plan.added:[],updated=plan.conflicts.filter(c=>selected.has(c.incoming.id)),history=$("restoreHistory").checked?plan.missingHistory:[];
+  if(!added.length&&!updated.length&&!history.length){restoreProgress("Selecciona al menos una opción.","error");return;}
+  if(!confirm("¿Confirmas la restauración? Se recuperarán "+added.length+" tareas nuevas, se actualizarán "+updated.length+" y se intentarán recuperar "+history.length+" registros históricos. No se eliminarán datos."))return;
+  restoreRunning=true;setBackupBusy(true);
+  for(const id of ["restoreApply","restoreCancel","restoreClose","restoreNew","restoreHistory"])$(id).disabled=true;
+  $("restoreConflicts").querySelectorAll("input").forEach(i=>i.disabled=true);
+  const counts={added:0,updated:0,same:0,conflict:0,history:0};let failure=null;
+  try {
+    for(const item of added) {
+      counts[await restoreOneTask(uid,item,null)]++;
+      restoreProgress("Recuperando tareas… "+(counts.added+counts.conflict)+" / "+added.length);
+    }
+    for(const item of updated) {
+      counts[await restoreOneTask(uid,item.incoming,item.fingerprint)]++;
+      restoreProgress("Aplicando actualizaciones seleccionadas… "+counts.updated+" guardadas.");
+    }
+    for(let i=0;i<history.length;i+=40) {
+      counts.history+=await restoreHistoryChunk(uid,history.slice(i,i+40));
+      restoreProgress("Recuperando historial… "+counts.history+" registros nuevos.");
+    }
+  } catch(error){failure=error;console.error(error);}
+  finally{
+    restoreRunning=false;setBackupBusy(false);
+    const summary=counts.added+" tareas recuperadas; "+counts.updated+" actualizadas; "+counts.history+" registros históricos recuperados; "+counts.conflict+" conflictos omitidos.";
+    const note=failure?"Restauración interrumpida: "+failure.message+"\n"+summary+"\nLas operaciones confirmadas se conservan. Vuelve a seleccionar la copia para revisar y continuar.":"Restauración terminada. "+summary;
+    if(currentUser?.uid===uid) {
+      backupStatus(note,failure?"error":"success");
+      restoreProgress(note,failure?"error":"success");
+      $("restoreApply").disabled=true;
+      $("restoreCancel").disabled=false;$("restoreCancel").textContent="Cerrar";
+      $("restoreClose").disabled=false;
+    } else closeRestore();
+  }
+});
+
+// Libro XLSX nativo (OOXML dentro de ZIP sin compresión).
+const xlsxEnc=new TextEncoder();
+function xmlText(value) {
+  return String(value??"").replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\uFFFE\uFFFF]/g,"").replace(/[\uD800-\uDFFF]/gu,c=>c.length===1?"�":c)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
+}
+function excelColumn(index) {
+  let col="";for(let n=index+1;n>0;n=Math.floor((n-1)/26))col=String.fromCharCode(65+(n-1)%26)+col;return col;
+}
+function excelDate(value) {
+  if(!validYmd(value))return {v:value||"",s:0};
+  return {v:Date.parse(value+"T00:00:00Z")/86400000+25569,s:2};
+}
+function excelDateTime(value) {
+  if(!value)return "";
+  const d=typeof value==="object"?new Date(value.seconds*1000+value.nanoseconds/1e6):new Date(value);
+  if(!Number.isFinite(d.getTime()))return String(value);
+  const localMs=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate(),d.getHours(),d.getMinutes(),d.getSeconds());
+  return {v:localMs/86400000+25569,s:3};
+}
+function excelLocalDateTime(value) {
+  if(!validLocalReminder(value))return "";
+  return {v:Date.parse(value+"Z")/86400000+25569,s:3};
+}
+const statusStyle={Pendiente:4,"En curso":5,Bloqueada:6,Completada:7,Cancelada:8};
+const importanceStyle={Baja:8,Media:5,Alta:6,Urgente:9};
+const xlsxHeader=["Descripción","Fecha de asignación","Fecha límite","Estado","Importancia","Observaciones","Fecha y hora del aviso","Antelación (min)","Finalización","ID"];
+function xlsxTaskRow(t) {
+  return [t.descripcion,excelDate(t.fechaAsignacion),t.fechaLimite?excelDate(t.fechaLimite):"Sin vencimiento",{v:t.estado,s:statusStyle[t.estado]||0},{v:t.importancia,s:importanceStyle[t.importancia]||0},
+    t.observaciones,excelLocalDateTime(t.fechaAviso),t.anticipacionMinutos,excelDateTime(t.fechaFinalizacion),t.id];
+}
+function buildWorkbookSheets(data) {
+  const count=st=>data.tareas.filter(t=>t.estado===st).length;
+  const late=data.tareas.filter(isOverdue).length;
+  const sheets=[{name:"Resumen",widths:[36,34],rows:[["Indicador","Valor"],["Generado",excelDateTime(data.exportedAt)],["Total tareas",data.tareas.length],...statuses.map(s=>[s,count(s)]),["Retrasadas",late],["Movimientos históricos",data.historial.length]]}];
+  const names={Pendiente:"Pendientes","En curso":"En curso",Bloqueada:"Bloqueadas",Completada:"Completadas",Cancelada:"Canceladas"};
+  for(const status of statuses) sheets.push({name:names[status],widths:[45,19,19,17,15,65,23,20,23,25],rows:[xlsxHeader,...data.tareas.filter(t=>t.estado===status).sort((a,b)=>(a.fechaLimite||"9999").localeCompare(b.fechaLimite||"9999")||a.descripcion.localeCompare(b.descripcion,"es")).map(xlsxTaskRow)]});
+  const rows=[["Fecha del cambio","Tarea","ID tarea","Operación","Campo","Antes","Después","ID movimiento"]];
+  const sorted=[...data.historial].sort((a,b)=>(b.fecha?.seconds||0)-(a.fecha?.seconds||0)||(b.fecha?.nanoseconds||0)-(a.fecha?.nanoseconds||0));
+  for(const h of sorted){
+    const changes=historyChanges(h.antes,h.despues);
+    for(const [key,label] of changes) rows.push([excelDateTime(h.fecha),h.titulo,h.tareaId,h.tipo,label,historyValue(key,h.antes?.[key],!!h.antes),historyValue(key,h.despues?.[key],!!h.despues),h.id]);
+    if(!changes.length)rows.push([excelDateTime(h.fecha),h.titulo,h.tareaId,h.tipo,"—","—","—",h.id]);
+  }
+  sheets.push({name:"Historial",widths:[23,42,25,17,25,50,50,25],rows});
+  return sheets;
+}
+function xlsxSheetXml(sheet) {
+  const cols=sheet.widths.map((w,i)=>'<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>').join("");
+  const rows=sheet.rows.map((row,ri)=>'<row r="'+(ri+1)+'">'+row.map((raw,ci)=>{
+    const value=raw&&typeof raw==="object"?raw.v:raw,style=ri===0?1:(raw&&typeof raw==="object"?raw.s||0:0),ref=excelColumn(ci)+(ri+1);
+    const attrs=' r="'+ref+'" s="'+style+'"';
+    if(typeof value==="number"&&Number.isFinite(value))return '<c'+attrs+'><v>'+value+'</v></c>';
+    // inlineStr: nunca se interpretan descripciones u observaciones como fórmulas.
+    return '<c'+attrs+' t="inlineStr"><is><t xml:space="preserve">'+xmlText(value)+'</t></is></c>';
+  }).join("")+'</row>').join("");
+  const range="A1:"+excelColumn(sheet.rows[0].length-1)+sheet.rows.length;
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><dimension ref="'+range+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>'+cols+'</cols><sheetData>'+rows+'</sheetData><autoFilter ref="'+range+'"/></worksheet>';
+}
+function xlsxStyles(){
+  const fills=["none","gray125","FF18365B","FFEAF1FA","FFE9F2FF","FFFFF0DF","FFE6F4ED","FFEDF0F3","FFFFEBEB"];
+  const fill=fills.map((v,i)=>i<2?'<fill><patternFill patternType="'+v+'"/></fill>':'<fill><patternFill patternType="solid"><fgColor rgb="'+v+'"/><bgColor indexed="64"/></patternFill></fill>').join("");
+  const xf=(font,fillId,fmt=0)=>'<xf numFmtId="'+fmt+'" fontId="'+font+'" fillId="'+fillId+'" borderId="0" xfId="0" applyFont="1" applyFill="1"'+(fmt?' applyNumberFormat="1"':'')+' applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>';
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="dd/mm/yyyy"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy hh:mm"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="'+fills.length+'">'+fill+'</fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="10">'+xf(0,0)+xf(1,2)+xf(0,0,164)+xf(0,0,165)+xf(0,3)+xf(0,4)+xf(0,5)+xf(0,6)+xf(0,7)+xf(0,8)+'</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+}
+const crcTable=Uint32Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=c&1?0xEDB88320^(c>>>1):c>>>1;return c>>>0;});
+function zipCRC(data){let c=0xFFFFFFFF;for(const byte of data)c=crcTable[(c^byte)&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zipStore(files) {
+  const locals=[],central=[];let offset=0,centralSize=0;
+  for(const [path,content] of files) {
+    const name=xlsxEnc.encode(path),bytes=xlsxEnc.encode(content),crc=zipCRC(bytes);
+    const local=new Uint8Array(30),l=new DataView(local.buffer);
+    l.setUint32(0,0x04034b50,true);l.setUint16(4,20,true);l.setUint16(6,0x0800,true);l.setUint16(12,33,true);l.setUint32(14,crc,true);l.setUint32(18,bytes.length,true);l.setUint32(22,bytes.length,true);l.setUint16(26,name.length,true);
+    const cen=new Uint8Array(46),c=new DataView(cen.buffer);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,33,true);c.setUint32(16,crc,true);c.setUint32(20,bytes.length,true);c.setUint32(24,bytes.length,true);c.setUint16(28,name.length,true);c.setUint32(42,offset,true);
+    locals.push(local,name,bytes);central.push(cen,name);offset+=local.length+name.length+bytes.length;centralSize+=cen.length+name.length;
+  }
+  const end=new Uint8Array(22),e=new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+  return new Blob([...locals,...central,end],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"});
+}
+function makeXlsx(data) {
+  const sheets=buildWorkbookSheets(data),files=[];
+  const prefix='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const ns="http://schemas.openxmlformats.org/package/2006/relationships",r="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const types="http://schemas.openxmlformats.org/package/2006/content-types";
+  const override=(part,kind)=>'<Override PartName="'+part+'" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+kind+'+xml"/>';
+  files.push(["[Content_Types].xml",prefix+'<Types xmlns="'+types+'"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+override("/xl/workbook.xml","sheet.main")+override("/xl/styles.xml","styles")+sheets.map((_,i)=>override("/xl/worksheets/sheet"+(i+1)+".xml","worksheet")).join("")+'</Types>']);
+  files.push(["_rels/.rels",prefix+'<Relationships xmlns="'+ns+'"><Relationship Id="rId1" Type="'+r+'/officeDocument" Target="xl/workbook.xml"/></Relationships>']);
+  files.push(["xl/workbook.xml",prefix+'<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="'+r+'"><sheets>'+sheets.map((s,i)=>'<sheet name="'+xmlText(s.name)+'" sheetId="'+(i+1)+'" r:id="rId'+(i+1)+'"/>').join("")+'</sheets></workbook>']);
+  files.push(["xl/_rels/workbook.xml.rels",prefix+'<Relationships xmlns="'+ns+'">'+sheets.map((_,i)=>'<Relationship Id="rId'+(i+1)+'" Type="'+r+'/worksheet" Target="worksheets/sheet'+(i+1)+'.xml"/>').join("")+'<Relationship Id="rId'+(sheets.length+1)+'" Type="'+r+'/styles" Target="styles.xml"/></Relationships>']);
+  files.push(["xl/styles.xml",xlsxStyles()]);
+  sheets.forEach((s,i)=>files.push(["xl/worksheets/sheet"+(i+1)+".xml",xlsxSheetXml(s)]));
+  return zipStore(files);
+}
+$("backupExcel").addEventListener("click",async()=>{
+  if(!currentUser||busy)return;
+  const uid=currentUser.uid;setBackupBusy(true);backupStatus("Preparando el libro Excel…");
+  try {
+    const data=await readBackup(uid);
+    const blob=makeXlsx(data);
+    downloadBackupBlob(blob,backupFileStem("EXCEL")+".xlsx");
+    backupStatus("Libro Excel generado con "+data.tareas.length+" tareas y su historial.","success");
+  } catch(error){console.error(error);backupStatus("No se pudo generar el Excel: "+error.message,"error");}
+  finally{setBackupBusy(false);}
+});
+
+// INFORME IMPRIMIBLE
+function printableTaskReport(data,status) {
+  const area=$("printArea");area.replaceChildren();
+  const heading=document.createElement("h1");heading.textContent="GESTIÓN DE TAREAS";
+  const subtitle=document.createElement("div");subtitle.className="print-meta";subtitle.textContent="GESTOR DE TAREAS - JCOS · "+new Date(data.exportedAt).toLocaleString("es-ES");
+  const filtered=data.tareas.filter(t=>!status||t.estado===status);
+  const title=document.createElement("h2");title.textContent=(status||"Todas las tareas")+" · "+filtered.length+" registro"+(filtered.length===1?"":"s");
+  area.append(heading,subtitle,title);
+  const table=document.createElement("table"),cols=document.createElement("colgroup");
+  [30,12,12,12,10,24].forEach(w=>{const col=document.createElement("col");col.style.width=w+"%";cols.append(col);});
+  table.append(cols);const thead=document.createElement("thead"),tr=document.createElement("tr");
+  for(const v of ["Descripción","Asignación","Vencimiento","Estado","Importancia","Observaciones"]){const th=document.createElement("th");th.textContent=v;tr.append(th);}
+  thead.append(tr);table.append(thead);
+  const tbody=document.createElement("tbody");
+  for(const t of filtered.sort((a,b)=>statuses.indexOf(a.estado)-statuses.indexOf(b.estado)||(a.fechaLimite||"9999").localeCompare(b.fechaLimite||"9999")||a.descripcion.localeCompare(b.descripcion,"es"))) {
+    const row=document.createElement("tr");
+    for(const value of [t.descripcion,formatDate(t.fechaAsignacion),formatDueDate(t.fechaLimite),t.estado,t.importancia,t.observaciones||"—"]) {const td=document.createElement("td");td.textContent=value;row.append(td);}
+    tbody.append(row);
+  }
+  if(!filtered.length){const row=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No hay tareas en este estado.";row.append(td);tbody.append(row);}
+  table.append(tbody);area.append(table);
+}
+$("backupPrint").addEventListener("click",async()=>{
+  if(!currentUser||busy)return;
+  const status=$("printStatus").value,uid=currentUser.uid;setBackupBusy(true);backupStatus("Preparando informe…");
+  try {
+    const snap=await getDocsFromServer(collection(db,"usuarios",uid,"tareas"));
+    if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
+    printableTaskReport({exportedAt:new Date().toISOString(),tareas:snap.docs.map(d=>taskBackupRecord(d.id,d.data()))},status);
+    backupStatus("Informe preparado. Selecciona «Guardar como PDF» si quieres conservarlo como archivo.","success");
+    window.print();
+  } catch(error){console.error(error);backupStatus("No se pudo generar el informe: "+error.message,"error");}
+  finally{setBackupBusy(false);}
+});
+window.addEventListener("afterprint",()=>$("printArea").replaceChildren());
 
 // INICIO
 showPage("dashboard");
