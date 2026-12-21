@@ -1014,8 +1014,7 @@ textarea.form-control { resize:vertical; min-height:85px; }
   </div>
   <div id="detailContent" class="detail-content"></div>
   <div class="modal-footer">
-    <button id="detailOutlook" type="button" class="secondary-button outlook-action">Outlook (.ics)</button>
-    <button id="detailOutlookCustom" type="button" class="secondary-button">Ajustar aviso</button>
+    <button id="detailOutlook" type="button" class="secondary-button outlook-action">Outlook</button>
     <button id="detailDelete" type="button" class="secondary-button detail-delete">Eliminar</button>
     <button id="detailEdit" type="button" class="primary-button">Editar</button>
   </div>
@@ -1422,7 +1421,6 @@ function makeTaskActions(id) {
     makeAction("Editar","edit",id),
     makeAction("Duplicar","duplicate",id),
     makeAction("Outlook","outlook",id,"outlook-action"),
-    makeAction("Ajustar aviso","outlook-custom",id),
     makeAction("Eliminar","delete",id,"delete-button")
   );
   return div;
@@ -1549,7 +1547,6 @@ function renderMobileCards(visible,total) {
       makeAction("Editar","edit",task.id),
       makeAction("Duplicar","duplicate",task.id),
       makeAction("Outlook","outlook",task.id,"outlook-action"),
-      makeAction("Ajustar aviso","outlook-custom",task.id),
       makeAction("Eliminar","delete",task.id,"delete-button")
     );
     card.append(actions);
@@ -1636,9 +1633,7 @@ $("newTaskButton").addEventListener("click",() => openModal());
 $("closeModal").addEventListener("click",closeModal);
 $("cancelModal").addEventListener("click",closeModal);
 
-$("taskModal").addEventListener("click",event => {
-  if (event.target === $("taskModal")) closeModal();
-});
+// El fondo del formulario no cierra el modal ni descarta los datos.
 
 document.addEventListener("keydown",event => {
   if (event.key === "Escape" && !$("taskModal").hidden) closeModal();
@@ -1772,15 +1767,6 @@ async function handleTaskAction(action,id) {
   }
 
   if (action === "outlook") {
-    if (!parseOutlookDate(task.fechaAviso)) {
-      openOutlookModal(task);
-    } else {
-      try { downloadOutlookEvent(task,task.fechaAviso,task.anticipacionMinutos ?? 0); }
-      catch(error) { showMessage("No se pudo generar el aviso: " + error.message); }
-    }
-    return;
-  }
-  if (action === "outlook-custom") {
     openOutlookModal(task);
     return;
   }
@@ -2125,7 +2111,6 @@ $("outlookForm").addEventListener("submit",event=>{
   } catch(error) {$("outlookError").textContent=error.message;}
 });
 $("detailOutlook").addEventListener("click",()=>handleTaskAction("outlook",detailTaskId));
-$("detailOutlookCustom").addEventListener("click",()=>handleTaskAction("outlook-custom",detailTaskId));
 
 // INICIO
 showPage("dashboard");
