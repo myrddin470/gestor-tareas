@@ -731,6 +731,25 @@ textarea.form-control { resize:vertical; min-height:85px; }
   .history-diff-heading span:first-child,.history-diff-row strong {grid-column:1/-1}
   .history-filters {gap:9px}
 }
+
+/* SECCIÓN DE TAREAS COMPLETADAS */
+.completed-section {margin-top:24px;border:1px solid #d6e5df;border-radius:11px;background:white;overflow:hidden}
+.completed-section > summary {display:flex;align-items:center;gap:12px;padding:17px 19px;cursor:pointer;list-style:none;background:#f1f8f4;color:#235942}
+.completed-section > summary::-webkit-details-marker {display:none}
+.completed-section > summary:focus-visible {outline:2px solid #23866b;outline-offset:-2px}
+.completed-section > summary::after {content:"›";font-size:24px;font-weight:bold;margin-left:auto}
+.completed-section[open] > summary::after {content:"⌄"}
+.completed-section[open] > summary {border-bottom:1px solid #d6e5df}
+.completed-summary-title {font-size:15px;font-weight:bold}
+.completed-summary-count {background:#dceee4;color:#235942;border-radius:20px;padding:5px 10px;font-size:12px;font-weight:bold;white-space:nowrap}
+.completed-content {padding:16px}
+.completed-date {font-size:11px;color:#23866b;margin-top:5px}
+@media(max-width:720px) {
+  .completed-section > summary {padding:14px 12px;gap:8px}
+  .completed-summary-title {font-size:14px}
+  .completed-content {padding:10px}
+  .completed-summary-count {font-size:11px;padding:4px 8px}
+}
 </style>
 </head>
 
@@ -856,12 +875,11 @@ textarea.form-control { resize:vertical; min-height:85px; }
             <input id="searchInput" class="search-input" type="search" placeholder="Buscar por descripción u observaciones...">
           </div>
           <div class="filters-row">
-            <select id="filterStatus" class="filter-control">
-              <option value="">Todos los estados</option>
+            <select id="filterStatus" class="filter-control" aria-label="Estado del listado principal" title="Estado del listado principal">
+              <option value="">Estados (no completadas)</option>
               <option value="Pendiente">Pendiente</option>
               <option value="En curso">En curso</option>
               <option value="Bloqueada">Bloqueada</option>
-              <option value="Completada">Completada</option>
               <option value="Cancelada">Cancelada</option>
             </select>
             <select id="filterPriority" class="filter-control">
@@ -903,6 +921,31 @@ textarea.form-control { resize:vertical; min-height:85px; }
           <span id="pageInfo">Página 1</span>
           <button id="nextPage">Siguiente</button>
         </div>
+
+        <details id="completedSection" class="completed-section">
+          <summary>
+            <span aria-hidden="true">✓</span>
+            <span class="completed-summary-title">Tareas completadas</span>
+            <span class="completed-summary-count" id="completedCount">0</span>
+          </summary>
+          <div class="completed-content">
+            <div class="table-container">
+              <table class="task-table">
+                <thead><tr>
+                  <th>Descripción</th><th>Fecha límite</th><th>Estado</th><th>Importancia</th><th>Acciones</th>
+                </tr></thead>
+                <tbody id="completedTableBody"></tbody>
+              </table>
+              <div id="completedTableEmpty" class="table-empty" hidden></div>
+            </div>
+            <div id="completedMobileCards" class="mobile-cards"></div>
+            <div class="pagination">
+              <button id="completedPrev">Anterior</button>
+              <span id="completedPageInfo">Página 1</span>
+              <button id="completedNext">Siguiente</button>
+            </div>
+          </div>
+        </details>
       </section>
 
       <!-- OTRAS SECCIONES -->
@@ -1173,6 +1216,7 @@ let historyTaskTitle = "";
 const historyPageSize = 10;
 let editingVersion = null;
 let currentPage = 1;
+let completedPage = 1;
 const pageSize = 10;
 let busy = false;
 
@@ -1272,6 +1316,9 @@ onAuthStateChanged(auth, user => {
       unsubscribeTasks = null;
     }
     tasks = [];
+    currentPage=1;
+    completedPage=1;
+    $("completedSection").open=false;
     if ($("outlookModal").open) $("outlookModal").close();
     if ($("detailModal").open) $("detailModal").close();
     closeModal(true);
@@ -1447,7 +1494,7 @@ function addEmpty(container,icon,title,description) {
 
 // FILTRADO Y ORDENACIÓN
 
-function getFilteredTasks() {
+function getFilteredTasks(completed=false) {
   const search = $("searchInput").value.trim().toLowerCase();
   const status = $("filterStatus").value;
   const priority = $("filterPriority").value;
@@ -1455,17 +1502,23 @@ function getFilteredTasks() {
   const to = $("filterTo").value;
 
   return tasks.filter(task => {
+    if ((task.estado === "Completada") !== completed) return false;
     const description = String(task.descripcion || "").toLowerCase();
     const observations = String(task.observaciones || "").toLowerCase();
 
     if (search && !description.includes(search) && !observations.includes(search)) return false;
-    if (status && task.estado !== status) return false;
+    if (!completed && status && task.estado !== status) return false;
     if (priority && task.importancia !== priority) return false;
     if (from && (!task.fechaLimite || task.fechaLimite < from)) return false;
     if (to && (!task.fechaLimite || task.fechaLimite > to)) return false;
 
     return true;
   }).sort((a,b) => {
+    if (completed) {
+      const completedA = Date.parse(a.fechaFinalizacion || "") || 0;
+      const completedB = Date.parse(b.fechaFinalizacion || "") || 0;
+      if (completedA !== completedB) return completedB - completedA;
+    }
     const dateA = a.fechaLimite || "9999-12-31";
     const dateB = b.fechaLimite || "9999-12-31";
     return dateA.localeCompare(dateB) ||
@@ -1506,29 +1559,43 @@ function makeTaskActions(id) {
 }
 
 function renderTasks() {
-  if (!$("taskTableBody")) return;
+  renderTaskGroup(false);
+  renderTaskGroup(true);
+}
 
-  const filtered = getFilteredTasks();
+function formatCompletion(task) {
+  if (!task.fechaFinalizacion) return "—";
+  const date=new Date(task.fechaFinalizacion);
+  return Number.isFinite(date.getTime()) ? date.toLocaleDateString("es-ES") : "—";
+}
+
+function renderTaskGroup(completed) {
+  const filtered = getFilteredTasks(completed);
   const totalPages = Math.max(1,Math.ceil(filtered.length/pageSize));
-
-  if (currentPage > totalPages) currentPage = totalPages;
-  const start = (currentPage-1)*pageSize;
+  const page = Math.max(1,Math.min(completed ? completedPage : currentPage,totalPages));
+  if (completed) completedPage=page; else currentPage=page;
+  const start = (page-1)*pageSize;
   const visible = filtered.slice(start,start+pageSize);
 
-  $("resultsCount").textContent =
-    `${filtered.length} tarea${filtered.length===1?"":"s"} encontrada${filtered.length===1?"":"s"}`;
+  if (completed) {
+    const total = tasks.filter(task=>task.estado==="Completada").length;
+    $("completedCount").textContent=filtered.length===total ? String(total) : filtered.length+" / "+total;
+  } else {
+    $("resultsCount").textContent=filtered.length+" tarea"+(filtered.length===1?" no completada":"s no completadas");
+  }
 
-  $("pageInfo").textContent = `Página ${currentPage} de ${totalPages}`;
-  $("previousPage").disabled = currentPage <= 1;
-  $("nextPage").disabled = currentPage >= totalPages;
+  $(completed ? "completedPageInfo" : "pageInfo").textContent = `Página ${page} de ${totalPages}`;
+  $(completed ? "completedPrev" : "previousPage").disabled = page <= 1;
+  $(completed ? "completedNext" : "nextPage").disabled = page >= totalPages;
 
-  const tbody = $("taskTableBody");
+  const tbody = $(completed ? "completedTableBody" : "taskTableBody");
   tbody.replaceChildren();
 
-  $("tableEmpty").hidden = visible.length !== 0;
-  $("tableEmpty").textContent = filtered.length
-    ? "No hay tareas en esta página."
-    : "No hay tareas que coincidan con los filtros.";
+  const empty = $(completed ? "completedTableEmpty" : "tableEmpty");
+  empty.hidden = visible.length !== 0;
+  empty.textContent = completed
+    ? "No hay tareas completadas que coincidan con los filtros."
+    : "No hay tareas sin completar que coincidan con los filtros.";
 
   visible.forEach(task => {
     const tr = document.createElement("tr");
@@ -1548,6 +1615,12 @@ function renderTasks() {
 
     const dateCell = document.createElement("td");
     dateCell.textContent = formatDate(task.fechaLimite);
+    if (completed) {
+      const finish = document.createElement("div");
+      finish.className = "completed-date";
+      finish.textContent = "Finalizada: " + formatCompletion(task);
+      dateCell.append(finish);
+    }
 
     if (isOverdue(task)) dateCell.className = "overdue";
 
@@ -1566,7 +1639,7 @@ function renderTasks() {
     tbody.append(tr);
   });
 
-  renderMobileCards(visible,filtered.length);
+  renderMobileCards(visible,completed);
 }
 
 function isOverdue(task) {
@@ -1575,16 +1648,16 @@ function isOverdue(task) {
     !["Completada","Cancelada"].includes(task.estado);
 }
 
-function renderMobileCards(visible,total) {
-  const container = $("mobileCards");
+function renderMobileCards(visible,completed=false) {
+  const container = $(completed ? "completedMobileCards" : "mobileCards");
   container.replaceChildren();
 
   if (!visible.length) {
     const empty = document.createElement("div");
     empty.className = "table-empty";
-    empty.textContent = total
-      ? "No hay tareas en esta página."
-      : "No hay tareas que coincidan con los filtros.";
+    empty.textContent = completed
+      ? "No hay tareas completadas que coincidan con los filtros."
+      : "No hay tareas sin completar que coincidan con los filtros.";
     container.append(empty);
     return;
   }
@@ -1608,6 +1681,7 @@ function renderMobileCards(visible,total) {
     dates.className = "task-card-dates";
     dates.textContent =
       `Asignada: ${formatDate(task.fechaAsignacion)}\nVencimiento: ${formatDate(task.fechaLimite)}`;
+    if (completed) dates.textContent += "\nFinalizada: " + formatCompletion(task);
     dates.style.whiteSpace = "pre-line";
     if (isOverdue(task)) dates.classList.add("overdue");
 
@@ -1640,6 +1714,7 @@ function renderMobileCards(visible,total) {
 .forEach(id => {
   $(id).addEventListener("input",() => {
     currentPage = 1;
+    completedPage = 1;
     renderTasks();
   });
 });
@@ -1651,6 +1726,7 @@ $("clearFilters").addEventListener("click",() => {
   $("filterFrom").value = "";
   $("filterTo").value = "";
   currentPage = 1;
+  completedPage = 1;
   renderTasks();
 });
 
@@ -1663,7 +1739,13 @@ $("previousPage").addEventListener("click",() => {
 
 $("nextPage").addEventListener("click",() => {
   currentPage++;
-  renderTasks();
+  renderTaskGroup(false);
+});
+$("completedPrev").addEventListener("click",()=> {
+  if (completedPage>1) {completedPage--;renderTaskGroup(true);}
+});
+$("completedNext").addEventListener("click",()=> {
+  completedPage++;renderTaskGroup(true);
 });
 
 
@@ -1907,17 +1989,13 @@ async function handleTaskAction(action,id) {
   }
 }
 
-$("taskTableBody").addEventListener("click",event => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-  handleTaskAction(button.dataset.action,button.dataset.id);
-});
-
-$("mobileCards").addEventListener("click",event => {
-  const button = event.target.closest("button[data-action]");
-  if (!button) return;
-  handleTaskAction(button.dataset.action,button.dataset.id);
-});
+for (const id of ["taskTableBody","mobileCards","completedTableBody","completedMobileCards"]) {
+  $(id).addEventListener("click",event => {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+    handleTaskAction(button.dataset.action,button.dataset.id);
+  });
+}
 
 
 // CALENDARIO: fechas locales, semanas de lunes a domingo
