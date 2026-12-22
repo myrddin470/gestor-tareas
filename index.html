@@ -1160,19 +1160,26 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .offline-queue-actions .secondary-button {font-size:11px;padding:6px 8px;min-height:32px}
 @media(max-width:720px){.maintenance-grid{grid-template-columns:1fr;gap:12px}}
 
-/* FASE 5 — Ordenación personalizada */
-.sort-toolbar {display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 15px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--surface-shadow)}
-.sort-toolbar label {display:block;font-size:12px;font-weight:650;color:#52677f;margin:0 0 5px}
-.sort-field-wrap {flex:1 1 200px;min-width:0;max-width:320px}
-.sort-direction-wrap {flex:1 1 240px;min-width:0;max-width:370px}
-.sort-toolbar .filter-control {width:100%;min-height:40px}
-.sort-toolbar .filter-control:disabled {background:#f4f6fa;color:#8190a3}
-.sort-reset {min-height:40px;padding:8px 4px;white-space:nowrap;margin-left:auto}
-@media(max-width:600px){
-  .sort-toolbar {gap:9px;padding:11px}
-  .sort-field-wrap,.sort-direction-wrap {flex:1 1 100%;max-width:none}
-  .sort-reset {margin-left:0;min-height:30px}
-}
+/* FASE 5 — Orden manual con ratón, tacto y teclado */
+.manual-order-help {display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#52677f;font-size:12px}
+.manual-order-help .ui-icon {flex:none;width:17px;height:17px}
+.manual-task-heading {display:flex;align-items:flex-start;gap:8px;min-width:0}
+.manual-task-heading .task-description,.manual-task-heading .task-card-title {flex:1;min-width:0;overflow-wrap:anywhere}
+.manual-grip {display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:32px;padding:0;border:1px solid #d5e0eb;border-radius:8px;background:#f4f7fb;color:#58718d;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.manual-grip .ui-icon {width:19px;height:19px;pointer-events:none}
+.manual-grip:hover,.manual-grip:focus-visible {background:#e5edf7;color:#234b75}
+.manual-grip:disabled {opacity:.45;cursor:default}
+.manual-order-dragging,.manual-order-dragging * {cursor:grabbing!important;user-select:none!important}
+.manual-source {opacity:.45}
+.manual-drop-before {outline:2px solid #3e80c4;outline-offset:-2px;box-shadow:inset 0 4px #3e80c4!important}
+.manual-drop-after {outline:2px solid #3e80c4;outline-offset:-2px;box-shadow:inset 0 -4px #3e80c4!important}
+.task-card.manual-drop-left {outline:2px solid #3e80c4;outline-offset:-2px;box-shadow:inset 5px 0 #3e80c4!important}
+.task-card.manual-drop-right {outline:2px solid #3e80c4;outline-offset:-2px;box-shadow:inset -5px 0 #3e80c4!important}
+.manual-order-dragging #mainPagination button:not(:disabled) {border:1px dashed #3e80c4;background:#e8f2ff}
+#mainPagination button.manual-page-target {background:#245d96!important;color:white!important;border-style:solid!important}
+.manual-ghost {position:fixed;z-index:9999;pointer-events:none;max-width:min(280px,70vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#244b71;color:white;border-radius:10px;padding:10px 14px;font-size:13px;font-weight:600;box-shadow:0 6px 22px #172f4a35}
+@media (pointer:coarse) {.manual-grip {width:44px;height:44px}}
+@media(prefers-reduced-motion:no-preference){.manual-grip {transition:background .15s,color .15s}.manual-source {transition:opacity .15s}}
 @media print {
   @page {size:A4 landscape;margin:12mm}
   html,body {background:white!important;color:#111!important;font:10pt Arial,sans-serif}
@@ -1206,7 +1213,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 </head>
 
 <body>
-<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m2-4h3m-3 6h3"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 9 1.4 1.4 2.4-2.5m-3.8 7 1.4 1.4 2.4-2.5M13 9h5m-5 6h5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3.5 8 3.5s8-1.8 8-3.5v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c4-3 8 3 14 0v11c-6 3-10-3-14 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-.8L20 7l-4-4L4 15zM13.5 5.5l4 4M4 20h16"/></symbol><symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-outlook" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v6m-3-3h6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v5h5M8 13h8m-8 4h8"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></symbol><symbol id="i-density" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-follow" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 13h8m-8 7 3-3h13v-4h-5"/><path d="m15 17 2 2 4-4"/></symbol></defs></svg>
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m2-4h3m-3 6h3"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 9 1.4 1.4 2.4-2.5m-3.8 7 1.4 1.4 2.4-2.5M13 9h5m-5 6h5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3.5 8 3.5s8-1.8 8-3.5v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c4-3 8 3 14 0v11c-6 3-10-3-14 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-.8L20 7l-4-4L4 15zM13.5 5.5l4 4M4 20h16"/></symbol><symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-outlook" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v6m-3-3h6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v5h5M8 13h8m-8 4h8"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></symbol><symbol id="i-density" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-follow" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 13h8m-8 7 3-3h13v-4h-5"/><path d="m15 17 2 2 4-4"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/></symbol></defs></svg>
 
 <!-- ACCESO -->
 <section id="loginScreen" class="login-screen">
@@ -1388,27 +1395,8 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
           </div>
           <button type="button" id="compactToggle" class="density-button" aria-pressed="false" title="Reducir espacio entre tareas"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-density"></use></svg><span>Compacto</span></button>
         </div>
-        <div class="sort-toolbar" role="group" aria-label="Ordenación de tareas">
-          <div class="sort-field-wrap">
-            <label for="sortField">Ordenar por</label>
-            <select id="sortField" class="filter-control">
-              <option value="default">Orden habitual</option>
-              <option value="assigned">Fecha de asignación</option>
-              <option value="due">Fecha de vencimiento</option>
-              <option value="priority">Importancia</option>
-              <option value="updated">Última modificación</option>
-              <option value="age">Antigüedad desde asignación</option>
-              <option value="description">Descripción</option>
-              <option value="progress">Progreso de subtareas</option>
-              <option value="completed">Fecha de finalización (completadas)</option>
-            </select>
-          </div>
-          <div class="sort-direction-wrap">
-            <label for="sortDirection">Dirección</label>
-            <select id="sortDirection" class="filter-control" disabled><option value="asc">Ascendente</option><option value="desc">Descendente</option></select>
-          </div>
-          <button type="button" class="clear-filters sort-reset" id="resetSort">Restablecer orden</button>
-        </div>
+        <div class="manual-order-help" id="manualOrderHelp"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grip"></use></svg><span id="manualOrderText">Arrastra las tareas para cambiar su posición.</span></div>
+        <div id="manualOrderAnnouncement" class="visually-hidden" role="status" aria-live="polite"></div>
         <div id="kanbanNotice" class="kanban-notice" role="status" aria-live="polite" hidden></div>
         <div id="kanbanBoard" class="kanban-board" hidden>
           <div class="kanban-help"><span>Cambia el estado desde el selector de cada tarjeta o arrástrala en ordenador.</span><div class="kanban-complete-zone" id="kanbanCompleteZone" data-drop-status="Completada"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check"></use></svg> Soltar aquí para completar</div></div>
@@ -1834,10 +1822,10 @@ let followSaving=false;
 const MAX_SUBTASKS=50, MAX_COMMENTS=50;
 let quickFilter = "all";
 let taskView = "list";
-let taskSortField = "default";
-let taskSortDirection = "asc";
-const sortFields=["default","assigned","due","priority","updated","age","description","progress","completed"];
-const sortDefaults={default:"asc",assigned:"asc",due:"asc",priority:"desc",updated:"desc",age:"desc",description:"asc",progress:"desc",completed:"desc"};
+let manualOrder=[];
+let manualOrderReady=false,manualOrderMetadata=null,manualOrderError=false;
+let unsubscribeManualOrder=null,manualOrderGeneration=0,manualWrites=0;
+let manualDrag=null,manualFocusId=null;
 let compactMode = false;
 let kanbanPages = {};
 let draggingTask = null;
@@ -1936,7 +1924,8 @@ function getSyncState(online,metadata,listenerError,writes){
   return "synced";
 }
 function renderSyncIndicator(){
-  const state=getSyncState(navigator.onLine,syncMetadata,syncListenerError,syncWriteCount);
+  const combinedMetadata=syncMetadata?{fromCache:syncMetadata.fromCache||!!currentUser&&(!manualOrderMetadata||manualOrderMetadata.fromCache),hasPendingWrites:syncMetadata.hasPendingWrites||manualOrderMetadata?.hasPendingWrites}:null;
+  const state=getSyncState(navigator.onLine,combinedMetadata,syncListenerError||manualOrderError,syncWriteCount+manualWrites);
   const labels={error:"Error de conexión",offline:"Sin conexión",pending:"Guardando…",cache:"Datos en caché",connecting:"Conectando…",synced:"Tareas sincronizadas"};
   const pendingCount=offlineItems.length;
   if(pendingCount)labels[state]=state==="offline"?"Sin conexión · "+pendingCount+" local"+(pendingCount===1?"":"es"):state==="synced"||state==="pending"?pendingCount+" cambio"+(pendingCount===1?"":"s")+" pendiente"+(pendingCount===1?"":"s"):labels[state]+" · "+pendingCount+" local"+(pendingCount===1?"":"es");
@@ -2003,7 +1992,8 @@ $("loginForm").addEventListener("submit", async event => {
 
 $("logoutButton").addEventListener("click", async () => {
   if (busy||queueSyncing) {notify("Espera a que termine la operación en curso.","info");return;}
-  if(offlineItems.length&&!confirm("Hay cambios guardados localmente y pendientes de sincronizar. Permanecerán en este dispositivo hasta que vuelvas a entrar con esta cuenta. ¿Cerrar sesión?"))return;
+  if((manualWrites||manualOrderMetadata?.hasPendingWrites)&&!persistentCacheRequested){notify("Espera a que se confirme el orden antes de cerrar sesión en este dispositivo sin caché persistente.","info");return;}
+  if((offlineItems.length||manualWrites||manualOrderMetadata?.hasPendingWrites)&&!confirm("Hay cambios pendientes de sincronizar. Los cambios conservados en caché se enviarán al volver a conectar e iniciar sesión con esta cuenta. ¿Cerrar sesión?"))return;
   try { await signOut(auth); } catch (error) { showMessage("No se pudo cerrar sesión: " + error.message); }
 });
 
@@ -2016,10 +2006,12 @@ onAuthStateChanged(auth, user => {
     $("sidebarUser").textContent = user.email;
     $("sidebarUser").title = user.email||"";
     serverTasks=[];offlineItems=[];offlineReady=false;
+    startManualOrderListener(user);
     startTaskListener(user);
     initOfflineSession(user);
     refreshBackupReminder(user);
   } else {
+    stopManualOrderListener();
     queueEpoch++;clearTimeout(queueTimer);queueTimer=null;serverTasks=[];offlineItems=[];offlineReady=false;orphanPlan=null;$("deleteOrphans").hidden=true;$("maintenanceStatus").textContent="No se ha realizado ningún análisis.";renderOfflineUI();
     taskListenerGeneration++;syncMetadata=null;syncListenerError=false;syncWriteCount=0;syncLastServer=null;renderSyncIndicator();clearToasts();
     resetBackupSession();
@@ -2056,6 +2048,7 @@ const pageTitles = {
 };
 
 function showPage(name) {
+  cancelManualDrag();
   document.querySelectorAll(".page-section").forEach(section => {
     section.hidden = section.id !== "page-" + name;
   });
@@ -2301,40 +2294,43 @@ function validSortDate(value){
   else time=Date.parse(value);
   return Number.isFinite(time)?time:null;
 }
-function taskSortValue(task,field){
-  switch(field){
-    case "assigned": return validSortDate(task.fechaAsignacion);
-    case "due": return validSortDate(task.fechaLimite);
-    case "priority": {const v=priorities.indexOf(task.importancia);return v>=0?v:null;}
-    case "updated": return validSortDate(task._localDraft?.modifiedAt||task._localDraft?.createdAt||task.actualizacion);
-    case "age": {const assigned=validSortDate(task.fechaAsignacion);return assigned===null?null:-assigned;}
-    case "description": {const text=String(task.descripcion||"").trim();return text||null;}
-    case "progress": {const m=followMetrics(task);return m.total?m.done/m.total:null;}
-    case "completed": return validSortDate(task.fechaFinalizacion);
-    default:return null;
-  }
-}
-function compareTaskValues(a,b,direction="asc"){
-  // Los campos sin valor no pasan al principio al invertir el orden.
-  if(a===null||a===undefined)return b===null||b===undefined?0:1;
-  if(b===null||b===undefined)return -1;
-  const cmp=typeof a==="string"?taskCollator.compare(a,b):a<b?-1:a>b?1:0;
-  return direction==="desc"?-cmp:cmp;
-}
 function compareUsualTaskOrder(a,b,completed){
   if(completed){
-    const c=compareTaskValues(taskSortValue(a,"completed"),taskSortValue(b,"completed"),"desc");
+    const c=compareNullableDates(validSortDate(a.fechaFinalizacion),validSortDate(b.fechaFinalizacion),true);
     if(c)return c;
   }
-  return compareTaskValues(taskSortValue(a,"due"),taskSortValue(b,"due"),"asc")||
-    compareTaskValues(taskSortValue(a,"description"),taskSortValue(b,"description"),"asc")||
-    taskCollator.compare(String(a.id||""),String(b.id||""));
+  return compareNullableDates(validSortDate(a.fechaLimite),validSortDate(b.fechaLimite))||
+    taskCollator.compare(String(a.descripcion||""),String(b.descripcion||""))||
+    String(a.id).localeCompare(String(b.id));
 }
-function sortTaskList(list,field=taskSortField,direction=taskSortDirection,completed=false){
-  return list.map(task=>({task,value:taskSortValue(task,field)})).sort((a,b)=>{
-    const main=field==="default"?0:compareTaskValues(a.value,b.value,direction);
-    return main||compareUsualTaskOrder(a.task,b.task,completed);
-  }).map(item=>item.task);
+function compareNullableDates(a,b,descending=false){
+  if(a===null)return b===null?0:1;
+  if(b===null)return -1;
+  return descending?b-a:a-b;
+}
+function normalizedManualOrder(value){
+  return Array.isArray(value)?[...new Set(value.filter(id=>typeof id==="string"&&id.length>0&&id.length<=1500))]:[];
+}
+function orderedManualIds(all,stored){
+  const known=new Set(stored);
+  // Las nuevas tareas quedan delante; las que ya se han ordenado conservan su posición.
+  const unranked=all.filter(t=>!known.has(t.id)).sort((a,b)=>
+    compareNullableDates(validSortDate(a._localDraft?.expectedVersion===null?a._localDraft.createdAt:a.creado),validSortDate(b._localDraft?.expectedVersion===null?b._localDraft.createdAt:b.creado),true)||
+    compareUsualTaskOrder(a,b,false));
+  // Conserva también referencias a completadas y a elementos no cargados en caché.
+  return [...unranked.map(t=>t.id),...stored];
+}
+function moveVisibleManualIds(full,visible,source,target,after){
+  if(source===target||!visible.includes(source)||!visible.includes(target))return full;
+  const moved=visible.filter(id=>id!==source);
+  moved.splice(moved.indexOf(target)+(after?1:0),0,source);
+  const slots=new Set(visible);
+  let i=0;
+  return full.map(id=>slots.has(id)?moved[i++]:id);
+}
+function sortedManualTasks(list){
+  const rank=new Map(orderedManualIds(tasks,manualOrder).map((id,i)=>[id,i]));
+  return [...list].sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity)||compareUsualTaskOrder(a,b,false));
 }
 function getFilteredTasks(completed=false) {
   const search = $("searchInput").value.trim().toLowerCase();
@@ -2358,7 +2354,7 @@ function getFilteredTasks(completed=false) {
 
     return true;
   });
-  return sortTaskList(filtered,taskSortField,taskSortDirection,completed);
+  return completed||taskView==="kanban"?filtered.sort((a,b)=>compareUsualTaskOrder(a,b,completed)):sortedManualTasks(filtered);
 }
 
 
@@ -2417,6 +2413,7 @@ function formatCompletion(task) {
 }
 
 function renderTaskGroup(completed) {
+  if(!completed)cancelManualDrag();
   const filtered = getFilteredTasks(completed);
   if (!completed && taskView==="kanban") {
     $("resultsCount").textContent=filtered.length+" tarea"+(filtered.length===1?" no completada":"s no completadas");
@@ -2457,7 +2454,11 @@ function renderTaskGroup(completed) {
     const title = document.createElement("div");
     title.className = "task-description";
     title.textContent = task.descripcion || "";
-    descriptionCell.append(title);
+    if(!completed){
+      tr.dataset.manualTask=task.id;
+      const heading=document.createElement("div");heading.className="manual-task-heading";
+      heading.append(makeManualGrip(task),title);descriptionCell.append(heading);
+    }else descriptionCell.append(title);
     const assigned = document.createElement("div");
     assigned.className="task-assigned";
     assigned.textContent="Asignada: "+formatDate(task.fechaAsignacion);
@@ -2499,6 +2500,7 @@ function renderTaskGroup(completed) {
   });
 
   renderMobileCards(visible,completed);
+  if(!completed)updateManualOrderControls();
 }
 
 function isOverdue(task) {
@@ -2574,7 +2576,11 @@ function buildTaskCard(task,completed=false,kanban=false) {
     if(completed){const finish=document.createElement("div");finish.className="completed-date";finish.textContent="Finalizada: "+formatCompletion(task);dates.append(finish);}
 
     if(task._localDraft)badges.append(makeBadge(task._localDraft.error?"Conflicto local":"Pendiente de sincronizar","offline-draft-badge"));
-    card.append(title,badges,dates);
+    if(!completed&&!kanban){
+      card.dataset.manualTask=task.id;
+      const heading=document.createElement("div");heading.className="manual-task-heading";
+      heading.append(makeManualGrip(task),title);card.append(heading,badges,dates);
+    }else card.append(title,badges,dates);
 
     if (task.observaciones) {
       const obs = document.createElement("div");
@@ -2628,19 +2634,17 @@ function updateTaskViewControls(){
   $("mobileCards").hidden=taskView==="kanban";
   $("mainPagination").hidden=taskView==="kanban";
   $("kanbanBoard").hidden=taskView!=="kanban";
+  $("manualOrderHelp").hidden=taskView==="kanban";
 }
 function loadTaskViewPreferences(){
   try{
     const prefs=JSON.parse(localStorage.getItem("jcos-task-view-v1")||"{}");
     if(["list","cards","kanban"].includes(prefs.view))taskView=prefs.view;
     compactMode=prefs.compact===true;
-    if(sortFields.includes(prefs.sortField))taskSortField=prefs.sortField;
-    if(["asc","desc"].includes(prefs.sortDirection))taskSortDirection=prefs.sortDirection;
-    else taskSortDirection=sortDefaults[taskSortField];
   }catch{}
 }
 function saveTaskViewPreferences(){
-  try{localStorage.setItem("jcos-task-view-v1",JSON.stringify({view:taskView,compact:compactMode,sortField:taskSortField,sortDirection:taskSortDirection}));}catch{}
+  try{localStorage.setItem("jcos-task-view-v1",JSON.stringify({view:taskView,compact:compactMode}));}catch{}
 }
 function setTaskView(view){
   if(!["list","cards","kanban"].includes(view))return;
@@ -2737,43 +2741,179 @@ async function moveKanbanTask(id,targetStatus,expectedVersion){
     showKanbanNotice(error.message==="CONFLICT"?"La tarea cambió desde otro dispositivo. Revisa el tablero y vuelve a intentarlo.":error.message==="NOT_FOUND"?"La tarea ya no existe.":error.code==="permission-denied"?"No se guardó el cambio. Revisa los permisos de Firestore.":"No se pudo actualizar el estado: "+(error.message||error.code),true);
   }finally{busy=false;endSyncWrite();clearKanbanDrag();}
 }
-function updateSortControls(){
-  const labels={
-    default:["Ascendente","Descendente"],
-    assigned:["Más antiguas primero","Más recientes primero"],
-    due:["Fecha límite más antigua primero","Fecha límite más reciente primero"],
-    priority:["Menor importancia primero","Mayor importancia primero"],
-    updated:["Menos recientes primero","Más recientes primero"],
-    age:["Menor antigüedad primero","Mayor antigüedad primero"],
-    description:["A → Z","Z → A"],
-    progress:["Menor progreso primero","Mayor progreso primero"],
-    completed:["Más antiguas primero","Más recientes primero"]
-  };
-  $("sortField").value=taskSortField;
-  const select=$("sortDirection");
-  select.options[0].textContent=labels[taskSortField][0];
-  select.options[1].textContent=labels[taskSortField][1];
-  select.value=taskSortDirection;
-  select.disabled=taskSortField==="default";
-  $("resetSort").hidden=taskSortField==="default";
+// La posición pertenece a la cuenta, no a las tareas: no altera versiones ni historial.
+function stopManualOrderListener(){
+  manualOrderGeneration++;
+  if(unsubscribeManualOrder)unsubscribeManualOrder();
+  unsubscribeManualOrder=null;manualOrder=[];manualOrderReady=false;
+  manualOrderMetadata=null;manualOrderError=false;manualWrites=0;manualFocusId=null;
+  cancelManualDrag();
 }
-function applySortPreference(){
-  currentPage=1;completedPage=1;resetKanbanPages();
-  updateSortControls();saveTaskViewPreferences();renderTasks();
+function startManualOrderListener(user){
+  stopManualOrderListener();
+  const generation=manualOrderGeneration;
+  unsubscribeManualOrder=onSnapshot(doc(db,"usuarios",user.uid),{includeMetadataChanges:true},snap=>{
+    if(generation!==manualOrderGeneration||currentUser?.uid!==user.uid)return;
+    const next=normalizedManualOrder(snap.data()?.ordenManualTareas);
+    const changed=JSON.stringify(next)!==JSON.stringify(manualOrder);
+    manualOrder=next;manualOrderMetadata=snap.metadata;manualOrderError=false;
+    // Un documento ausente de la caché no confirma que esté ausente del servidor.
+    manualOrderReady=manualOrderReady||snap.exists()||!snap.metadata.fromCache;
+    if(changed){
+      const animate=taskView!=="kanban"&&!$("page-tasks").hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const previous=new Map();
+      if(animate)for(const el of document.querySelectorAll("[data-manual-task]"))if(el.getClientRects().length)previous.set(el.dataset.manualTask,el.getBoundingClientRect());
+      renderTaskGroup(false);
+      if(animate)for(const el of document.querySelectorAll("[data-manual-task]")){
+        const before=previous.get(el.dataset.manualTask);
+        if(!before||!el.getClientRects().length||!el.animate)continue;
+        const now=el.getBoundingClientRect(),dx=before.left-now.left,dy=before.top-now.top;
+        if(Math.abs(dx)+Math.abs(dy)>2)el.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"translate(0,0)"}],{duration:180,easing:"ease-out"});
+      }
+    }
+    updateManualOrderControls();renderSyncIndicator();
+    if(manualFocusId){
+      const grip=[...document.querySelectorAll(".manual-grip")].find(b=>b.dataset.manualId===manualFocusId&&b.getClientRects().length);
+      if(grip){grip.focus({preventScroll:true});grip.scrollIntoView({block:"nearest",inline:"nearest"});manualFocusId=null;}
+    }
+  },error=>{
+    if(generation!==manualOrderGeneration)return;
+    manualOrderError=true;manualOrderReady=false;cancelManualDrag();
+    updateManualOrderControls();renderSyncIndicator();
+    console.warn("No se pudo leer el orden de tareas",error);
+  });
 }
+function canMoveManual(){
+  return !!currentUser&&manualOrderReady&&!manualOrderError&&
+    (canWriteOnline()||(trustedDevice&&persistentCacheRequested&&offlineReady));
+}
+function updateManualOrderControls(){
+  const allowed=canMoveManual();
+  document.querySelectorAll(".manual-grip").forEach(grip=>{grip.disabled=!allowed;});
+  const help=$("manualOrderText");
+  if(help){
+    help.textContent=allowed?"Arrastra desde los puntos para ordenar. Suelta sobre Anterior o Siguiente para cambiar de página.":manualOrderError?"No se pudo cargar el orden. Revisa la conexión o los permisos.":"Esperando el orden guardado o una conexión disponible…";
+  }
+}
+function makeManualGrip(task){
+  const b=document.createElement("button");b.type="button";b.className="manual-grip";b.dataset.manualId=task.id;
+  b.title="Arrastrar para ordenar. Teclado: flechas arriba y abajo.";
+  b.setAttribute("aria-label","Mover "+(task.descripcion||"tarea")+" (flechas para cambiar posición)");
+  b.append(makeUiIcon("grip"));b.disabled=!canMoveManual();
+  b.addEventListener("pointerdown",beginManualDrag);
+  b.addEventListener("keydown",event=>{
+    if(!["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key))return;
+    if(!canMoveManual())return;
+    event.preventDefault();
+    const ids=getFilteredTasks(false).map(t=>t.id),i=ids.indexOf(task.id);
+    const delta=["ArrowUp","ArrowLeft"].includes(event.key)?-1:1;
+    const target=ids[i+delta];if(i<0||!target)return;
+    saveManualMove(task.id,target,delta>0,true);
+  });
+  return b;
+}
+function beginManualDrag(event){
+  if(!event.isPrimary||event.button!==0||!canMoveManual()||busy||taskView==="kanban")return;
+  cancelManualDrag();
+  const handle=event.currentTarget,source=handle.closest("[data-manual-task]");
+  if(!source)return;
+  event.preventDefault();
+  manualDrag={id:handle.dataset.manualId,pointer:event.pointerId,handle,source,x:event.clientX,y:event.clientY,startX:event.clientX,startY:event.clientY,active:false,target:null,frame:null,ghost:null};
+  try{handle.setPointerCapture(event.pointerId);}catch{}
+}
+function clearManualTarget(){
+  document.querySelectorAll(".manual-drop-before,.manual-drop-after,.manual-drop-left,.manual-drop-right,.manual-page-target").forEach(el=>el.classList.remove("manual-drop-before","manual-drop-after","manual-drop-left","manual-drop-right","manual-page-target"));
+}
+function updateManualTarget(d){
+  clearManualTarget();d.target=null;
+  const under=document.elementFromPoint(d.x,d.y);
+  if(!under)return;
+  const pager=under.closest("#previousPage,#nextPage");
+  if(pager&&!pager.disabled){
+    const list=getFilteredTasks(false),prev=pager.id==="previousPage";
+    const i=prev?(currentPage-1)*pageSize-1:currentPage*pageSize;
+    if(list[i]){d.target={id:list[i].id,after:!prev};pager.classList.add("manual-page-target");}
+    return;
+  }
+  const item=under.closest("[data-manual-task]");
+  if(!item||item.dataset.manualTask===d.id)return;
+  const rect=item.getBoundingClientRect();
+  const columns=item.tagName==="ARTICLE"?getComputedStyle(item.parentElement).gridTemplateColumns.split(" ").filter(Boolean):[];
+  const horizontal=columns.length>1&&columns[0]!=="none";
+  const after=horizontal?d.x>rect.left+rect.width/2:d.y>rect.top+rect.height/2;
+  d.target={id:item.dataset.manualTask,after};
+  item.classList.add(horizontal?(after?"manual-drop-right":"manual-drop-left"):(after?"manual-drop-after":"manual-drop-before"));
+}
+function manualScrollFrame(){
+  const d=manualDrag;if(!d?.active)return;
+  const margin=70,h=window.innerHeight;
+  const speed=d.y<margin?-Math.ceil((margin-d.y)/5):d.y>h-margin?Math.ceil((d.y-h+margin)/5):0;
+  if(speed){const before=window.scrollY;window.scrollBy(0,speed);if(before!==window.scrollY)updateManualTarget(d);}
+  d.frame=requestAnimationFrame(manualScrollFrame);
+}
+function moveManualPointer(event){
+  const d=manualDrag;if(!d||event.pointerId!==d.pointer)return;
+  d.x=event.clientX;d.y=event.clientY;
+  if(!d.active){
+    if(Math.hypot(d.x-d.startX,d.y-d.startY)<6)return;
+    d.active=true;d.source.classList.add("manual-source");document.body.classList.add("manual-order-dragging");
+    const ghost=document.createElement("div");ghost.className="manual-ghost";ghost.textContent=tasks.find(t=>t.id===d.id)?.descripcion||"Mover tarea";document.body.append(ghost);d.ghost=ghost;
+    d.frame=requestAnimationFrame(manualScrollFrame);
+  }
+  event.preventDefault();
+  d.ghost.style.left=Math.max(0,Math.min(d.x+12,window.innerWidth-d.ghost.offsetWidth-5))+"px";
+  d.ghost.style.top=Math.max(0,Math.min(d.y+16,window.innerHeight-d.ghost.offsetHeight-5))+"px";
+  updateManualTarget(d);
+}
+function cancelManualDrag(){
+  const d=manualDrag;manualDrag=null;
+  if(!d)return;
+  if(d.frame!==null)cancelAnimationFrame(d.frame);
+  d.source.classList.remove("manual-source");d.ghost?.remove();
+  document.body.classList.remove("manual-order-dragging");clearManualTarget();
+  try{if(d.handle.hasPointerCapture(d.pointer))d.handle.releasePointerCapture(d.pointer);}catch{}
+}
+function finishManualPointer(event){
+  const d=manualDrag;if(!d||event.pointerId!==d.pointer)return;
+  if(d.active){d.x=event.clientX;d.y=event.clientY;updateManualTarget(d);}
+  const target=d.active?d.target:null;
+  cancelManualDrag();
+  if(target)saveManualMove(d.id,target.id,target.after);
+}
+function saveManualMove(source,target,after,focus=false){
+  if(!canMoveManual()||busy)return;
+  const visible=getFilteredTasks(false).map(t=>t.id);
+  const full=orderedManualIds(tasks,manualOrder);
+  // Solo permuta los huecos de las tareas que pasan el filtro; las demás no se desplazan.
+  const next=moveVisibleManualIds(full,visible,source,target,after);
+  if(next.every((id,i)=>id===full[i]))return;
+  if(new TextEncoder().encode(JSON.stringify(next)).length>650000||next.length>15000){notify("El orden supera el tamaño permitido. No se ha modificado.","error");return;}
+  const visibleSet=new Set(visible);
+  const moved=next.filter(id=>visibleSet.has(id));
+  currentPage=Math.floor(moved.indexOf(source)/pageSize)+1;
+  if(focus)manualFocusId=source;
+  const uid=currentUser.uid,generation=manualOrderGeneration;
+  manualWrites++;renderSyncIndicator();
+  // Firestore publica primero su snapshot local y conserva la escritura en su caché persistente.
+  // El servidor decide el último orden si dos dispositivos ordenan simultáneamente.
+  $("manualOrderAnnouncement").textContent="Tarea movida a la posición "+(moved.indexOf(source)+1)+".";
+  setDoc(doc(db,"usuarios",uid),{ordenManualTareas:next},{merge:true}).catch(error=>{
+    if(currentUser?.uid!==uid||generation!==manualOrderGeneration)return;
+    manualFocusId=null;notify("No se pudo guardar el orden: "+(error.message||error.code),"error");
+    renderTaskGroup(false);
+  }).finally(()=>{
+    if(currentUser?.uid!==uid||generation!==manualOrderGeneration)return;
+    manualWrites=Math.max(0,manualWrites-1);renderSyncIndicator();
+  });
+}
+window.addEventListener("pointermove",moveManualPointer,{passive:false});
+window.addEventListener("pointerup",finishManualPointer);
+window.addEventListener("pointercancel",event=>{if(manualDrag?.pointer===event.pointerId)cancelManualDrag();});
+window.addEventListener("lostpointercapture",event=>{if(manualDrag?.pointer===event.pointerId)cancelManualDrag();});
+window.addEventListener("blur",cancelManualDrag);
+window.addEventListener("keydown",event=>{if(event.key==="Escape"&&manualDrag)cancelManualDrag();});
+
 loadTaskViewPreferences();
-updateSortControls();
-$("sortField").addEventListener("change",()=>{
-  const value=$("sortField").value;
-  if(!sortFields.includes(value))return;
-  taskSortField=value;taskSortDirection=sortDefaults[value];applySortPreference();
-});
-$("sortDirection").addEventListener("change",()=>{
-  const value=$("sortDirection").value;
-  if(!["asc","desc"].includes(value))return;
-  taskSortDirection=value;applySortPreference();
-});
-$("resetSort").addEventListener("click",()=>{taskSortField="default";taskSortDirection="asc";applySortPreference();});
 updateTaskViewControls();
 document.querySelectorAll("[data-task-view-choice]").forEach(button=>button.addEventListener("click",()=>setTaskView(button.dataset.taskViewChoice)));
 $("compactToggle").addEventListener("click",()=>{compactMode=!compactMode;saveTaskViewPreferences();updateTaskViewControls();});
@@ -4426,6 +4566,7 @@ async function syncOfflineQueue(){
   finally{queueSyncing=false;endSyncWrite();renderOfflineUI();if(offlineItems.some(e=>!e.error)&&canWriteOnline()&&!queueTimer)queueTimer=setTimeout(()=>{queueTimer=null;syncOfflineQueue();},8000);}
 }
 function renderOfflineUI(){
+  updateManualOrderControls();
   const count=offlineItems.length,conflicts=offlineItems.filter(e=>e.error).length;
   $("offlineBanner").hidden=!(count||!navigator.onLine);
   $("offlineBannerText").textContent=count?count+" cambio"+(count===1?" local pendiente":"s locales pendientes")+(conflicts?" · "+conflicts+" requieren revisión":""):"Sin conexión. Puedes consultar los datos que haya en caché.";
@@ -4470,7 +4611,7 @@ $("offlineQueueGo").addEventListener("click",()=>showPage("backup"));
 $("offlineRetry").addEventListener("click",()=>syncOfflineQueue());
 try{offlineChannel=new BroadcastChannel("jcos-offline-gestor-tareas-ae975");offlineChannel.onmessage=()=>{if(currentUser&&offlineReady)refreshLocalQueue(currentUser.uid).then(scheduleQueueSync).catch(console.warn);};}catch{}
 $("offlineTrustToggle").addEventListener("click",async()=>{
-  if(busy||queueSyncing||offlineItems.length){notify("Sincroniza o descarta los cambios locales antes de modificar la caché.","info");return;}
+  if(busy||queueSyncing||offlineItems.length||manualWrites||manualOrderMetadata?.hasPendingWrites){notify("Sincroniza o descarta los cambios locales antes de modificar la caché.","info");return;}
   if(!trustedDevice){if(confirm("¿Activar caché persistente en este dispositivo de confianza?")){localStorage.setItem(TRUST_KEY,"yes");location.reload();}return;}
   if(!confirm("¿Desactivar y borrar la caché de Firestore en este navegador? Cierra las demás pestañas de JCOS antes de continuar."))return;
   try{
