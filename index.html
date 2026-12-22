@@ -1163,6 +1163,13 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 /* FASE 5 — Orden manual con ratón, tacto y teclado */
 .manual-order-help {display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#52677f;font-size:12px}
 .manual-order-help .ui-icon {flex:none;width:17px;height:17px}
+.due-sort-button {display:inline-flex;align-items:center;gap:6px;max-width:100%;padding:5px 0;border:0;background:transparent;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;font-weight:inherit;text-align:left;border-radius:5px;cursor:pointer}
+.due-sort-button:not(:disabled):hover,.due-sort-button:focus-visible {color:#245d96;text-decoration:underline;text-underline-offset:3px}
+.due-sort-button:disabled {opacity:.55;cursor:default}
+.due-sort-arrow {display:inline-block;font-size:15px;line-height:1;color:#52749a}
+.due-sort-button[data-direction="asc"],.due-sort-button[data-direction="desc"] {color:#245d96}
+.due-sort-mobile {display:none;margin-left:auto;white-space:nowrap;min-height:36px;padding:5px 9px;border:1px solid var(--border);background:#fff;font-size:12px;font-weight:650;color:#385778}
+@media(max-width:1000px){#page-tasks[data-task-view="list"] .due-sort-mobile {display:inline-flex}.manual-order-help {flex-wrap:wrap}}
 .manual-task-heading {display:flex;align-items:flex-start;gap:8px;min-width:0}
 .manual-task-heading .task-description,.manual-task-heading .task-card-title {flex:1;min-width:0;overflow-wrap:anywhere}
 .manual-grip {display:inline-flex;align-items:center;justify-content:center;flex:none;width:30px;height:32px;padding:0;border:1px solid #d5e0eb;border-radius:8px;background:#f4f7fb;color:#58718d;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -1395,7 +1402,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
           </div>
           <button type="button" id="compactToggle" class="density-button" aria-pressed="false" title="Reducir espacio entre tareas"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-density"></use></svg><span>Compacto</span></button>
         </div>
-        <div class="manual-order-help" id="manualOrderHelp"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grip"></use></svg><span id="manualOrderText">Arrastra las tareas para cambiar su posición.</span></div>
+        <div class="manual-order-help" id="manualOrderHelp"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-grip"></use></svg><span id="manualOrderText">Arrastra las tareas para cambiar su posición.</span><button type="button" class="due-sort-button due-sort-mobile" id="dueSortMobile" disabled>Fecha límite <span class="due-sort-arrow" aria-hidden="true">↕</span></button></div>
         <div id="manualOrderAnnouncement" class="visually-hidden" role="status" aria-live="polite"></div>
         <div id="kanbanNotice" class="kanban-notice" role="status" aria-live="polite" hidden></div>
         <div id="kanbanBoard" class="kanban-board" hidden>
@@ -1407,7 +1414,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <thead>
               <tr>
                 <th>Descripción</th>
-                <th>Fecha límite</th>
+                <th id="dueSortHeader" scope="col" aria-sort="none"><button type="button" class="due-sort-button" id="dueSortButton" disabled>Fecha límite <span class="due-sort-arrow" aria-hidden="true">↕</span></button></th>
                 <th>Estado</th>
                 <th>Importancia</th>
                 <th>Acciones</th>
@@ -1823,6 +1830,7 @@ const MAX_SUBTASKS=50, MAX_COMMENTS=50;
 let quickFilter = "all";
 let taskView = "list";
 let manualOrder=[];
+let manualDueDirection=null;
 let manualOrderReady=false,manualOrderMetadata=null,manualOrderError=false;
 let unsubscribeManualOrder=null,manualOrderGeneration=0,manualWrites=0;
 let manualDrag=null,manualFocusId=null;
@@ -2328,6 +2336,21 @@ function moveVisibleManualIds(full,visible,source,target,after){
   let i=0;
   return full.map(id=>slots.has(id)?moved[i++]:id);
 }
+// Ordenación puntual: conserva las posiciones de completadas y referencias no cargadas.
+function orderManualByDue(all,stored,direction){
+  const full=orderedManualIds(all,stored);
+  const active=new Map(all.filter(t=>t.estado!=="Completada").map(t=>[t.id,t]));
+  const ids=full.filter(id=>active.has(id));
+  // Array.sort estable: mismas fechas (o ausencia de fecha) mantienen su orden previo.
+  const sorted=[...ids].sort((a,b)=>compareNullableDates(validSortDate(active.get(a).fechaLimite),validSortDate(active.get(b).fechaLimite),direction==="desc"));
+  let i=0;
+  return full.map(id=>active.has(id)?sorted[i++]:id);
+}
+function hasCurrentDueOrder(all,stored,direction){
+  if(direction!=="asc"&&direction!=="desc")return false;
+  const full=orderedManualIds(all,stored),sorted=orderManualByDue(all,stored,direction);
+  return full.every((id,i)=>id===sorted[i]);
+}
 function sortedManualTasks(list){
   const rank=new Map(orderedManualIds(tasks,manualOrder).map((id,i)=>[id,i]));
   return [...list].sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity)||compareUsualTaskOrder(a,b,false));
@@ -2745,7 +2768,7 @@ async function moveKanbanTask(id,targetStatus,expectedVersion){
 function stopManualOrderListener(){
   manualOrderGeneration++;
   if(unsubscribeManualOrder)unsubscribeManualOrder();
-  unsubscribeManualOrder=null;manualOrder=[];manualOrderReady=false;
+  unsubscribeManualOrder=null;manualOrder=[];manualDueDirection=null;manualOrderReady=false;
   manualOrderMetadata=null;manualOrderError=false;manualWrites=0;manualFocusId=null;
   cancelManualDrag();
 }
@@ -2754,9 +2777,11 @@ function startManualOrderListener(user){
   const generation=manualOrderGeneration;
   unsubscribeManualOrder=onSnapshot(doc(db,"usuarios",user.uid),{includeMetadataChanges:true},snap=>{
     if(generation!==manualOrderGeneration||currentUser?.uid!==user.uid)return;
-    const next=normalizedManualOrder(snap.data()?.ordenManualTareas);
-    const changed=JSON.stringify(next)!==JSON.stringify(manualOrder);
-    manualOrder=next;manualOrderMetadata=snap.metadata;manualOrderError=false;
+    const data=snap.data();
+    const next=normalizedManualOrder(data?.ordenManualTareas);
+    const direction=["asc","desc"].includes(data?.ordenVencimientoDireccion)?data.ordenVencimientoDireccion:null;
+    const changed=JSON.stringify(next)!==JSON.stringify(manualOrder)||direction!==manualDueDirection;
+    manualOrder=next;manualDueDirection=direction;manualOrderMetadata=snap.metadata;manualOrderError=false;
     // Un documento ausente de la caché no confirma que esté ausente del servidor.
     manualOrderReady=manualOrderReady||snap.exists()||!snap.metadata.fromCache;
     if(changed){
@@ -2790,6 +2815,17 @@ function canMoveManual(){
 function updateManualOrderControls(){
   const allowed=canMoveManual();
   document.querySelectorAll(".manual-grip").forEach(grip=>{grip.disabled=!allowed;});
+  const actualDirection=hasCurrentDueOrder(tasks,manualOrder,manualDueDirection)?manualDueDirection:null;
+  const nextDirection=manualDueDirection==="asc"?"desc":"asc";
+  $("dueSortHeader").setAttribute("aria-sort",actualDirection==="asc"?"ascending":actualDirection==="desc"?"descending":"none");
+  for(const id of ["dueSortButton","dueSortMobile"]){
+    const button=$(id);
+    button.disabled=!allowed||!tasks.some(t=>t.estado!=="Completada");
+    button.dataset.direction=actualDirection||"none";
+    button.querySelector(".due-sort-arrow").textContent=actualDirection==="asc"?"↑":actualDirection==="desc"?"↓":"↕";
+    button.title="Ordenar por fecha límite: "+(nextDirection==="asc"?"más próxima primero":"más lejana primero")+" (sin vencimiento al final)";
+    button.setAttribute("aria-label",button.title);
+  }
   const help=$("manualOrderText");
   if(help){
     help.textContent=allowed?"Arrastra desde los puntos para ordenar. Suelta sobre Anterior o Siguiente para cambiar de página.":manualOrderError?"No se pudo cargar el orden. Revisa la conexión o los permisos.":"Esperando el orden guardado o una conexión disponible…";
@@ -2887,17 +2923,36 @@ function saveManualMove(source,target,after,focus=false){
   // Solo permuta los huecos de las tareas que pasan el filtro; las demás no se desplazan.
   const next=moveVisibleManualIds(full,visible,source,target,after);
   if(next.every((id,i)=>id===full[i]))return;
-  if(new TextEncoder().encode(JSON.stringify(next)).length>650000||next.length>15000){notify("El orden supera el tamaño permitido. No se ha modificado.","error");return;}
+  if(!validManualOrderSize(next))return;
   const visibleSet=new Set(visible);
   const moved=next.filter(id=>visibleSet.has(id));
   currentPage=Math.floor(moved.indexOf(source)/pageSize)+1;
   if(focus)manualFocusId=source;
+  persistManualOrder(next,null,"Tarea movida a la posición "+(moved.indexOf(source)+1)+".");
+}
+function validManualOrderSize(next){
+  if(new TextEncoder().encode(JSON.stringify(next)).length>650000||next.length>15000){notify("El orden supera el tamaño permitido. No se ha modificado.","error");return false;}
+  return true;
+}
+function sortManualByDue(){
+  if(!canMoveManual()||busy||taskView!=="list"||!tasks.some(t=>t.estado!=="Completada"))return;
+  const direction=manualDueDirection==="asc"?"desc":"asc";
+  const next=orderManualByDue(tasks,manualOrder,direction);
+  if(!validManualOrderSize(next))return;
+  cancelManualDrag();manualFocusId=null;currentPage=1;
+  // Se guarda el orden completo, incluso si hay filtros o varias páginas.
+  // El sentido también se guarda para alternarlo en el siguiente clic.
+  persistManualOrder(next,direction,"Tareas ordenadas por fecha límite: "+(direction==="asc"?"más próxima primero.":"más lejana primero."));
+  // Si el orden ya era idéntico, el snapshot de metadatos igualmente debe dejar la página 1 visible.
+  renderTaskGroup(false);
+}
+function persistManualOrder(next,direction,announcement){
   const uid=currentUser.uid,generation=manualOrderGeneration;
   manualWrites++;renderSyncIndicator();
   // Firestore publica primero su snapshot local y conserva la escritura en su caché persistente.
   // El servidor decide el último orden si dos dispositivos ordenan simultáneamente.
-  $("manualOrderAnnouncement").textContent="Tarea movida a la posición "+(moved.indexOf(source)+1)+".";
-  setDoc(doc(db,"usuarios",uid),{ordenManualTareas:next},{merge:true}).catch(error=>{
+  $("manualOrderAnnouncement").textContent=announcement;
+  setDoc(doc(db,"usuarios",uid),{ordenManualTareas:next,ordenVencimientoDireccion:direction},{merge:true}).catch(error=>{
     if(currentUser?.uid!==uid||generation!==manualOrderGeneration)return;
     manualFocusId=null;notify("No se pudo guardar el orden: "+(error.message||error.code),"error");
     renderTaskGroup(false);
@@ -2913,6 +2968,8 @@ window.addEventListener("lostpointercapture",event=>{if(manualDrag?.pointer===ev
 window.addEventListener("blur",cancelManualDrag);
 window.addEventListener("keydown",event=>{if(event.key==="Escape"&&manualDrag)cancelManualDrag();});
 
+$("dueSortButton").addEventListener("click",sortManualByDue);
+$("dueSortMobile").addEventListener("click",sortManualByDue);
 loadTaskViewPreferences();
 updateTaskViewControls();
 document.querySelectorAll("[data-task-view-choice]").forEach(button=>button.addEventListener("click",()=>setTaskView(button.dataset.taskViewChoice)));
