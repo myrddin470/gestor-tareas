@@ -1160,6 +1160,19 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .offline-queue-actions .secondary-button {font-size:11px;padding:6px 8px;min-height:32px}
 @media(max-width:720px){.maintenance-grid{grid-template-columns:1fr;gap:12px}}
 
+/* FASE 5 — Ordenación personalizada */
+.sort-toolbar {display:flex;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:0 0 15px;padding:12px 14px;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--surface-shadow)}
+.sort-toolbar label {display:block;font-size:12px;font-weight:650;color:#52677f;margin:0 0 5px}
+.sort-field-wrap {flex:1 1 200px;min-width:0;max-width:320px}
+.sort-direction-wrap {flex:1 1 240px;min-width:0;max-width:370px}
+.sort-toolbar .filter-control {width:100%;min-height:40px}
+.sort-toolbar .filter-control:disabled {background:#f4f6fa;color:#8190a3}
+.sort-reset {min-height:40px;padding:8px 4px;white-space:nowrap;margin-left:auto}
+@media(max-width:600px){
+  .sort-toolbar {gap:9px;padding:11px}
+  .sort-field-wrap,.sort-direction-wrap {flex:1 1 100%;max-width:none}
+  .sort-reset {margin-left:0;min-height:30px}
+}
 @media print {
   @page {size:A4 landscape;margin:12mm}
   html,body {background:white!important;color:#111!important;font:10pt Arial,sans-serif}
@@ -1374,6 +1387,27 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <button type="button" data-task-view-choice="kanban" aria-pressed="false" title="Kanban"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-kanban"></use></svg><span>Kanban</span></button>
           </div>
           <button type="button" id="compactToggle" class="density-button" aria-pressed="false" title="Reducir espacio entre tareas"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-density"></use></svg><span>Compacto</span></button>
+        </div>
+        <div class="sort-toolbar" role="group" aria-label="Ordenación de tareas">
+          <div class="sort-field-wrap">
+            <label for="sortField">Ordenar por</label>
+            <select id="sortField" class="filter-control">
+              <option value="default">Orden habitual</option>
+              <option value="assigned">Fecha de asignación</option>
+              <option value="due">Fecha de vencimiento</option>
+              <option value="priority">Importancia</option>
+              <option value="updated">Última modificación</option>
+              <option value="age">Antigüedad desde asignación</option>
+              <option value="description">Descripción</option>
+              <option value="progress">Progreso de subtareas</option>
+              <option value="completed">Fecha de finalización (completadas)</option>
+            </select>
+          </div>
+          <div class="sort-direction-wrap">
+            <label for="sortDirection">Dirección</label>
+            <select id="sortDirection" class="filter-control" disabled><option value="asc">Ascendente</option><option value="desc">Descendente</option></select>
+          </div>
+          <button type="button" class="clear-filters sort-reset" id="resetSort">Restablecer orden</button>
         </div>
         <div id="kanbanNotice" class="kanban-notice" role="status" aria-live="polite" hidden></div>
         <div id="kanbanBoard" class="kanban-board" hidden>
@@ -1800,6 +1834,10 @@ let followSaving=false;
 const MAX_SUBTASKS=50, MAX_COMMENTS=50;
 let quickFilter = "all";
 let taskView = "list";
+let taskSortField = "default";
+let taskSortDirection = "asc";
+const sortFields=["default","assigned","due","priority","updated","age","description","progress","completed"];
+const sortDefaults={default:"asc",assigned:"asc",due:"asc",priority:"desc",updated:"desc",age:"desc",description:"asc",progress:"desc",completed:"desc"};
 let compactMode = false;
 let kanbanPages = {};
 let draggingTask = null;
@@ -2251,6 +2289,53 @@ function matchesQuickFilter(task,filter,now=new Date()) {
     default: return true;
   }
 }
+// Comparación local, antes de paginar y sin consultas adicionales a Firebase.
+const taskCollator=new Intl.Collator("es",{sensitivity:"base",numeric:true});
+function validSortDate(value){
+  if(value===undefined||value===null||value==="")return null;
+  let time;
+  if(typeof value?.toMillis==="function")time=value.toMillis();
+  else if(typeof value==="object"&&Number.isFinite(value.seconds))time=value.seconds*1000+(Number(value.nanoseconds)||0)/1000000;
+  else if(value instanceof Date)time=value.getTime();
+  else if(typeof value==="number")time=value;
+  else time=Date.parse(value);
+  return Number.isFinite(time)?time:null;
+}
+function taskSortValue(task,field){
+  switch(field){
+    case "assigned": return validSortDate(task.fechaAsignacion);
+    case "due": return validSortDate(task.fechaLimite);
+    case "priority": {const v=priorities.indexOf(task.importancia);return v>=0?v:null;}
+    case "updated": return validSortDate(task._localDraft?.modifiedAt||task._localDraft?.createdAt||task.actualizacion);
+    case "age": {const assigned=validSortDate(task.fechaAsignacion);return assigned===null?null:-assigned;}
+    case "description": {const text=String(task.descripcion||"").trim();return text||null;}
+    case "progress": {const m=followMetrics(task);return m.total?m.done/m.total:null;}
+    case "completed": return validSortDate(task.fechaFinalizacion);
+    default:return null;
+  }
+}
+function compareTaskValues(a,b,direction="asc"){
+  // Los campos sin valor no pasan al principio al invertir el orden.
+  if(a===null||a===undefined)return b===null||b===undefined?0:1;
+  if(b===null||b===undefined)return -1;
+  const cmp=typeof a==="string"?taskCollator.compare(a,b):a<b?-1:a>b?1:0;
+  return direction==="desc"?-cmp:cmp;
+}
+function compareUsualTaskOrder(a,b,completed){
+  if(completed){
+    const c=compareTaskValues(taskSortValue(a,"completed"),taskSortValue(b,"completed"),"desc");
+    if(c)return c;
+  }
+  return compareTaskValues(taskSortValue(a,"due"),taskSortValue(b,"due"),"asc")||
+    compareTaskValues(taskSortValue(a,"description"),taskSortValue(b,"description"),"asc")||
+    taskCollator.compare(String(a.id||""),String(b.id||""));
+}
+function sortTaskList(list,field=taskSortField,direction=taskSortDirection,completed=false){
+  return list.map(task=>({task,value:taskSortValue(task,field)})).sort((a,b)=>{
+    const main=field==="default"?0:compareTaskValues(a.value,b.value,direction);
+    return main||compareUsualTaskOrder(a.task,b.task,completed);
+  }).map(item=>item.task);
+}
 function getFilteredTasks(completed=false) {
   const search = $("searchInput").value.trim().toLowerCase();
   const status = $("filterStatus").value;
@@ -2258,7 +2343,7 @@ function getFilteredTasks(completed=false) {
   const from = $("filterFrom").value;
   const to = $("filterTo").value;
 
-  return tasks.filter(task => {
+  const filtered=tasks.filter(task => {
     if ((task.estado === "Completada") !== completed) return false;
     if (!completed && !matchesQuickFilter(task,quickFilter)) return false;
     const description = String(task.descripcion || "").toLowerCase();
@@ -2272,17 +2357,8 @@ function getFilteredTasks(completed=false) {
     if (to && (!task.fechaLimite || task.fechaLimite > to)) return false;
 
     return true;
-  }).sort((a,b) => {
-    if (completed) {
-      const completedA = Date.parse(a.fechaFinalizacion || "") || 0;
-      const completedB = Date.parse(b.fechaFinalizacion || "") || 0;
-      if (completedA !== completedB) return completedB - completedA;
-    }
-    const dateA = a.fechaLimite || "9999-12-31";
-    const dateB = b.fechaLimite || "9999-12-31";
-    return dateA.localeCompare(dateB) ||
-      String(a.descripcion || "").localeCompare(String(b.descripcion || ""));
   });
+  return sortTaskList(filtered,taskSortField,taskSortDirection,completed);
 }
 
 
@@ -2558,10 +2634,13 @@ function loadTaskViewPreferences(){
     const prefs=JSON.parse(localStorage.getItem("jcos-task-view-v1")||"{}");
     if(["list","cards","kanban"].includes(prefs.view))taskView=prefs.view;
     compactMode=prefs.compact===true;
+    if(sortFields.includes(prefs.sortField))taskSortField=prefs.sortField;
+    if(["asc","desc"].includes(prefs.sortDirection))taskSortDirection=prefs.sortDirection;
+    else taskSortDirection=sortDefaults[taskSortField];
   }catch{}
 }
 function saveTaskViewPreferences(){
-  try{localStorage.setItem("jcos-task-view-v1",JSON.stringify({view:taskView,compact:compactMode}));}catch{}
+  try{localStorage.setItem("jcos-task-view-v1",JSON.stringify({view:taskView,compact:compactMode,sortField:taskSortField,sortDirection:taskSortDirection}));}catch{}
 }
 function setTaskView(view){
   if(!["list","cards","kanban"].includes(view))return;
@@ -2658,7 +2737,43 @@ async function moveKanbanTask(id,targetStatus,expectedVersion){
     showKanbanNotice(error.message==="CONFLICT"?"La tarea cambió desde otro dispositivo. Revisa el tablero y vuelve a intentarlo.":error.message==="NOT_FOUND"?"La tarea ya no existe.":error.code==="permission-denied"?"No se guardó el cambio. Revisa los permisos de Firestore.":"No se pudo actualizar el estado: "+(error.message||error.code),true);
   }finally{busy=false;endSyncWrite();clearKanbanDrag();}
 }
+function updateSortControls(){
+  const labels={
+    default:["Ascendente","Descendente"],
+    assigned:["Más antiguas primero","Más recientes primero"],
+    due:["Fecha límite más antigua primero","Fecha límite más reciente primero"],
+    priority:["Menor importancia primero","Mayor importancia primero"],
+    updated:["Menos recientes primero","Más recientes primero"],
+    age:["Menor antigüedad primero","Mayor antigüedad primero"],
+    description:["A → Z","Z → A"],
+    progress:["Menor progreso primero","Mayor progreso primero"],
+    completed:["Más antiguas primero","Más recientes primero"]
+  };
+  $("sortField").value=taskSortField;
+  const select=$("sortDirection");
+  select.options[0].textContent=labels[taskSortField][0];
+  select.options[1].textContent=labels[taskSortField][1];
+  select.value=taskSortDirection;
+  select.disabled=taskSortField==="default";
+  $("resetSort").hidden=taskSortField==="default";
+}
+function applySortPreference(){
+  currentPage=1;completedPage=1;resetKanbanPages();
+  updateSortControls();saveTaskViewPreferences();renderTasks();
+}
 loadTaskViewPreferences();
+updateSortControls();
+$("sortField").addEventListener("change",()=>{
+  const value=$("sortField").value;
+  if(!sortFields.includes(value))return;
+  taskSortField=value;taskSortDirection=sortDefaults[value];applySortPreference();
+});
+$("sortDirection").addEventListener("change",()=>{
+  const value=$("sortDirection").value;
+  if(!["asc","desc"].includes(value))return;
+  taskSortDirection=value;applySortPreference();
+});
+$("resetSort").addEventListener("click",()=>{taskSortField="default";taskSortDirection="asc";applySortPreference();});
 updateTaskViewControls();
 document.querySelectorAll("[data-task-view-choice]").forEach(button=>button.addEventListener("click",()=>setTaskView(button.dataset.taskViewChoice)));
 $("compactToggle").addEventListener("click",()=>{compactMode=!compactMode;saveTaskViewPreferences();updateTaskViewControls();});
@@ -4237,7 +4352,7 @@ async function enqueueTaskForm(uid,taskId,data,expectedVersion,sourceId){
   const oldTask=tasks.find(t=>t.id===taskId);
   if(expectedVersion!==null&&!current&&(!oldTask||(oldTask.version||1)!==expectedVersion))throw new Error("La tarea ha cambiado. Cierra el formulario y vuelve a abrirla.");
   const clean=validateTaskFields({...data,comentarios:normalizedComments(oldTask?.comentarios)},taskId);
-  const next={key:queueKey(uid,taskId),uid,taskId,opId:newItemId(),expectedVersion:current?current.expectedVersion:expectedVersion,expectedFingerprint:current?current.expectedFingerprint:expectedVersion===null?null:taskFingerprint(oldTask),sourceId:current?current.sourceId:sourceId??null,data:clean,createdAt:current?.createdAt||new Date().toISOString(),error:current?.error||""};
+  const next={key:queueKey(uid,taskId),uid,taskId,opId:newItemId(),expectedVersion:current?current.expectedVersion:expectedVersion,expectedFingerprint:current?current.expectedFingerprint:expectedVersion===null?null:taskFingerprint(oldTask),sourceId:current?current.sourceId:sourceId??null,data:clean,createdAt:current?.createdAt||new Date().toISOString(),modifiedAt:new Date().toISOString(),error:current?.error||""};
   if(!await mutateQueue(next.key,current?.opId||null,next))throw new Error("El borrador cambió desde otra pestaña. Vuelve a abrir la tarea.");
   offlineItems=[...offlineItems.filter(x=>x.key!==next.key),next];
   renderMergedTasks();renderOfflineUI();renderSyncIndicator();announceQueue();
