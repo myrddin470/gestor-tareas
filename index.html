@@ -1160,6 +1160,24 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .offline-queue-actions .secondary-button {font-size:11px;padding:6px 8px;min-height:32px}
 @media(max-width:720px){.maintenance-grid{grid-template-columns:1fr;gap:12px}}
 
+/* Avisos de vencimiento internos */
+#dueAlertModal {border:0;border-radius:17px;padding:0;width:min(520px,calc(100% - 28px));max-height:calc(100dvh - 28px);color:var(--text);box-shadow:0 20px 70px #0004}
+#dueAlertModal::backdrop {background:#14273b9e}
+#dueAlertModal .modal-header {border-bottom:1px solid var(--border);align-items:center}
+.due-alert-heading {display:flex;align-items:center;gap:12px}
+.due-alert-icon {display:grid;place-items:center;flex:none;width:43px;height:43px;border-radius:12px;background:#fff2df;color:#a35b14}
+.due-alert-icon .ui-icon {width:23px;height:23px}
+.due-alert-copy {padding:20px 24px}
+.due-alert-count {font-size:12px;color:#62758b;font-weight:650;margin-bottom:8px}
+.due-alert-name {font-size:19px;color:var(--navy);font-weight:750;line-height:1.35;white-space:pre-wrap;overflow-wrap:anywhere;margin:0 0 12px}
+.due-alert-due {display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:#fff2f0;border:1px solid #f3d9d4;color:#a33b2d;padding:11px 13px;border-radius:10px;font-weight:650;font-size:13px;margin:0 0 10px}
+.due-alert-note {font-size:13px;color:#52677f;margin:8px 0 16px}
+.due-alert-snooze {display:flex;flex-direction:column;gap:7px;border-top:1px solid var(--border);padding-top:15px}
+.due-alert-snooze label {font-size:13px;font-weight:650;color:var(--navy)}
+.due-alert-snooze .form-control {width:100%;min-width:0}
+.due-alert-actions {display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+#dueAlertModal .modal-footer {justify-content:flex-end}
+@media(max-width:500px){.due-alert-copy{padding:16px}.due-alert-actions{display:grid;grid-template-columns:1fr;width:100%}.due-alert-actions button{width:100%}}
 /* FASE 5 — Orden manual con ratón, tacto y teclado */
 .manual-order-help {display:flex;align-items:center;gap:8px;margin:0 0 12px;color:#52677f;font-size:12px}
 .manual-order-help .ui-icon {flex:none;width:17px;height:17px}
@@ -1568,6 +1586,12 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
           </div>
 
           <div class="form-group">
+            <label for="taskDueTime">Hora de vencimiento</label>
+            <input id="taskDueTime" class="form-control" type="time" step="60" disabled>
+            <div class="form-help">La aplicación avisará al llegar esta fecha y hora.</div>
+          </div>
+
+          <div class="form-group">
             <label for="taskStatus">Estado</label>
             <select id="taskStatus" class="form-control">
               <option>Pendiente</option>
@@ -1600,13 +1624,13 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <div class="form-help">Marca los pasos terminados. Se guardarán junto con la tarea.</div>
           </div>
           <div class="form-group full">
-            <label for="taskReminder">Fecha y hora del aviso</label>
+            <label for="taskReminder">Fecha y hora del aviso de Outlook</label>
             <input id="taskReminder" class="form-control" type="datetime-local">
             <div class="form-help">Campo opcional. Se utiliza para generar el archivo de aviso de Outlook.</div>
           </div>
 
           <div class="form-group full">
-            <label for="taskAdvance">Antelación del recordatorio</label>
+            <label for="taskAdvance">Antelación del recordatorio de Outlook</label>
             <select id="taskAdvance" class="form-control">
               <option value="0">En el momento indicado</option>
               <option value="5">5 minutos antes</option>
@@ -1727,6 +1751,35 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   </form>
 </dialog>
 
+<!-- AVISOS INTERNOS DE VENCIMIENTO -->
+<dialog id="dueAlertModal" aria-labelledby="dueAlertTitle" aria-describedby="dueAlertName">
+  <div class="modal-header">
+    <div class="due-alert-heading">
+      <span class="due-alert-icon" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 24 24"><use href="#i-clock"></use></svg></span>
+      <h2 id="dueAlertTitle">Aviso de vencimiento</h2>
+    </div>
+  </div>
+  <div class="due-alert-copy">
+    <div id="dueAlertCount" class="due-alert-count"></div>
+    <p id="dueAlertName" class="due-alert-name"></p>
+    <div id="dueAlertDue" class="due-alert-due"></div>
+    <p id="dueAlertNote" class="due-alert-note"></p>
+    <div class="due-alert-snooze">
+      <label for="dueAlertSnooze">Posponer hasta (fecha y hora)</label>
+      <input id="dueAlertSnooze" class="form-control" type="datetime-local" step="60">
+      <small class="form-help">Posponer o descartar no modifica la fecha límite ni el estado de la tarea.</small>
+    </div>
+    <div id="dueAlertError" class="modal-error" role="alert"></div>
+  </div>
+  <div class="modal-footer">
+    <div class="due-alert-actions">
+      <button id="dueAlertDismiss" type="button" class="secondary-button">Descartar aviso</button>
+      <button id="dueAlertPostpone" type="button" class="primary-button">Posponer aviso</button>
+      <button id="dueAlertCloseUnavailable" type="button" class="secondary-button" hidden>Cerrar sin resolver</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- REVISAR RESTAURACIÓN -->
 <dialog id="restoreModal" aria-labelledby="restoreTitle">
   <div class="modal-header"><h2 id="restoreTitle">Revisar restauración</h2><button type="button" class="close-modal" id="restoreClose" aria-label="Cerrar">×</button></div>
@@ -1770,6 +1823,7 @@ import {
   getDocsFromServer,
   getDocFromServer,
   setDoc,
+  deleteField,
   Timestamp,
   collection,
   doc,
@@ -1830,6 +1884,8 @@ const MAX_SUBTASKS=50, MAX_COMMENTS=50;
 let quickFilter = "all";
 let taskView = "list";
 let manualOrder=[];
+let dueAlertStates=new Map(),dueAlertPending=new Map(),dueAlertCurrent=null;
+let dueAlertMutedUntil=0,dueVisualSignature=null;
 let manualDueDirection=null;
 let manualOrderReady=false,manualOrderMetadata=null,manualOrderError=false;
 let unsubscribeManualOrder=null,manualOrderGeneration=0,manualWrites=0;
@@ -1875,6 +1931,18 @@ function formatDate(value) {
 function formatDueDate(value) {
   return value ? formatDate(value) : "Sin vencimiento";
 }
+const DEFAULT_DUE_TIME="23:59";
+function validDueTime(value){return typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);}
+function effectiveDueTime(task){return task?.fechaLimite?(validDueTime(task.horaLimite)?task.horaLimite:DEFAULT_DUE_TIME):"";}
+function dueKey(task){return task?.fechaLimite&&validYmd(task.fechaLimite)?task.fechaLimite+"T"+effectiveDueTime(task):"";}
+function dueTimestamp(task){
+  const key=dueKey(task);
+  if(!key)return null;
+  const ms=Date.parse(key);
+  return Number.isFinite(ms)?ms:null;
+}
+function formatTaskDue(task){return task?.fechaLimite?formatDate(task.fechaLimite)+" · "+effectiveDueTime(task):"Sin vencimiento";}
+
 
 function escapeStatus(value) {
   return String(value || "").toLowerCase()
@@ -2014,12 +2082,14 @@ onAuthStateChanged(auth, user => {
     $("sidebarUser").textContent = user.email;
     $("sidebarUser").title = user.email||"";
     serverTasks=[];offlineItems=[];offlineReady=false;
+    resetDueAlerts();
     startManualOrderListener(user);
     startTaskListener(user);
     initOfflineSession(user);
     refreshBackupReminder(user);
   } else {
     stopManualOrderListener();
+    resetDueAlerts();
     queueEpoch++;clearTimeout(queueTimer);queueTimer=null;serverTasks=[];offlineItems=[];offlineReady=false;orphanPlan=null;$("deleteOrphans").hidden=true;$("maintenanceStatus").textContent="No se ha realizado ningún análisis.";renderOfflineUI();
     taskListenerGeneration++;syncMetadata=null;syncListenerError=false;syncWriteCount=0;syncLastServer=null;renderSyncIndicator();clearToasts();
     resetBackupSession();
@@ -2095,7 +2165,7 @@ function startTaskListener(user) {
     if(!syncMetadata.fromCache&&!syncMetadata.hasPendingWrites){syncLastServer=new Date();scheduleQueueSync();}
     renderSyncIndicator();renderOfflineUI();
     // Los cambios exclusivamente de metadatos no reconstruyen el tablero ni las tarjetas.
-    if(!first&&!snapshot.docChanges().length)return;
+    if(!first&&!snapshot.docChanges().length){checkDueAlerts();return;}
     first=false;
     serverTasks = snapshot.docs.map(item => ({
       id:item.id,
@@ -2126,7 +2196,7 @@ function updateDashboard() {
   );
 
   const late = tasks.filter(t =>
-    t.fechaLimite && t.fechaLimite < today && isActiveTask(t)
+    isOverdue(t)
   );
 
   const completed = tasks.filter(t => t.estado === "Completada");
@@ -2219,7 +2289,7 @@ function renderDashboardLists() {
       title.textContent = task.descripcion || "Sin descripción";
       const detail = document.createElement("div");
       detail.className = "dashboard-task-meta";
-      detail.textContent = `${task.estado || ""} · ${formatDueDate(task.fechaLimite)}`;
+      detail.textContent = `${task.estado || ""} · ${formatTaskDue(task)}`;
       row.append(title,detail);
       recentBox.append(row);
     });
@@ -2230,9 +2300,8 @@ function renderDashboardLists() {
 
   const today = localDate();
   const upcoming = tasks
-    .filter(t => t.fechaLimite && t.fechaLimite >= today &&
-      !["Completada","Cancelada"].includes(t.estado))
-    .sort((a,b) => a.fechaLimite.localeCompare(b.fechaLimite))
+     .filter(t => dueTimestamp(t)!==null&&dueTimestamp(t)>Date.now()&&isActiveTask(t))
+    .sort((a,b) => compareNullableDates(dueTimestamp(a),dueTimestamp(b)))
     .slice(0,5);
 
   if (!upcoming.length) {
@@ -2247,7 +2316,7 @@ function renderDashboardLists() {
       title.textContent = task.descripcion || "Sin descripción";
       const detail = document.createElement("div");
       detail.className = "dashboard-task-meta";
-      detail.textContent = `Vence: ${formatDueDate(task.fechaLimite)}`;
+      detail.textContent = `Vence: ${formatTaskDue(task)}`;
       row.append(title,detail);
       upcomingBox.append(row);
     });
@@ -2285,7 +2354,7 @@ function matchesQuickFilter(task,filter,now=new Date()) {
     case "urgent": return task.importancia==="Urgente";
     case "today": return due===today;
     case "week": return !!due&&due>=today&&due<=weekEndDate(now);
-    case "overdue": return !!due&&due<today;
+    case "overdue": return isOverdue(task,now);
     case "undated": return !due;
     default: return true;
   }
@@ -2307,7 +2376,7 @@ function compareUsualTaskOrder(a,b,completed){
     const c=compareNullableDates(validSortDate(a.fechaFinalizacion),validSortDate(b.fechaFinalizacion),true);
     if(c)return c;
   }
-  return compareNullableDates(validSortDate(a.fechaLimite),validSortDate(b.fechaLimite))||
+  return compareNullableDates(dueTimestamp(a),dueTimestamp(b))||
     taskCollator.compare(String(a.descripcion||""),String(b.descripcion||""))||
     String(a.id).localeCompare(String(b.id));
 }
@@ -2342,7 +2411,7 @@ function orderManualByDue(all,stored,direction){
   const active=new Map(all.filter(t=>t.estado!=="Completada").map(t=>[t.id,t]));
   const ids=full.filter(id=>active.has(id));
   // Array.sort estable: mismas fechas (o ausencia de fecha) mantienen su orden previo.
-  const sorted=[...ids].sort((a,b)=>compareNullableDates(validSortDate(active.get(a).fechaLimite),validSortDate(active.get(b).fechaLimite),direction==="desc"));
+  const sorted=[...ids].sort((a,b)=>compareNullableDates(dueTimestamp(active.get(a)),dueTimestamp(active.get(b)),direction==="desc"));
   let i=0;
   return full.map(id=>active.has(id)?sorted[i++]:id);
 }
@@ -2526,22 +2595,21 @@ function renderTaskGroup(completed) {
   if(!completed)updateManualOrderControls();
 }
 
-function isOverdue(task) {
-  return task.fechaLimite &&
-    task.fechaLimite < localDate() &&
-    !["Completada","Cancelada"].includes(task.estado);
+function isOverdue(task,now=new Date()) {
+  const ms=dueTimestamp(task);
+  return ms!==null&&ms<=now.getTime()&&isActiveTask(task);
 }
 
 function duePresentation(task,now=new Date()) {
   const due=task.fechaLimite;
   if(!due)return {label:"Sin vencimiento",type:"neutral",date:""};
-  if(!isActiveTask(task))return {label:"",type:"neutral",date:formatDate(due)};
+  if(!isActiveTask(task))return {label:"",type:"neutral",date:formatTaskDue(task)};
   const [y,m,d]=due.split("-").map(Number);
   const delta=Math.round((Date.UTC(y,m-1,d)-Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
-  const date=formatDate(due);
+  const date=formatTaskDue(task);
   if(!Number.isFinite(delta))return {label:"",type:"neutral",date};
   if(delta<0)return {label:"Vencida hace "+(-delta)+" día"+(delta===-1?"":"s"),type:"late",date};
-  if(delta===0)return {label:"Vence hoy",type:"soon",date};
+  if(delta===0)return isOverdue(task,now)?{label:"Vencida hoy",type:"late",date}:{label:"Vence hoy",type:"soon",date};
   if(delta===1)return {label:"Vence mañana",type:"soon",date};
   return {label:"En "+delta+" días",type:"neutral",date};
 }
@@ -2778,6 +2846,7 @@ function startManualOrderListener(user){
   unsubscribeManualOrder=onSnapshot(doc(db,"usuarios",user.uid),{includeMetadataChanges:true},snap=>{
     if(generation!==manualOrderGeneration||currentUser?.uid!==user.uid)return;
     const data=snap.data();
+    dueAlertStates=readDueAlertStates(data?.avisosVencimiento);
     const next=normalizedManualOrder(data?.ordenManualTareas);
     const direction=["asc","desc"].includes(data?.ordenVencimientoDireccion)?data.ordenVencimientoDireccion:null;
     const changed=JSON.stringify(next)!==JSON.stringify(manualOrder)||direction!==manualDueDirection;
@@ -2797,6 +2866,7 @@ function startManualOrderListener(user){
       }
     }
     updateManualOrderControls();renderSyncIndicator();
+    checkDueAlerts();
     if(manualFocusId){
       const grip=[...document.querySelectorAll(".manual-grip")].find(b=>b.dataset.manualId===manualFocusId&&b.getClientRects().length);
       if(grip){grip.focus({preventScroll:true});grip.scrollIntoView({block:"nearest",inline:"nearest"});manualFocusId=null;}
@@ -2804,7 +2874,7 @@ function startManualOrderListener(user){
   },error=>{
     if(generation!==manualOrderGeneration)return;
     manualOrderError=true;manualOrderReady=false;cancelManualDrag();
-    updateManualOrderControls();renderSyncIndicator();
+    updateManualOrderControls();renderSyncIndicator();checkDueAlerts();
     console.warn("No se pudo leer el orden de tareas",error);
   });
 }
@@ -3097,6 +3167,8 @@ function openModal(task=null,duplicate=false) {
     ? (task.fechaAsignacion || localDate()) : localDate();
 
   $("taskDue").value = task ? (task.fechaLimite || "") : "";
+  $("taskDueTime").value = effectiveDueTime(task);
+  syncTaskDueTime();
   $("taskDescription").value = task ? (task.descripcion || "") : "";
   $("taskStatus").value = duplicate ? "Pendiente" : task ? task.estado : "Pendiente";
   $("taskPriority").value = task ? task.importancia : "Media";
@@ -3124,7 +3196,15 @@ function closeModal(force=false) {
 }
 
 $("newTaskButton").addEventListener("click",() => openModal());
-$("clearTaskDue").addEventListener("click",()=>{$("taskDue").value="";});
+function syncTaskDueTime(){
+  const time=$("taskDueTime"),enabled=!!$("taskDue").value;
+  time.disabled=!enabled;time.required=enabled;
+  if(enabled&&!validDueTime(time.value))time.value=DEFAULT_DUE_TIME;
+  if(!enabled)time.value="";
+}
+$("taskDue").addEventListener("input",syncTaskDueTime);
+$("taskDue").addEventListener("change",syncTaskDueTime);
+$("clearTaskDue").addEventListener("click",()=>{$("taskDue").value="";syncTaskDueTime();});
 $("closeModal").addEventListener("click",closeModal);
 $("cancelModal").addEventListener("click",closeModal);
 
@@ -3241,6 +3321,7 @@ $("taskForm").addEventListener("submit",async event => {
   const description = $("taskDescription").value.trim();
   const assigned = $("taskAssigned").value;
   const due = $("taskDue").value;
+  const dueTime = due?$("taskDueTime").value:"";
   const status = $("taskStatus").value;
   const priority = $("taskPriority").value;
   const reminder = $("taskReminder").value;
@@ -3257,6 +3338,9 @@ $("taskForm").addEventListener("submit",async event => {
     return;
   }
 
+  if(due&&(!validDueTime(dueTime)||!parseOutlookDate(due+"T"+dueTime))){
+    $("formError").textContent="Selecciona una hora de vencimiento válida.";return;
+  }
   if (due && due < assigned) {
     $("formError").textContent =
       "La fecha límite no puede ser anterior a la fecha de asignación.";
@@ -3286,6 +3370,7 @@ $("taskForm").addEventListener("submit",async event => {
       descripcion:description,
       fechaAsignacion:assigned,
       fechaLimite:due,
+      horaLimite:dueTime,
       estado:status,
       importancia:priority,
       observaciones:$("taskObservations").value,
@@ -3445,6 +3530,9 @@ async function handleTaskAction(action,id) {
     try {
       const uid = currentUser.uid;
       const removed=await deleteTaskWithHistory(uid,task);
+      if(dueAlertStates.has(id)&&currentUser?.uid===uid){
+        setDoc(doc(db,"usuarios",uid),{avisosVencimiento:{[id]:deleteField()}},{merge:true}).catch(error=>console.warn("No se pudo limpiar el aviso de la tarea eliminada",error));
+      }
       if(historyTaskId===id)closeHistoryModal();
       if(detailTaskId===id&&$("detailModal").open)$("detailModal").close();
       notify("Tarea eliminada junto con "+removed+" registro"+(removed===1?"":"s")+" de historial.","success");
@@ -3505,8 +3593,9 @@ function calendarEvents() {
     }
   }
   for (const events of map.values()) events.sort((a,b) =>
-    priorities.indexOf(b.task.importancia)-priorities.indexOf(a.task.importancia)
-    || a.type.localeCompare(b.type,"es")
+    a.type.localeCompare(b.type,"es")
+    || (a.type==="Vencimiento"?compareNullableDates(dueTimestamp(a.task),dueTimestamp(b.task)):0)
+    || priorities.indexOf(b.task.importancia)-priorities.indexOf(a.task.importancia)
     || String(a.task.descripcion || "").localeCompare(String(b.task.descripcion || ""),"es"));
   return map;
 }
@@ -3518,7 +3607,7 @@ function calendarEventButton(event) {
   if (["Completada","Cancelada"].includes(task.estado)) b.classList.add("closed");
   const kind=document.createElement("span");
   kind.className="calendar-event-type";
-  kind.textContent=(type==="Asignación"?"↗ ":"◆ ")+type+" · "+(task.importancia || "Media");
+  kind.textContent=(type==="Asignación"?"↗ ":"◆ ")+type+(type==="Vencimiento"?" · "+effectiveDueTime(task):"")+" · "+(task.importancia || "Media");
   const title=document.createElement("span");
   title.className="calendar-event-title";
   title.textContent=task.descripcion || "Sin descripción";
@@ -3624,8 +3713,13 @@ function refreshDetail() {
     fields.append(el);
   }
   field("Fecha de asignación",formatDate(task.fechaAsignacion));
-  field("Fecha límite",formatDueDate(task.fechaLimite));
-  field("Fecha y hora del aviso",task.fechaAviso ? formatDate(task.fechaAviso.split("T")[0])+" · "+(task.fechaAviso.split("T")[1]||"") : "Sin aviso");
+  field("Fecha límite",formatTaskDue(task));
+  if(task.fechaLimite&&isActiveTask(task)){
+    const state=effectiveAlertStates(dueAlertStates,dueAlertPending).get(task.id);
+    const current=state?.vencimiento===dueKey(task)?state:null;
+    field("Aviso en JCOS",current?.estado==="descartado"?"Descartado":current?.estado==="pospuesto"&&Number.isFinite(current.hasta)?"Pospuesto hasta "+new Date(current.hasta).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"}):"Al vencer la tarea");
+  }
+  field("Aviso de Outlook",task.fechaAviso ? formatDate(task.fechaAviso.split("T")[0])+" · "+(task.fechaAviso.split("T")[1]||"") : "Sin aviso");
   field("Antelación",task.fechaAviso ? (Number(task.anticipacionMinutos)||0)+" min" : "—");
   field("Finalización",task.fechaFinalizacion ? new Date(task.fechaFinalizacion).toLocaleString("es-ES") : "—");
   field("Observaciones",task.observaciones || "Sin observaciones",true);
@@ -3692,7 +3786,7 @@ function buildOutlookIcs(task,dateValue,advanceValue,now=new Date()) {
     "Estado: "+(task.estado||"—"),
     "Importancia: "+(task.importancia||"—"),
     "Asignación: "+formatDate(task.fechaAsignacion),
-    "Fecha límite: "+formatDueDate(task.fechaLimite),
+    "Fecha límite: "+formatTaskDue(task),
     "Observaciones: "+(task.observaciones||"Sin observaciones")
   ].join("\n");
   const uid=encodeURIComponent(String(task.id||"tarea"))+"-"+toIcsUtc(start)+"@gestor-tareas-jcos";
@@ -3735,7 +3829,7 @@ function openOutlookModal(task) {
   outlookTaskId=task.id;
   $("outlookTaskName").textContent=task.descripcion||"Tarea";
   const saved=parseOutlookDate(task.fechaAviso);
-  const due=parseOutlookDate(String(task.fechaLimite||"")+"T09:00");
+  const due=parseOutlookDate(dueKey(task));
   const next=new Date(Date.now()+60*60000);next.setSeconds(0,0);
   $("outlookDate").value=outlookLocalInput(saved || (due && due.getTime()>Date.now()?due:next));
   const advance=Number(task.anticipacionMinutos??0);
@@ -3765,7 +3859,7 @@ $("detailOutlook").addEventListener("click",()=>handleTaskAction("outlook",detai
 // HISTORIAL: registro de cambios en la misma operación atómica que la tarea.
 const historyFields=[
   ["descripcion","Descripción"],["fechaAsignacion","Fecha de asignación"],
-  ["fechaLimite","Fecha límite"],["estado","Estado"],["importancia","Importancia"],
+  ["fechaLimite","Fecha límite"],["horaLimite","Hora de vencimiento"],["estado","Estado"],["importancia","Importancia"],
   ["observaciones","Observaciones"],["subtareas","Subtareas"],["comentarios","Comentarios"],["fechaAviso","Fecha y hora del aviso"],
   ["anticipacionMinutos","Antelación del aviso"],["fechaFinalizacion","Fecha de finalización"]
 ];
@@ -3776,6 +3870,7 @@ function historySnapshot(task) {
   const result={};
   for(const [key] of historyFields) {
     const value=task[key];
+    if(key==="horaLimite"){result[key]=effectiveDueTime(task);continue;}
     if(key==="subtareas"){result[key]=normalizedSubtasks(value);continue;}
     if(key==="comentarios"){result[key]=normalizedComments(value);continue;}
     result[key]=key==="anticipacionMinutos" ? (Number(value)||0) : (value??(key==="fechaAviso"||key==="fechaFinalizacion"?null:""));
@@ -3783,7 +3878,7 @@ function historySnapshot(task) {
   return result;
 }
 function historyChanges(before,after) {
-  return historyFields.filter(([key])=>!before || !after || ((key==="subtareas"||key==="comentarios")?JSON.stringify(before[key]||[])!==JSON.stringify(after[key]||[]):before[key]!==after[key]));
+  return historyFields.filter(([key])=>!before || !after || (key==="horaLimite"?effectiveDueTime(before)!==effectiveDueTime(after):(key==="subtareas"||key==="comentarios")?JSON.stringify(before[key]||[])!==JSON.stringify(after[key]||[]):before[key]!==after[key]));
 }
 function historyAction(before,after) {
   if(before.estado!==after.estado) {
@@ -3831,6 +3926,7 @@ function openHistoryModal(task) {
     console.error("Error leyendo historial:",error);renderHistory();
   });
 }
+function historyRecordValue(record,key){return key==="horaLimite"?effectiveDueTime(record):record?.[key];}
 function historyValue(key,value,recordExists) {
   if(!recordExists) return "—";
   if(key==="subtareas")return normalizedSubtasks(value).map(x=>(x.hecha?"☑ ":"☐ ")+x.texto).join("\n")||"Sin subtareas";
@@ -3873,8 +3969,8 @@ function historyElement(e) {
   for(const [key,label] of changed) {
     const row=document.createElement("div");row.className="history-diff-row";
     const field=document.createElement("strong");field.textContent=label;
-    const before=document.createElement("span");before.className="history-old";before.textContent=historyValue(key,e.antes?.[key],!!e.antes);
-    const after=document.createElement("span");after.className="history-new";after.textContent=historyValue(key,e.despues?.[key],!!e.despues);
+    const before=document.createElement("span");before.className="history-old";before.textContent=historyValue(key,historyRecordValue(e.antes,key),!!e.antes);
+    const after=document.createElement("span");after.className="history-new";after.textContent=historyValue(key,historyRecordValue(e.despues,key),!!e.despues);
     row.append(field,before,after);diff.append(row);
   }
   const days=historyDuration(e.despues||e.antes);
@@ -4073,13 +4169,14 @@ function validateTaskFields(value,name) {
   backupAssert(typeof value.descripcion==="string"&&value.descripcion.trim()&&value.descripcion.length<=300,"Descripción no válida: "+name);
   backupAssert(validYmd(value.fechaAsignacion),"Fecha de asignación no válida: "+name);
   backupAssert(value.fechaLimite===""||value.fechaLimite===null||validYmd(value.fechaLimite),"Vencimiento no válido: "+name);
+  backupAssert(value.horaLimite===undefined||value.horaLimite===null||value.horaLimite===""||validDueTime(value.horaLimite),"Hora de vencimiento no válida: "+name);
   backupAssert(!value.fechaLimite||value.fechaLimite>=value.fechaAsignacion,"Vencimiento anterior a asignación: "+name);
   backupAssert(statuses.includes(value.estado)&&priorities.includes(value.importancia),"Estado o importancia no válidos: "+name);
   backupAssert(typeof value.observaciones==="string"&&value.observaciones.length<=3000,"Observaciones no válidas: "+name);
   backupAssert(value.fechaAviso===null||value.fechaAviso===""||validLocalReminder(value.fechaAviso),"Aviso no válido: "+name);
   backupAssert(outlookAdvances.includes(value.anticipacionMinutos),"Antelación no válida: "+name);
   backupAssert(value.fechaFinalizacion===null||value.fechaFinalizacion===""||(typeof value.fechaFinalizacion==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(value.fechaFinalizacion)&&Number.isFinite(Date.parse(value.fechaFinalizacion))),"Finalización no válida: "+name);
-  return {descripcion:value.descripcion,fechaAsignacion:value.fechaAsignacion,fechaLimite:value.fechaLimite||"",estado:value.estado,
+  return {descripcion:value.descripcion,fechaAsignacion:value.fechaAsignacion,fechaLimite:value.fechaLimite||"",horaLimite:effectiveDueTime(value),estado:value.estado,
     importancia:value.importancia,observaciones:value.observaciones,subtareas:validateFollowItems(value.subtareas,name,"subtareas"),comentarios:validateFollowItems(value.comentarios,name,"comentarios"),fechaAviso:value.fechaAviso||null,
     anticipacionMinutos:value.anticipacionMinutos,fechaFinalizacion:value.fechaFinalizacion||null};
 }
@@ -4110,6 +4207,13 @@ function validateBackup(data,uid) {
 }
 function restoreFields(t) {const r=historySnapshot(t);r.fechaLimite=r.fechaLimite||"";r.fechaAviso=r.fechaAviso||null;r.fechaFinalizacion=r.fechaFinalizacion||null;return r;}
 function taskFingerprint(t){return JSON.stringify([restoreFields(t),t.version||1,stampData(t.actualizacion)]);}
+function matchesDraftFingerprint(task,expected){
+  if(!expected||taskFingerprint(task)===expected)return true;
+  // Los borradores anteriores a la hora de vencimiento usan la huella antigua.
+  if(task.fechaLimite&&effectiveDueTime(task)!==DEFAULT_DUE_TIME)return false;
+  const old=restoreFields(task);delete old.horaLimite;
+  return JSON.stringify([old,task.version||1,stampData(task.actualizacion)])===expected;
+}
 function taskDataDiff(cur,other){return historyChanges(restoreFields(cur),restoreFields(other));}
 function makeRestorePlan(data,live) {
   const current=new Map(live.tareas.map(t=>[t.id,t])),histIds=new Set(live.historial.map(h=>h.id));
@@ -4147,7 +4251,7 @@ function renderRestorePlan(plan) {
   $("restoreNewDetails").open=false;
   $("restoreNewList").replaceChildren();
   for(const item of plan.added) {
-    const li=document.createElement("li");li.textContent=item.descripcion+" · "+item.estado+" · "+formatDueDate(item.fechaLimite);
+    const li=document.createElement("li");li.textContent=item.descripcion+" · "+item.estado+" · "+formatTaskDue(item);
     $("restoreNewList").append(li);
   }
   $("restoreHistory").checked=plan.missingHistory.length>0;$("restoreHistory").disabled=!plan.missingHistory.length;
@@ -4161,7 +4265,7 @@ function renderRestorePlan(plan) {
     const heading=document.createElement("div");heading.className="history-diff-heading";for(const v of ["Campo","Actual","Copia"]) {const span=document.createElement("span");span.textContent=v;heading.append(span);}detail.append(heading);
     for(const [key,title] of taskDataDiff(item.current,item.incoming)) {
       const row=document.createElement("div");row.className="history-diff-row";
-      for(const [tag,text] of [["strong",title],["span",historyValue(key,item.current[key],true)],["span",historyValue(key,item.incoming[key],true)]]){const e=document.createElement(tag);e.textContent=text;row.append(e);}detail.append(row);
+      for(const [tag,text] of [["strong",title],["span",historyValue(key,historyRecordValue(item.current,key),true)],["span",historyValue(key,historyRecordValue(item.incoming,key),true)]]){const e=document.createElement(tag);e.textContent=text;row.append(e);}detail.append(row);
     }
     card.append(label,detail);$("restoreConflicts").append(card);
   }
@@ -4307,9 +4411,9 @@ function excelLocalDateTime(value) {
 }
 const statusStyle={Pendiente:4,"En curso":5,Bloqueada:6,Completada:7,Cancelada:8};
 const importanceStyle={Baja:8,Media:5,Alta:6,Urgente:9};
-const xlsxHeader=["Descripción","Fecha de asignación","Fecha límite","Estado","Importancia","Observaciones","Fecha y hora del aviso","Antelación (min)","Finalización","ID"];
+const xlsxHeader=["Descripción","Fecha de asignación","Fecha y hora límite","Estado","Importancia","Observaciones","Fecha y hora del aviso","Antelación (min)","Finalización","ID"];
 function xlsxTaskRow(t) {
-  return [t.descripcion,excelDate(t.fechaAsignacion),t.fechaLimite?excelDate(t.fechaLimite):"Sin vencimiento",{v:t.estado,s:statusStyle[t.estado]||0},{v:t.importancia,s:importanceStyle[t.importancia]||0},
+  return [t.descripcion,excelDate(t.fechaAsignacion),t.fechaLimite?excelLocalDateTime(dueKey(t)):"Sin vencimiento",{v:t.estado,s:statusStyle[t.estado]||0},{v:t.importancia,s:importanceStyle[t.importancia]||0},
     t.observaciones,excelLocalDateTime(t.fechaAviso),t.anticipacionMinutos,excelDateTime(t.fechaFinalizacion),t.id];
 }
 function buildWorkbookSheets(data) {
@@ -4317,13 +4421,13 @@ function buildWorkbookSheets(data) {
   const late=data.tareas.filter(isOverdue).length;
   const sheets=[{name:"Resumen",widths:[36,34],rows:[["Indicador","Valor"],["Generado",excelDateTime(data.exportedAt)],["Total tareas",data.tareas.length],...statuses.map(s=>[s,count(s)]),["Retrasadas",late],["Movimientos históricos",data.historial.length]]}];
   const names={Pendiente:"Pendientes","En curso":"En curso",Bloqueada:"Bloqueadas",Completada:"Completadas",Cancelada:"Canceladas"};
-  for(const status of statuses) sheets.push({name:names[status],widths:[45,19,19,17,15,65,23,20,23,25],rows:[xlsxHeader,...data.tareas.filter(t=>t.estado===status).sort((a,b)=>(a.fechaLimite||"9999").localeCompare(b.fechaLimite||"9999")||a.descripcion.localeCompare(b.descripcion,"es")).map(xlsxTaskRow)]});
+  for(const status of statuses) sheets.push({name:names[status],widths:[45,19,23,17,15,65,23,20,23,25],rows:[xlsxHeader,...data.tareas.filter(t=>t.estado===status).sort((a,b)=>compareNullableDates(dueTimestamp(a),dueTimestamp(b))||a.descripcion.localeCompare(b.descripcion,"es")).map(xlsxTaskRow)]});
   const rows=[["Fecha del cambio","Tarea","ID tarea","Operación","Campo","Antes","Después","ID movimiento"]];
   const sorted=[...data.historial].sort((a,b)=>(b.fecha?.seconds||0)-(a.fecha?.seconds||0)||(b.fecha?.nanoseconds||0)-(a.fecha?.nanoseconds||0));
   for(const h of sorted){
     const changes=historyChanges(h.antes,h.despues);
     for(const [key,label] of changes){
-      const before=historyValue(key,h.antes?.[key],!!h.antes),after=historyValue(key,h.despues?.[key],!!h.despues);
+      const before=historyValue(key,historyRecordValue(h.antes,key),!!h.antes),after=historyValue(key,historyRecordValue(h.despues,key),!!h.despues);
       const n=Math.max(1,Math.ceil(Math.max(before.length,after.length)/30000));
       for(let i=0;i<n;i++)rows.push([excelDateTime(h.fecha),h.titulo,h.tareaId,h.tipo,label+(n>1?" ("+(i+1)+"/"+n+")":""),before.slice(i*30000,(i+1)*30000),after.slice(i*30000,(i+1)*30000),h.id]);
     }
@@ -4413,9 +4517,9 @@ function printableTaskReport(data,status) {
   for(const v of ["Descripción","Asignación","Vencimiento","Estado","Importancia","Observaciones"]){const th=document.createElement("th");th.textContent=v;tr.append(th);}
   thead.append(tr);table.append(thead);
   const tbody=document.createElement("tbody");
-  for(const t of filtered.sort((a,b)=>statuses.indexOf(a.estado)-statuses.indexOf(b.estado)||(a.fechaLimite||"9999").localeCompare(b.fechaLimite||"9999")||a.descripcion.localeCompare(b.descripcion,"es"))) {
+  for(const t of filtered.sort((a,b)=>statuses.indexOf(a.estado)-statuses.indexOf(b.estado)||compareNullableDates(dueTimestamp(a),dueTimestamp(b))||a.descripcion.localeCompare(b.descripcion,"es"))) {
     const row=document.createElement("tr");
-    for(const value of [t.descripcion,formatDate(t.fechaAsignacion),formatDueDate(t.fechaLimite),t.estado,t.importancia,t.observaciones||"—"]) {const td=document.createElement("td");td.textContent=value;row.append(td);}
+    for(const value of [t.descripcion,formatDate(t.fechaAsignacion),formatTaskDue(t),t.estado,t.importancia,t.observaciones||"—"]) {const td=document.createElement("td");td.textContent=value;row.append(td);}
     tbody.append(row);
   }
   if(!filtered.length){const row=document.createElement("tr"),td=document.createElement("td");td.colSpan=6;td.textContent="No hay tareas en este estado.";row.append(td);tbody.append(row);}
@@ -4522,6 +4626,7 @@ function renderMergedTasks(){
     map.set(entry.taskId,{...base,...entry.data,id:entry.taskId,version:entry.expectedVersion||1,comentarios:normalizedComments(base.comentarios||entry.data.comentarios),_localDraft:entry});
   }
   tasks=[...map.values()];updateDashboard();renderTasks();renderCalendar();
+  checkDueAlerts();
   if($("detailModal").open)refreshDetail();
   if($("followModal").open)refreshFollowModal();
   if($("outlookModal").open&&!tasks.some(t=>t.id===outlookTaskId))$("outlookModal").close();
@@ -4577,7 +4682,7 @@ async function replayDraft(entry){
     }
     if(!snapshot.exists())throw new Error("NOT_FOUND");
     const current=snapshot.data();
-    if((current.version||1)!==entry.expectedVersion||(entry.expectedFingerprint&&taskFingerprint(current)!==entry.expectedFingerprint))throw new Error("CONFLICT");
+    if((current.version||1)!==entry.expectedVersion||(!matchesDraftFingerprint(current,entry.expectedFingerprint)))throw new Error("CONFLICT");
     const next={...clean,comentarios:normalizedComments(current.comentarios),fechaFinalizacion:clean.estado==="Completada"?(current.estado==="Completada"&&current.fechaFinalizacion?current.fechaFinalizacion:clean.fechaFinalizacion||new Date().toISOString()):null};
     if(!historyChanges(historySnapshot(current),historySnapshot(next)).length)return;
     tx.update(ref,{...next,version:(current.version||1)+1,actualizacion:serverTimestamp()});
@@ -4721,6 +4826,127 @@ $("deleteOrphans").addEventListener("click",async()=>{
   }catch(error){$("maintenanceStatus").textContent="Eliminados confirmados: "+removed+". Error: "+error.message+". Vuelve a analizar antes de continuar.";orphanPlan=null;$("deleteOrphans").hidden=true;}
   finally{setBackupBusy(false);endSyncWrite();}
 });
+
+// AVISOS INTERNOS: se guardan por usuario y por tarea, sin modificar su contenido.
+// No se usa un temporizador de larga duración: se vuelve a evaluar el reloj real.
+function readDueAlertStates(value){
+  if(!value||typeof value!=="object"||Array.isArray(value))return new Map();
+  return new Map(Object.entries(value).filter(([id,state])=>state&&typeof state.vencimiento==="string"&&["descartado","pospuesto"].includes(state.estado)));
+}
+function effectiveAlertStates(saved,pending){
+  const result=new Map(saved);
+  // Las decisiones locales ya enviadas a la cola prevalecen mientras llega el snapshot.
+  for(const [id,item] of pending)result.set(id,item.state);
+  return result;
+}
+function pendingDueAlerts(items,states,now=Date.now()){
+  const result=[];
+  for(const task of items){
+    if(!isActiveTask(task))continue;
+    const due=dueTimestamp(task),key=dueKey(task);
+    if(due===null||due>now)continue;
+    const state=states.get(task.id);
+    let at=due,postponed=false;
+    if(state?.vencimiento===key){
+      if(state.estado==="descartado")continue;
+      if(state.estado==="pospuesto"&&Number.isFinite(state.hasta)){at=Math.max(due,state.hasta);postponed=true;}
+    }
+    if(at<=now)result.push({task,due,key,at,postponed});
+  }
+  return result.sort((a,b)=>a.at-b.at||a.due-b.due||String(a.task.id).localeCompare(String(b.task.id)));
+}
+function resetDueAlerts(){
+  dueAlertStates=new Map();dueAlertPending=new Map();dueAlertCurrent=null;dueAlertMutedUntil=0;dueVisualSignature=null;
+  if($("dueAlertModal").open)$("dueAlertModal").close();
+}
+function dueAlertCanSave(){
+  return !!currentUser&&manualOrderReady&&!manualOrderError&&
+    (canWriteOnline()||(trustedDevice&&persistentCacheRequested&&offlineReady));
+}
+function updateDueAlertButtons(){
+  const allowed=dueAlertCanSave();
+  $("dueAlertDismiss").disabled=!allowed;
+  $("dueAlertPostpone").disabled=!allowed;
+  $("dueAlertCloseUnavailable").hidden=allowed;
+}
+function checkDueAlerts(){
+  const dialog=$("dueAlertModal");
+  if(!currentUser)return;
+  if(!manualOrderReady||(!syncMetadata&&navigator.onLine)||document.hidden){
+    if(dialog.open)updateDueAlertButtons();
+    return;
+  }
+  const pending=pendingDueAlerts(tasks,effectiveAlertStates(dueAlertStates,dueAlertPending));
+  const active=dueAlertCurrent&&pending.find(item=>item.task.id===dueAlertCurrent.id&&item.key===dueAlertCurrent.key);
+  if(dialog.open){
+    if(active){
+      $("dueAlertName").textContent=active.task.descripcion||"Tarea";
+      $("dueAlertCount").textContent=pending.length+" aviso"+(pending.length===1?" pendiente":"s pendientes");
+      updateDueAlertButtons();return;
+    }
+    dueAlertCurrent=null;dialog.close();
+  }
+  if(!pending.length||Date.now()<dueAlertMutedUntil||busy||manualDrag||!$("taskModal").hidden||document.querySelector("dialog[open]"))return;
+  const item=pending[0];
+  dueAlertCurrent={id:item.task.id,key:item.key};
+  $("dueAlertCount").textContent=pending.length+" aviso"+(pending.length===1?" pendiente":"s pendientes");
+  $("dueAlertName").textContent=item.task.descripcion||"Tarea";
+  $("dueAlertDue").textContent="Vencimiento: "+formatTaskDue(item.task);
+  $("dueAlertNote").textContent=item.postponed?"Recordatorio pospuesto pendiente desde "+new Date(item.at).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+".":"La tarea ha alcanzado su fecha y hora límite.";
+  $("dueAlertSnooze").value=outlookLocalInput(new Date(Date.now()+60*60000));
+  $("dueAlertError").textContent="";
+  updateDueAlertButtons();
+  dialog.showModal();
+}
+function resolveDueAlert(postpone){
+  if(!dueAlertCurrent||!currentUser||!dueAlertCanSave())return;
+  const item=pendingDueAlerts(tasks,effectiveAlertStates(dueAlertStates,dueAlertPending)).find(x=>x.task.id===dueAlertCurrent.id&&x.key===dueAlertCurrent.key);
+  if(!item){checkDueAlerts();return;}
+  let until=null;
+  if(postpone){
+    const value=parseOutlookDate($("dueAlertSnooze").value);
+    if(!value||value.getTime()<=Date.now()){
+      $("dueAlertError").textContent="Selecciona una fecha y hora futura válida.";$("dueAlertSnooze").focus();return;
+    }
+    until=value.getTime();
+  }
+  const id=item.task.id,uid=currentUser.uid,generation=manualOrderGeneration;
+  const state={vencimiento:item.key,estado:postpone?"pospuesto":"descartado",hasta:until};
+  const action={state};
+  dueAlertPending.set(id,action);
+  manualWrites++;renderSyncIndicator();
+  dueAlertCurrent=null;$("dueAlertModal").close();
+  // Firestore escribe únicamente el estado de este aviso sin pisar el orden ni otros avisos.
+  setDoc(doc(db,"usuarios",uid),{avisosVencimiento:{[id]:state}},{merge:true}).catch(error=>{
+    if(currentUser?.uid!==uid||generation!==manualOrderGeneration)return;
+    dueAlertMutedUntil=Date.now()+60000;
+    notify("No se pudo guardar la decisión del aviso. Se volverá a mostrar. "+(error.message||error.code),"error");
+  }).finally(()=>{
+    if(currentUser?.uid!==uid||generation!==manualOrderGeneration)return;
+    if(dueAlertPending.get(id)===action)dueAlertPending.delete(id);
+    manualWrites=Math.max(0,manualWrites-1);renderSyncIndicator();checkDueAlerts();
+  });
+  checkDueAlerts();
+}
+$("dueAlertDismiss").addEventListener("click",()=>resolveDueAlert(false));
+$("dueAlertPostpone").addEventListener("click",()=>resolveDueAlert(true));
+$("dueAlertCloseUnavailable").addEventListener("click",()=>{dueAlertMutedUntil=Date.now()+60000;dueAlertCurrent=null;$("dueAlertModal").close();});
+$("dueAlertModal").addEventListener("cancel",event=>event.preventDefault());
+// Revisar de nuevo al regresar de una pestaña suspendida, al abrir y periódicamente.
+function dueAlertTick(){
+  if(!currentUser||document.hidden)return;
+  const signature=localDate()+"|"+tasks.filter(t=>isOverdue(t)).map(t=>t.id).sort().join(",");
+  if(signature!==dueVisualSignature&&!manualDrag){
+    dueVisualSignature=signature;updateDashboard();renderTasks();renderCalendar();
+  }
+  checkDueAlerts();
+}
+window.addEventListener("focus",dueAlertTick);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)dueAlertTick();});
+window.addEventListener("online",()=>{setTimeout(dueAlertTick,500);});
+window.addEventListener("offline",()=>{if($("dueAlertModal").open)updateDueAlertButtons();});
+document.addEventListener("close",()=>setTimeout(checkDueAlerts,0),true);
+setInterval(dueAlertTick,5000);
 
 // INICIO
 showPage("dashboard");
