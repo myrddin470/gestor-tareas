@@ -1492,11 +1492,10 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
               <button id="calendarMonth" aria-pressed="true">Mes</button>
               <button id="calendarWeek" aria-pressed="false">Semana</button>
               <select id="calendarStatus" class="filter-control" aria-label="Estado de las tareas">
-                <option value="">Todos los estados</option>
+                <option value="">Todos excepto completadas</option>
                 <option value="Pendiente">Pendiente</option>
                 <option value="En curso">En curso</option>
                 <option value="Bloqueada">Bloqueada</option>
-                <option value="Completada">Completada</option>
                 <option value="Cancelada">Cancelada</option>
               </select>
             </div>
@@ -3585,6 +3584,7 @@ function calendarEvents() {
   const filter = $("calendarStatus").value;
   const map = new Map();
   for (const task of tasks) {
+    if (task.estado === "Completada") continue;
     if (filter && task.estado !== filter) continue;
     for (const [date,type] of [[task.fechaAsignacion,"Asignación"],[task.fechaLimite,"Vencimiento"]]) {
       if (!date) continue;
