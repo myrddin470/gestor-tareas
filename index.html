@@ -1118,10 +1118,6 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .follow-mini-fill {display:block;height:100%;background:#23866b;border-radius:10px}
 .follow-summary-comments {display:flex;align-items:center;gap:4px}
 .follow-summary-comments .ui-icon {width:14px;height:14px}
-#followModal {border:0;border-radius:17px;padding:0;width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 24px);color:var(--text);box-shadow:0 20px 70px #0003}
-#followModal[open] {display:flex;flex-direction:column}
-#followModal::backdrop {background:#101e32a8}
-#followModal .modal-header,#followModal .modal-footer {flex-shrink:0}
 .follow-body {padding:19px 22px;overflow:auto;min-height:0}
 .follow-body h3 {color:var(--navy);margin:0 0 15px;overflow-wrap:anywhere;font-size:17px}
 .follow-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
@@ -1245,6 +1241,20 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .alert-list{display:grid;gap:8px}.alert-row{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid #e1e8f0;border-radius:9px;padding:10px;background:#fff;min-width:0}.alert-row>div{min-width:0;flex:1}.alert-row strong{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.alert-row small{display:block;margin-top:3px;color:#62748a}.alert-row button{flex:none}.alert-row.is-late{border-color:#eab97f;background:#fffbf3}.alert-history-entry{padding:8px 0;border-bottom:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 #calendarAlerts{margin-top:16px;padding:16px;background:#f8fafc;border:1px solid #e1e8f0;border-radius:12px}#calendarAlerts h3{margin:0 0 10px;font-size:15px}
 @media(max-width:600px){.alert-body{padding:14px}.alert-row{flex-wrap:wrap}.alert-bell{padding:6px}}
+
+/* Editor de tarea unificado */
+#taskModal .modal{max-width:1180px;width:100%;max-height:calc(100dvh - 28px)}
+#taskModal .modal-header{padding:18px 24px}#taskModal .modal-body{padding:20px 24px}#formError{flex-shrink:0;margin:0;padding:8px 24px;background:#fff2f2}#formError:empty{display:none}
+.task-editor-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.task-editor-details,.task-editor-follow{min-width:0}.task-section-title{margin:0 0 16px;font-size:16px;color:var(--navy)}
+.task-editor-details .form-grid{gap:15px}.task-editor-details #taskObservations{min-height:180px}
+.task-editor-follow{display:grid;gap:12px}.task-editor-follow .follow-section{margin:0;background:#f8fafc;padding:14px;border:1px solid #e1e8ef;border-radius:12px;min-width:0}
+.task-editor-follow .follow-comments{max-height:220px}.task-editor-follow .progress-track{margin-bottom:10px}
+.draft-alert-add{display:flex;gap:8px;align-items:center;margin-top:8px}.draft-alert-add input{flex:1;min-width:0}.draft-alert-add button{white-space:nowrap;flex:none}
+#draftAlertInputBox{margin-top:12px}.draft-alert-card{border:1px solid #e1e8ef;background:white;border-radius:10px;padding:10px;display:grid;gap:8px}.draft-alert-card .form-control{padding:8px}.draft-alert-card textarea{min-height:55px}.draft-alert-tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.draft-alert-tools button{font-size:12px;padding:7px 10px}.draft-alert-card summary{font-size:12px;color:#526b84;cursor:pointer}
+.task-save-note{font-size:12px;color:var(--muted);max-width:420px;align-self:center;margin-right:auto}
+@media(max-width:850px){.task-editor-grid{grid-template-columns:1fr;gap:18px}#taskModal .modal-body{padding:14px}.task-editor-details #taskObservations{min-height:100px}.task-save-note{max-width:none;flex-basis:100%}#taskModal .modal-footer{flex-wrap:wrap;padding:12px 14px}#taskModal .modal-footer button{flex:1}}
+@media(max-width:450px){.draft-alert-add{flex-wrap:wrap}.draft-alert-add input{flex-basis:100%}.draft-alert-add button{width:100%}}
 </style>
 </head>
 
@@ -1588,7 +1598,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 
     <form id="taskForm">
       <div class="modal-body">
-        <div class="form-grid">
+        <div class="task-editor-grid"><section class="task-editor-details"><h3 class="task-section-title">Datos de la tarea</h3><div class="form-grid">
 
           <div class="form-group full">
             <label for="taskDescription">Descripción *</label>
@@ -1638,19 +1648,34 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <textarea id="taskObservations" class="form-control" maxlength="3000" placeholder="Información adicional..."></textarea>
           </div>
 
-          <div class="form-group full follow-section">
-            <label for="draftSubtaskInput">Subtareas (opcionales)</label>
+        </div></section>
+        <section class="task-editor-follow">
+          <div class="follow-section">
+            <div class="follow-heading"><h4>Subtareas</h4><span id="draftProgressText">0 / 0</span></div>
+            <div class="progress-track" id="draftProgressTrack" role="progressbar" aria-label="Progreso de subtareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="draftProgressFill" class="progress-fill"></div></div>
+            <label class="visually-hidden" for="draftSubtaskInput">Nueva subtarea</label>
             <div class="follow-add"><input id="draftSubtaskInput" class="form-control" maxlength="250" placeholder="Añadir un paso de la tarea"><button type="button" class="secondary-button" id="draftSubtaskAdd">Añadir</button></div>
             <div id="draftSubtasks" class="subtask-list"></div>
             <div class="form-help">Marca los pasos terminados. Se guardarán junto con la tarea.</div>
           </div>
-
-
-        </div>
-        <div id="formError" class="modal-error" role="alert"></div>
+          <div class="follow-section"><div class="follow-heading"><h4>Comentarios de seguimiento</h4><span id="draftCommentCount"></span></div>
+            <div id="draftComments" class="follow-comments"></div>
+            <label class="follow-label" for="draftCommentInput">Nuevo comentario</label>
+            <textarea id="draftCommentInput" class="form-control" rows="2" maxlength="1000" placeholder="Describe el avance o el siguiente paso..."></textarea>
+            <div class="follow-comment-footer"><span id="draftCommentLength" class="form-help">0 / 1000</span><button type="button" class="secondary-button" id="draftCommentAdd">Añadir comentario</button></div>
+          </div>
+          <div class="follow-section"><div class="follow-heading"><h4>Avisos de calendario</h4><span id="draftAlertCount"></span></div>
+            <div id="draftAlertList" class="alert-list"></div>
+            <div id="draftAlertInputBox">
+              <label class="follow-label" for="draftAlertText">Nuevo aviso</label>
+              <textarea id="draftAlertText" class="form-control" rows="2" maxlength="1500" placeholder="Texto del aviso"></textarea>
+              <div class="draft-alert-add"><input id="draftAlertDate" aria-label="Fecha y hora del aviso" class="form-control" type="datetime-local"><button type="button" id="draftAlertAdd" class="secondary-button">+ Aviso</button></div>
+            </div>
+          </div>
+        </section></div>
       </div>
-
-      <div class="modal-footer">
+      <div id="formError" class="modal-error" role="alert"></div>
+      <div class="modal-footer"><span class="task-save-note">Las subtareas, los comentarios y los avisos se guardan junto con la tarea.</span>
         <button type="button" id="cancelModal" class="secondary-button">Cancelar</button>
         <button type="submit" id="saveTaskButton" class="primary-button">Guardar tarea</button>
       </div>
@@ -1666,31 +1691,11 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   </div>
   <div id="detailContent" class="detail-content"></div>
   <div class="modal-footer">
-    <button id="detailFollow" type="button" class="secondary-button">Seguimiento</button>
+
     <button id="detailHistory" type="button" class="secondary-button">Historial</button>
     <button id="detailDelete" type="button" class="secondary-button detail-delete">Eliminar</button>
     <button id="detailEdit" type="button" class="primary-button">Editar</button>
   </div>
-</dialog>
-
-<!-- SEGUIMIENTO DE TAREA -->
-<dialog id="followModal" aria-labelledby="followTitle">
-  <div class="modal-header"><h2 id="followTitle">Seguimiento de tarea</h2><button id="followClose" type="button" class="close-modal" aria-label="Cerrar seguimiento">×</button></div>
-  <div class="follow-body">
-    <h3 id="followTaskName"></h3>
-    <section class="follow-section"><div class="follow-heading"><h4>Subtareas</h4><span id="followProgressText"></span></div>
-      <div id="followTrack" class="progress-track" role="progressbar" aria-label="Progreso de subtareas" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="followProgress" class="progress-fill"></div></div>
-      <div id="followSubtasks" class="subtask-list"></div>
-      <label class="visually-hidden" for="followSubtaskInput">Nueva subtarea</label><div class="follow-add"><input id="followSubtaskInput" class="form-control" maxlength="250" placeholder="Nueva subtarea"><button type="button" id="followSubtaskAdd" class="secondary-button">Añadir</button></div>
-    </section>
-    <section class="follow-section"><div class="follow-heading"><h4>Comentarios de seguimiento</h4><span id="followCommentCount"></span></div>
-      <div id="followComments" class="follow-comments"></div>
-      <label class="follow-label" for="followCommentInput">Nuevo comentario</label><textarea id="followCommentInput" class="form-control" maxlength="1000" placeholder="Describe el avance, respuesta recibida o siguiente paso..."></textarea>
-      <div class="follow-comment-footer"><span id="followCommentLength" class="form-help">0 / 1000</span><button type="button" id="followCommentAdd" class="primary-button">Añadir comentario</button></div>
-    </section>
-    <section class="follow-section"><div class="follow-heading"><h4>Avisos de calendario</h4><button type="button" id="followNewAlert" class="secondary-button">+ Aviso</button></div><div id="followAlerts" class="alert-list"></div></section><div id="followError" class="modal-error" role="alert"></div>
-  </div>
-  <div class="modal-footer"><button id="followDone" type="button" class="secondary-button">Cerrar</button></div>
 </dialog>
 
 <!-- HISTORIAL INDIVIDUAL -->
@@ -1868,8 +1873,7 @@ let historyRequest=0;
 const historyPageSize = 10;
 let editingVersion = null;
 let draftSubtasks=[];
-let followupTaskId=null;
-let followSaving=false;
+let draftComments=[],draftAlerts=[],draftAlertBases=new Map(),draftAlertRemoved=new Set(),draftAlertDirty=false;
 const MAX_SUBTASKS=50, MAX_COMMENTS=50;
 let quickFilter = "all";
 let taskView = "list";
@@ -2086,7 +2090,7 @@ onAuthStateChanged(auth, user => {
     queueEpoch++;clearTimeout(queueTimer);queueTimer=null;serverTasks=[];offlineItems=[];offlineReady=false;orphanPlan=null;$("deleteOrphans").hidden=true;$("maintenanceStatus").textContent="No se ha realizado ningún análisis.";renderOfflineUI();
     taskListenerGeneration++;syncMetadata=null;syncListenerError=false;syncWriteCount=0;syncLastServer=null;renderSyncIndicator();clearToasts();
     resetBackupSession();
-    closeHistoryModal();closeFollowModal(true);
+    closeHistoryModal();
     if (unsubscribeTasks) {
       unsubscribeTasks();
       unsubscribeTasks = null;
@@ -2478,7 +2482,6 @@ function makeTaskActions(id) {
     makeAction("Editar","edit",id),
     makeAction("Duplicar","duplicate",id),
 
-    makeAction("Seguimiento","follow",id,"history-action"),
     makeAction("Historial","history",id,"history-action"),
     makeAction("Eliminar","delete",id,"delete-button")
   );
@@ -2680,7 +2683,6 @@ function buildTaskCard(task,completed=false,kanban=false) {
       makeAction("Editar","edit",task.id),
       makeAction("Duplicar","duplicate",task.id),
 
-      makeAction("Seguimiento","follow",task.id,"history-action"),
       makeAction("Historial","history",task.id,"history-action"),
       makeAction("Eliminar","delete",task.id,"delete-button")
     );
@@ -3113,7 +3115,7 @@ function followMetrics(task){
 function makeFollowSummary(task){
   const m=followMetrics(task);if(!m.total&&!m.comments)return null;
   const wrap=document.createElement("button");wrap.type="button";wrap.className="follow-summary";
-  wrap.dataset.action="follow";wrap.dataset.id=task.id;wrap.title="Abrir seguimiento";
+  wrap.dataset.action="edit";wrap.dataset.id=task.id;wrap.title="Editar tarea y seguimiento";
   wrap.setAttribute("aria-label","Seguimiento: "+m.done+" de "+m.total+" subtareas; "+m.comments+" comentarios");
   if(m.total){const label=document.createElement("span");label.className="follow-summary-label";label.textContent=m.done+"/"+m.total+" subtareas";
     const track=document.createElement("span");track.className="follow-mini-track";const fill=document.createElement("span");fill.className="follow-mini-fill";fill.style.width=m.percent+"%";track.append(fill);wrap.append(label,track);}
@@ -3134,6 +3136,8 @@ function renderDraftSubtasks(){
   const root=$("draftSubtasks");root.replaceChildren();
   draftSubtasks.forEach(item=>root.append(subtaskRow(item,checked=>{item.hecha=checked;renderDraftSubtasks();},()=>{draftSubtasks=draftSubtasks.filter(x=>x.id!==item.id);renderDraftSubtasks();},text=>{item.texto=text;})));
   $("draftSubtaskAdd").disabled=draftSubtasks.length>=MAX_SUBTASKS;
+  const done=draftSubtasks.filter(x=>x.hecha).length,percent=draftSubtasks.length?Math.round(done/draftSubtasks.length*100):0;
+  $("draftProgressText").textContent=done+" / "+draftSubtasks.length+" completadas";$("draftProgressFill").style.width=percent+"%";$("draftProgressTrack").setAttribute("aria-valuenow",percent);
 }
 function addDraftSubtask(){
   const input=$("draftSubtaskInput"),texto=input.value.trim();
@@ -3168,6 +3172,8 @@ function openModal(task=null,duplicate=false) {
   $("taskObservations").value = task ? (task.observaciones || "") : "";
   draftSubtasks=normalizedSubtasks(task?.subtareas).map(item=>duplicate?{id:newItemId(),texto:item.texto,hecha:false}:item);
   $("draftSubtaskInput").value="";renderDraftSubtasks();
+  draftComments=duplicate?[]:normalizedComments(task?.comentarios);renderDraftComments();
+  draftAlertDirty=false;loadDraftAlerts(editingTaskId);$("draftAlertText").value="";$("draftAlertDate").value="";
 
   $("taskModal").hidden = false;
   document.body.style.overflow = "hidden";
@@ -3176,12 +3182,13 @@ function openModal(task=null,duplicate=false) {
 
 function closeModal(force=false) {
   if (busy && force !== true) return;
+  if(force!==true&&(!$("taskModal").hidden)&&(draftAlertDirty||$("draftAlertText").value.trim()||$("draftAlertDate").value||$("draftCommentInput").value.trim()||draftComments.length>(editingTaskId?normalizedComments(tasks.find(t=>t.id===editingTaskId)?.comentarios).length:0))&&!confirm("Hay comentarios o avisos sin guardar. ¿Cerrar sin guardar?"))return;
   $("taskModal").hidden = true;
   document.body.style.overflow = "";
   editingTaskId = null;
   editingVersion = null;
   duplicateSourceId = null;
-  draftSubtasks=[];renderDraftSubtasks();
+  draftSubtasks=[];renderDraftSubtasks();draftComments=[];draftAlerts=[];draftAlertBases.clear();draftAlertRemoved.clear();draftAlertDirty=false;
   $("taskForm").reset();
   $("formError").textContent = "";
 }
@@ -3206,102 +3213,118 @@ document.addEventListener("keydown",event => {
 });
 
 
-// SEGUIMIENTO DIRECTO
-function openFollowModal(task){
-  followupTaskId=task.id;
-  $("followSubtaskInput").value="";$("followCommentInput").value="";$("followError").textContent="";
-  refreshFollowModal();
-  if(!$("followModal").open)$("followModal").showModal();
+// SEGUIMIENTO INTEGRADO EN EL EDITOR
+function mergeCommentRecords(base,added){
+  const map=new Map(normalizedComments(base).map(c=>[c.id,c]));
+  for(const c of normalizedComments(added))if(!map.has(c.id))map.set(c.id,c);
+  return [...map.values()];
 }
-function closeFollowModal(force=false){
-  if(followSaving&&force!==true)return;
-  if(force!==true&&$("followModal").open&&($("followCommentInput").value.trim()||$("followSubtaskInput").value.trim())&&!confirm("Hay texto sin guardar. ¿Cerrar el seguimiento?"))return;
-  followupTaskId=null;
-  if($("followModal").open)$("followModal").close();
-  $("followSubtaskInput").value="";$("followCommentInput").value="";
+function checkedComments(base,added){
+  const result=mergeCommentRecords(base,added);
+  if(result.length>MAX_COMMENTS)throw new Error("Se supera el máximo de 50 comentarios. Revisa los cambios.");
+  return result;
 }
-function refreshFollowModal(){
-  const task=tasks.find(t=>t.id===followupTaskId);
-  if(!task){closeFollowModal(true);return;}
-  renderFollowAlerts();
-  $("followTaskName").textContent=task.descripcion||"Tarea";
-  const subs=normalizedSubtasks(task.subtareas),comments=normalizedComments(task.comentarios),m=followMetrics(task);
-  $("followProgressText").textContent=m.done+" / "+m.total+" completadas";
-  $("followProgress").style.width=m.percent+"%";$("followTrack").setAttribute("aria-valuenow",m.percent);
-  $("followCommentCount").textContent=comments.length+" / "+MAX_COMMENTS;
-  $("followCommentLength").textContent=$("followCommentInput").value.length+" / 1000";
-  const subRoot=$("followSubtasks");subRoot.replaceChildren();
-  if(!subs.length){const empty=document.createElement("p");empty.className="follow-empty";empty.textContent="Aún no hay subtareas.";subRoot.append(empty);}
-  for(const item of subs){
-    const row=subtaskRow(item,checked=>{refreshFollowModal();applyFollowChange({type:"toggle",id:item.id,checked});},()=>{if(confirm("¿Eliminar esta subtarea?"))applyFollowChange({type:"remove",id:item.id});});
-    row.querySelectorAll("input,button").forEach(el=>el.disabled=followSaving);subRoot.append(row);
-  }
-  const commentsRoot=$("followComments");commentsRoot.replaceChildren();
-  if(!comments.length){const empty=document.createElement("p");empty.className="follow-empty";empty.textContent="Aún no hay comentarios de seguimiento.";commentsRoot.append(empty);}
-  for(const item of [...comments].reverse()){
+function renderDraftComments(){
+  const root=$("draftComments");root.replaceChildren();
+  $("draftCommentCount").textContent=draftComments.length+" / "+MAX_COMMENTS;
+  $("draftCommentAdd").disabled=draftComments.length>=MAX_COMMENTS;
+  $("draftCommentLength").textContent=$("draftCommentInput").value.length+" / 1000";
+  if(!draftComments.length){const p=document.createElement("p");p.className="follow-empty";p.textContent="Aún no hay comentarios.";root.append(p);}
+  for(const item of [...draftComments].reverse()){
     const article=document.createElement("article");article.className="follow-comment";
     const date=document.createElement("time");date.dateTime=item.fecha;const d=new Date(item.fecha);date.textContent=Number.isFinite(d.getTime())?d.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"}):"Fecha no disponible";
     const body=document.createElement("div");body.className="follow-comment-text";body.textContent=item.texto;
-    article.append(date,body);commentsRoot.append(article);
+    article.append(date,body);root.append(article);
   }
-  $("followSubtaskAdd").disabled=followSaving||subs.length>=MAX_SUBTASKS;
-  $("followCommentAdd").disabled=followSaving||comments.length>=MAX_COMMENTS;
-  $("followClose").disabled=$("followDone").disabled=followSaving;
-  $("followSubtaskInput").disabled=$("followCommentInput").disabled=followSaving;
 }
-function applyFollowOperation(current,op){
-  let subs=normalizedSubtasks(current.subtareas),comments=normalizedComments(current.comentarios);
-  if(op.type==="add"){
-    if(subs.length>=MAX_SUBTASKS)throw new Error("Máximo de 50 subtareas por tarea.");
-    if(!op.item.texto.trim()||op.item.texto.length>250)throw new Error("Subtarea no válida.");
-    if(!subs.some(x=>x.id===op.item.id))subs.push(op.item);
-  }else if(op.type==="toggle"||op.type==="remove"){
-    const item=subs.find(x=>x.id===op.id);if(!item)throw new Error("La subtarea ya no existe.");
-    if(op.type==="toggle")item.hecha=op.checked===true;
-    else subs=subs.filter(x=>x.id!==op.id);
-  }else if(op.type==="comment"){
-    if(comments.length>=MAX_COMMENTS)throw new Error("Máximo de 50 comentarios por tarea.");
-    if(!op.item.texto.trim()||op.item.texto.length>1000)throw new Error("Comentario no válido.");
-    if(!comments.some(x=>x.id===op.item.id))comments.push(op.item);
-  }else throw new Error("Operación de seguimiento no válida.");
-  return {subtareas:subs,comentarios:comments};
+function addDraftComment(){
+  const input=$("draftCommentInput"),texto=input.value.trim();
+  if(!texto||busy||draftComments.length>=MAX_COMMENTS)return false;
+  draftComments.push({id:newItemId(),texto,fecha:new Date().toISOString()});input.value="";renderDraftComments();return true;
 }
-async function applyFollowChange(op){
-  if(!currentUser||busy||!followupTaskId)return;
-  if(!allowDirectWrite(followupTaskId))return;
-  const id=followupTaskId,uid=currentUser.uid,task=tasks.find(t=>t.id===id);
-  if(!task)return;
-  const expected=task.version||1;
-  busy=true;followSaving=true;beginSyncWrite();$("followError").textContent="";refreshFollowModal();
-  try{
-    const ref=doc(db,"usuarios",uid,"tareas",id);
-    const hist=doc(collection(db,"usuarios",uid,"historial"));
-    await runTransaction(db,async tx=>{
-      const snap=await tx.get(ref);if(!snap.exists())throw new Error("La tarea ya no existe.");
-      const current=snap.data();if((current.version||1)!==expected)throw new Error("La tarea cambió en otro dispositivo. Revisa los datos y vuelve a intentarlo.");
-      const changes=applyFollowOperation(current,op);
-      const next={...current,...changes};
-      if(!historyChanges(historySnapshot(current),historySnapshot(next)).length)return;
-      tx.update(ref,{...changes,version:expected+1,actualizacion:serverTimestamp()});
-      tx.set(hist,makeHistoryEvent(id,op.type==="comment"?"Comentario": "Subtareas",current,next));
-    });
-    if(currentUser?.uid===uid&&followupTaskId===id){
-      if(op.type==="add")$("followSubtaskInput").value="";
-      if(op.type==="comment")$("followCommentInput").value="";
-      notify(op.type==="comment"?"Comentario guardado.":"Subtareas guardadas.","success");
-    }
-  }catch(error){if(currentUser?.uid===uid&&followupTaskId===id){$("followError").textContent=error.message||"No se pudo guardar.";notify($("followError").textContent,"error");}}
-  finally{busy=false;followSaving=false;endSyncWrite();if($("followModal").open)refreshFollowModal();}
+$("draftCommentAdd").onclick=()=>addDraftComment();
+$("draftCommentInput").oninput=()=>{$("draftCommentLength").textContent=$("draftCommentInput").value.length+" / 1000";};
+$("detailContent").addEventListener("click",event=>{const b=event.target.closest('button[data-action="edit"]');if(b){const task=tasks.find(t=>t.id===b.dataset.id);if(task){$("detailModal").close();openModal(task);}}});
+
+const MAX_TASK_ALERT_CHANGES=100;
+function draftAlertFields(a){return {texto:String(a.texto||""),fechaHora:String(a.fechaHora||""),estado:a.estado==="cancelado"?"cancelado":"activo"};}
+function draftAlertBase(a){return {...draftAlertFields(a),actualizacion:String(a.actualizacion||""),tareaId:a.tareaId};}
+function sameAlertFields(a,b){return a.texto===b.texto&&a.fechaHora===b.fechaHora&&a.estado===b.estado;}
+function loadDraftAlerts(taskId){
+  draftAlertBases=new Map();draftAlertRemoved=new Set();
+  draftAlerts=taskId?reminders.filter(a=>a.tareaId===taskId).map(a=>{draftAlertBases.set(a.id,draftAlertBase(a));return {id:a.id,...draftAlertFields(a),historial:a.historial||[]};}):[];
+  const pending=taskId?offlineItems.find(e=>e.taskId===taskId)?.alertOps||[]:[];
+  for(const op of pending){
+    if(op.base)draftAlertBases.set(op.id,op.base);
+    if(!op.value){draftAlertRemoved.add(op.id);draftAlerts=draftAlerts.filter(a=>a.id!==op.id);continue;}
+    const old=draftAlerts.find(a=>a.id===op.id);
+    draftAlerts=draftAlerts.filter(a=>a.id!==op.id);
+    draftAlerts.push({id:op.id,...op.value,historial:old?.historial||[]});
+  }
+  renderDraftAlerts();
 }
-function addFollowSubtask(){const text=$("followSubtaskInput").value.trim();if(text)applyFollowChange({type:"add",item:{id:newItemId(),texto:text,hecha:false}});}
-$("followSubtaskAdd").addEventListener("click",addFollowSubtask);
-$("followSubtaskInput").addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();addFollowSubtask();}});
-$("followCommentInput").addEventListener("input",()=>{$("followCommentLength").textContent=$("followCommentInput").value.length+" / 1000";});
-$("followCommentAdd").addEventListener("click",()=>{const text=$("followCommentInput").value;if(text.trim())applyFollowChange({type:"comment",item:{id:newItemId(),texto:text,fecha:new Date().toISOString()}});});
-$("followClose").addEventListener("click",()=>closeFollowModal());
-$("followDone").addEventListener("click",()=>closeFollowModal());
-$("followModal").addEventListener("cancel",event=>{event.preventDefault();closeFollowModal();});
-$("detailContent").addEventListener("click",event=>{const b=event.target.closest('button[data-action="follow"]');if(b){const task=tasks.find(t=>t.id===b.dataset.id);if(task){$("detailModal").close();openFollowModal(task);}}});
+function renderDraftAlerts(){
+  const root=$("draftAlertList");root.replaceChildren();
+  $("draftAlertCount").textContent=draftAlerts.length+" aviso"+(draftAlerts.length===1?"":"s");
+  if(!draftAlerts.length){const p=document.createElement("p");p.className="follow-empty";p.textContent=editingTaskId&&!reminderMetadata?"Avisos aún no disponibles desde Firebase o la caché.":"No hay avisos personalizados.";root.append(p);}
+  for(const a of [...draftAlerts].sort((a,b)=>a.fechaHora.localeCompare(b.fechaHora))){
+    const row=document.createElement("div");row.className="draft-alert-card";
+    const text=document.createElement("textarea");text.className="form-control";text.rows=2;text.maxLength=1500;text.value=a.texto;text.setAttribute("aria-label","Texto del aviso");
+    text.oninput=()=>{a.texto=text.value;draftAlertDirty=true;};
+    const date=document.createElement("input");date.className="form-control";date.type="datetime-local";date.value=a.fechaHora;date.setAttribute("aria-label","Fecha y hora del aviso");
+    date.oninput=()=>{a.fechaHora=date.value;draftAlertDirty=true;};
+    const tools=document.createElement("div");tools.className="draft-alert-tools";
+    const status=document.createElement("span");status.className="badge";status.textContent=a.estado==="cancelado"?"Cancelado":$("taskStatus").value==="Completada"?"Oculto":Date.parse(a.fechaHora)<=Date.now()?"Vencido":"Activo";
+    const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary-button";toggle.textContent=a.estado==="cancelado"?"Reactivar":"Cancelar aviso";
+    toggle.onclick=()=>{a.estado=a.estado==="cancelado"?"activo":"cancelado";draftAlertDirty=true;renderDraftAlerts();};
+    const remove=document.createElement("button");remove.type="button";remove.className="secondary-button";remove.textContent="Eliminar";
+    remove.onclick=()=>{if(draftAlertBases.has(a.id)&&!confirm("¿Eliminar este aviso y su historial al guardar la tarea?"))return;draftAlerts=draftAlerts.filter(x=>x.id!==a.id);if(draftAlertBases.has(a.id))draftAlertRemoved.add(a.id);draftAlertDirty=true;renderDraftAlerts();};
+    tools.append(status,toggle,remove);row.append(text,date,tools);
+    if(a.historial?.length){const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Historial del aviso";details.append(summary);for(const h of [...a.historial].reverse()){const item=document.createElement("div");item.className="alert-history-entry";item.textContent=new Date(h.fecha).toLocaleString("es-ES")+" · "+h.accion+"\n"+(h.fechaHora||"")+" · "+(h.texto||"");details.append(item);}row.append(details);}
+    root.append(row);
+  }
+  if(draftAlertRemoved.size){const p=document.createElement("p");p.className="form-help";p.textContent=draftAlertRemoved.size+" aviso(s) se eliminarán al guardar.";root.append(p);}
+}
+function addDraftAlert(){
+  if(busy)return false;
+  const texto=$("draftAlertText").value.trim(),fechaHora=$("draftAlertDate").value;
+  if(!texto||!parseLocalDateTime(fechaHora)){$("formError").textContent="Introduce el texto, la fecha y la hora del nuevo aviso.";return false;}
+  draftAlerts.push({id:newItemId(),texto,fechaHora,estado:"activo",historial:[]});
+  draftAlertDirty=true;$("draftAlertText").value="";$("draftAlertDate").value="";$("formError").textContent="";renderDraftAlerts();return true;
+}
+$("draftAlertAdd").onclick=()=>addDraftAlert();
+$("taskStatus").addEventListener("change",()=>{if(!$("taskModal").hidden)renderDraftAlerts();});
+function collectDraftAlertOps(){
+  const ops=[];
+  for(const a of draftAlerts){
+    const value={...draftAlertFields(a),texto:a.texto.trim()},base=draftAlertBases.get(a.id)||null;
+    if(!value.texto||value.texto.length>1500||!parseLocalDateTime(value.fechaHora))throw new Error("Revisa el texto, la fecha y la hora de cada aviso.");
+    if(!base||!sameAlertFields(base,value))ops.push({id:a.id,base,value});
+  }
+  for(const id of draftAlertRemoved){const base=draftAlertBases.get(id);if(base)ops.push({id,base,value:null});}
+  if(ops.length>MAX_TASK_ALERT_CHANGES)throw new Error("Guarda como máximo 100 cambios de avisos de una vez.");
+  return ops;
+}
+async function readTaskAlertOps(tx,uid,taskId,ops){
+  if(ops.length>MAX_TASK_ALERT_CHANGES)throw new Error("Demasiados cambios de avisos.");
+  return Promise.all(ops.map(async op=>{
+    const ref=doc(db,"usuarios",uid,"avisos",op.id),snap=await tx.get(ref);
+    if(!op.base){if(snap.exists())throw new Error("ALERT_CONFLICT");return null;}
+    if(!snap.exists())throw new Error("ALERT_CONFLICT");
+    const a=snap.data();
+    if(a.tareaId!==taskId||a.actualizacion!==op.base.actualizacion||!sameAlertFields(a,op.base))throw new Error("ALERT_CONFLICT");
+    return a;
+  }));
+}
+function applyTaskAlertWrite(writer,uid,taskId,op,current){
+  const ref=doc(db,"usuarios",uid,"avisos",op.id);
+  if(!op.value){writer.delete(ref);return;}
+  const value=op.value,fecha=new Date().toISOString();
+  const accion=!current?"Creado":current.estado!==value.estado?(value.estado==="cancelado"?"Cancelado":"Reactivado"):"Editado";
+  const entry={accion,fecha,fechaHora:value.fechaHora,texto:value.texto,tareaId:taskId,estado:value.estado};
+  if(current)writer.update(ref,{...value,actualizacion:fecha,historial:arrayUnion(entry)});
+  else writer.set(ref,{...value,tareaId:taskId,creado:fecha,actualizacion:fecha,historial:[entry]});
+}
 
 // GUARDAR NUEVA TAREA O EDITAR
 
@@ -3343,11 +3366,17 @@ $("taskForm").addEventListener("submit",async event => {
   }
   if(draftSubtasks.some(x=>!x.texto.trim())){$("formError").textContent="Escribe una descripción para cada subtarea o elimina la fila vacía.";return;}
   const subtareas=draftSubtasks.map(x=>({...x,texto:x.texto.trim()}));
+  if($("draftCommentInput").value.trim()&&!addDraftComment()){$("formError").textContent="Máximo de 50 comentarios.";return;}
+  if($("draftAlertText").value.trim()||$("draftAlertDate").value){if(!addDraftAlert())return;}
+  let alertOps;
+  try{alertOps=collectDraftAlertOps();}catch(e){$("formError").textContent=e.message;return;}
+  const comentarios=normalizedComments(draftComments);
   const saveButton = $("saveTaskButton");
   busy = true;beginSyncWrite();
   const wasEditing=!!editingTaskId;
   let didChange=true;
   saveButton.disabled = true;
+  $("taskForm").querySelector(".modal-body").inert=true;
   saveButton.textContent = "Guardando...";
   $("formError").textContent = "";
 
@@ -3364,7 +3393,7 @@ $("taskForm").addEventListener("submit",async event => {
       estado:status,
       importancia:priority,
       observaciones:$("taskObservations").value,
-      subtareas,comentarios:[],
+      subtareas,comentarios,
       fechaAviso:editingTaskId?tasks.find(t=>t.id===editingTaskId)?.fechaAviso||null:null,
       anticipacionMinutos:editingTaskId?Number(tasks.find(t=>t.id===editingTaskId)?.anticipacionMinutos)||0:0,
       fechaFinalizacion:status === "Completada"
@@ -3376,7 +3405,7 @@ $("taskForm").addEventListener("submit",async event => {
 
     if(offlineReady&&trustedDevice){
       const taskId=editingTaskId||doc(tasksRef).id;
-      await enqueueTaskForm(uid,taskId,data,editingTaskId?editingVersion:null,sourceId);
+      await enqueueTaskForm(uid,taskId,data,editingTaskId?editingVersion:null,sourceId,alertOps);
       closeModal(true);
       notify("Cambios guardados en este dispositivo. "+(navigator.onLine?"Se sincronizarán con Firebase.":"Se enviarán al recuperar la conexión."),"info");
       scheduleQueueSync();
@@ -3394,6 +3423,7 @@ $("taskForm").addEventListener("submit",async event => {
         actualizacion:serverTimestamp()
       });
       batch.set(historyRef,makeHistoryEvent(newRef.id,sourceId ? "Duplicada" : "Creada",null,data,sourceId));
+      for(const op of alertOps)applyTaskAlertWrite(batch,uid,newRef.id,op,null);
       await batch.commit();
 
     } else {
@@ -3402,6 +3432,7 @@ $("taskForm").addEventListener("submit",async event => {
 
       didChange=await runTransaction(db,async transaction => {
         const snapshot = await transaction.get(taskRef);
+        const alertSnapshots=await readTaskAlertOps(transaction,uid,taskRef.id,alertOps);
 
         if (!snapshot.exists()) {
           throw new Error("NOT_FOUND");
@@ -3414,12 +3445,13 @@ $("taskForm").addEventListener("submit",async event => {
           throw new Error("CONFLICT");
         }
 
-        const nextData = {...data,comentarios:normalizedComments(current.comentarios),
+        const nextData = {...data,comentarios:checkedComments(current.comentarios,data.comentarios),
           fechaFinalizacion: data.estado === "Completada"
             ? (current.estado === "Completada" && current.fechaFinalizacion ? current.fechaFinalizacion : data.fechaFinalizacion)
             : null
         };
-        if (!historyChanges(historySnapshot(current),historySnapshot(nextData)).length) return false;
+        if (!historyChanges(historySnapshot(current),historySnapshot(nextData)).length&&!alertOps.length) return false;
+        for(const [i,op] of alertOps.entries())applyTaskAlertWrite(transaction,uid,taskRef.id,op,alertSnapshots[i]);
         transaction.update(taskRef,{
           ...nextData,
           version:actualVersion+1,
@@ -3436,7 +3468,9 @@ $("taskForm").addEventListener("submit",async event => {
   } catch(error) {
     console.error("Error guardando tarea:",error);
 
-    if (error.message === "CONFLICT") {
+    if (error.message === "ALERT_CONFLICT") {
+      $("formError").textContent="Un aviso ha cambiado desde otro dispositivo. Cierra y vuelve a abrir la tarea para revisar los avisos.";
+    } else if (error.message === "CONFLICT") {
       $("formError").textContent =
         "Esta tarea ha sido modificada desde otra sesión. Cierra el formulario, vuelve a cargar la tarea y revisa los cambios antes de editarla de nuevo.";
     } else if (error.message === "NOT_FOUND") {
@@ -3453,6 +3487,7 @@ $("taskForm").addEventListener("submit",async event => {
   } finally {
     busy = false;endSyncWrite();
     saveButton.disabled = false;
+    $("taskForm").querySelector(".modal-body").inert=false;
     saveButton.textContent = editingTaskId ? "Guardar cambios" : "Guardar tarea";
   }
 });
@@ -3489,7 +3524,6 @@ async function handleTaskAction(action,id) {
     return;
   }
 
-  if (action === "follow") {openFollowModal(task);return;}
   if (action === "history") {
     openHistoryModal(task);
     return;
@@ -3729,7 +3763,6 @@ function openDetail(id) {
   detailTaskId=id;
   if (refreshDetail() && !$("detailModal").open) $("detailModal").showModal();
 }
-$("detailFollow").addEventListener("click",()=>{const task=tasks.find(t=>t.id===detailTaskId);if(task){$("detailModal").close();openFollowModal(task);}});
 $("detailClose").addEventListener("click",()=>$("detailModal").close());
 $("detailModal").addEventListener("click",e=>{if(e.target===$("detailModal")) $("detailModal").close();});
 $("detailEdit").addEventListener("click",()=>{
@@ -3787,6 +3820,9 @@ function historyAction(before,after) {
     if(after.estado==="Cancelada") return "Cancelada";
     if(["Completada","Cancelada"].includes(before.estado)) return "Reabierta";
   }
+  const changes=historyChanges(historySnapshot(before),historySnapshot(after));
+  if(changes.length===1&&changes[0][0]==="comentarios")return "Comentario";
+  if(changes.length===1&&changes[0][0]==="subtareas")return "Subtareas";
   return "Modificada";
 }
 function makeHistoryEvent(id,type,before,after,sourceId=null) {
@@ -4678,12 +4714,12 @@ function renderMergedTasks(){
   const map=new Map(serverTasks.map(t=>[t.id,t]));
   for(const entry of offlineItems){
     const base=map.get(entry.taskId)||{};
-    map.set(entry.taskId,{...base,...entry.data,id:entry.taskId,version:entry.expectedVersion||1,comentarios:normalizedComments(base.comentarios||entry.data.comentarios),_localDraft:entry});
+    map.set(entry.taskId,{...base,...entry.data,id:entry.taskId,version:entry.expectedVersion||1,comentarios:mergeCommentRecords(base.comentarios,entry.data.comentarios),_localDraft:entry});
   }
   tasks=[...map.values()];updateDashboard();renderTasks();renderCalendar();
   checkDueAlerts();checkCustomAlerts();
   if($("detailModal").open)refreshDetail();
-  if($("followModal").open)refreshFollowModal();
+
 }
 async function refreshLocalQueue(uid,render=true){
   if(!trustedDevice||!offlineReady)return;
@@ -4702,13 +4738,13 @@ async function initOfflineSession(user){
     offlineReady=true;await refreshLocalQueue(user.uid);scheduleQueueSync();
   }catch(error){offlineReady=false;console.warn(error);renderOfflineUI();notify("El almacenamiento local de borradores no está disponible. Los cambios requieren Internet.","info");}
 }
-async function enqueueTaskForm(uid,taskId,data,expectedVersion,sourceId){
+async function enqueueTaskForm(uid,taskId,data,expectedVersion,sourceId,alertOps=[]){
   if(queueSyncing&&offlineItems.some(x=>x.taskId===taskId))throw new Error("Se está sincronizando esta tarea. Espera un momento y vuelve a guardarla.");
   const current=offlineItems.find(e=>e.taskId===taskId);
   const oldTask=tasks.find(t=>t.id===taskId);
   if(expectedVersion!==null&&!current&&(!oldTask||(oldTask.version||1)!==expectedVersion))throw new Error("La tarea ha cambiado. Cierra el formulario y vuelve a abrirla.");
-  const clean=validateTaskFields({...data,comentarios:normalizedComments(oldTask?.comentarios)},taskId);
-  const next={key:queueKey(uid,taskId),uid,taskId,opId:newItemId(),expectedVersion:current?current.expectedVersion:expectedVersion,expectedFingerprint:current?current.expectedFingerprint:expectedVersion===null?null:taskFingerprint(oldTask),sourceId:current?current.sourceId:sourceId??null,data:clean,createdAt:current?.createdAt||new Date().toISOString(),modifiedAt:new Date().toISOString(),error:current?.error||""};
+  const clean=validateTaskFields({...data,comentarios:checkedComments(oldTask?.comentarios,data.comentarios)},taskId);
+  const next={key:queueKey(uid,taskId),uid,taskId,opId:newItemId(),expectedVersion:current?current.expectedVersion:expectedVersion,expectedFingerprint:current?current.expectedFingerprint:expectedVersion===null?null:taskFingerprint(oldTask),sourceId:current?current.sourceId:sourceId??null,data:clean,alertOps,createdAt:current?.createdAt||new Date().toISOString(),modifiedAt:new Date().toISOString(),error:current?.error||""};
   if(!await mutateQueue(next.key,current?.opId||null,next))throw new Error("El borrador cambió desde otra pestaña. Vuelve a abrir la tarea.");
   offlineItems=[...offlineItems.filter(x=>x.key!==next.key),next];
   renderMergedTasks();renderOfflineUI();renderSyncIndicator();announceQueue();
@@ -4729,16 +4765,18 @@ async function replayDraft(entry){
       if(history.data().tareaId!==entry.taskId)throw new Error("CONFLICT");
       return;
     }
+    const alertOps=entry.alertOps||[],alertSnapshots=await readTaskAlertOps(tx,entry.uid,entry.taskId,alertOps);
     if(entry.expectedVersion===null){
       if(snapshot.exists())throw new Error("CONFLICT");
       tx.set(ref,{...clean,version:1,creado:serverTimestamp(),actualizacion:serverTimestamp()});
-      tx.set(hist,makeHistoryEvent(entry.taskId,entry.sourceId?"Duplicada":"Creada",null,clean,entry.sourceId));return;
+      tx.set(hist,makeHistoryEvent(entry.taskId,entry.sourceId?"Duplicada":"Creada",null,clean,entry.sourceId));for(const [i,op] of alertOps.entries())applyTaskAlertWrite(tx,entry.uid,entry.taskId,op,alertSnapshots[i]);return;
     }
     if(!snapshot.exists())throw new Error("NOT_FOUND");
     const current=snapshot.data();
     if((current.version||1)!==entry.expectedVersion||(!matchesDraftFingerprint(current,entry.expectedFingerprint)))throw new Error("CONFLICT");
-    const next={...clean,comentarios:normalizedComments(current.comentarios),fechaFinalizacion:clean.estado==="Completada"?(current.estado==="Completada"&&current.fechaFinalizacion?current.fechaFinalizacion:clean.fechaFinalizacion||new Date().toISOString()):null};
-    if(!historyChanges(historySnapshot(current),historySnapshot(next)).length)return;
+    const next={...clean,comentarios:checkedComments(current.comentarios,clean.comentarios),fechaFinalizacion:clean.estado==="Completada"?(current.estado==="Completada"&&current.fechaFinalizacion?current.fechaFinalizacion:clean.fechaFinalizacion||new Date().toISOString()):null};
+    if(!historyChanges(historySnapshot(current),historySnapshot(next)).length&&!alertOps.length)return;
+    for(const [i,op] of alertOps.entries())applyTaskAlertWrite(tx,entry.uid,entry.taskId,op,alertSnapshots[i]);
     tx.update(ref,{...next,version:(current.version||1)+1,actualizacion:serverTimestamp()});
     tx.set(hist,makeHistoryEvent(entry.taskId,historyAction(current,next),current,next));
   });
@@ -4769,7 +4807,7 @@ async function syncOfflineQueue(){
         }catch(error){
           const permanent=["CONFLICT","NOT_FOUND"].includes(error.message)||["permission-denied","invalid-argument"].includes(error.code)||(!error.code&&error.message!=="SESSION_CHANGED");
           if(!permanent){console.warn("Sincronización aplazada:",error);break;}
-          const reason=error.message==="CONFLICT"?"La tarea cambió en Firebase. Revisa antes de sobrescribir.":error.message==="NOT_FOUND"?"La tarea fue eliminada en Firebase. Puedes duplicar el borrador o descartarlo.":"No se pudo sincronizar: "+(error.message||error.code);
+          const reason=error.message==="ALERT_CONFLICT"?"Un aviso cambió o fue eliminado en Firebase. Revisa el conflicto antes de guardar.":error.message==="CONFLICT"?"La tarea cambió en Firebase. Revisa antes de sobrescribir.":error.message==="NOT_FOUND"?"La tarea fue eliminada en Firebase. Puedes duplicar el borrador o descartarlo.":"No se pudo sincronizar: "+(error.message||error.code);
           await mutateQueue(entry.key,entry.opId,{...entry,error:reason});
         }
       }
@@ -4809,16 +4847,31 @@ async function reviewOfflineConflict(entry){
     if(!snap.exists()){
       if(!confirm("La tarea ya no existe en Firebase. ¿Guardar el borrador como una nueva tarea?"))return;
       const taskId=doc(collection(db,"usuarios",entry.uid,"tareas")).id;
-      const next={...entry,key:queueKey(entry.uid,taskId),taskId,opId:newItemId(),expectedVersion:null,expectedFingerprint:null,sourceId:null,error:""};
+      const next={...entry,key:queueKey(entry.uid,taskId),taskId,opId:newItemId(),expectedVersion:null,expectedFingerprint:null,sourceId:null,alertOps:(entry.alertOps||[]).filter(op=>op.value).map(op=>({id:newItemId(),base:null,value:op.value})),error:""};
       if(!await mutateQueue(next.key,null,next))return;
       if(!await mutateQueue(entry.key,entry.opId,null))notify("El borrador original cambió en otra pestaña; no se ha descartado.","info");
     }else{
       const current=snap.data();
-      const before=historySnapshot(current),after=historySnapshot({...entry.data,comentarios:normalizedComments(current.comentarios)});
+      const before=historySnapshot(current),after=historySnapshot({...entry.data,comentarios:checkedComments(current.comentarios,entry.data.comentarios)});
       const short=value=>value.length>150?value.slice(0,150)+"…":value;
       const different=historyChanges(before,after).map(([field,label])=>label+":\nFirebase: "+short(historyValue(field,before[field],true))+"\nLocal: "+short(historyValue(field,after[field],true))).join("\n\n");
-      if(!confirm("Revisión del conflicto (los textos largos se abrevian):\n\n"+(different||"Sin diferencias.")+"\n\n¿Confirmas conservar la versión local? Los comentarios del servidor se mantienen."))return;
-      if(!await mutateQueue(entry.key,entry.opId,{...entry,opId:newItemId(),expectedVersion:current.version||1,expectedFingerprint:taskFingerprint(current),error:""}))return;
+      if(!confirm("Revisión del conflicto (los textos largos se abrevian):\n\n"+(different||"Sin diferencias.")+"\n\n¿Confirmas conservar la versión local? Los comentarios del servidor y los añadidos localmente se mantienen."))return;
+      const alertOps=[];
+      for(const op of entry.alertOps||[]){
+        if(!op.base){alertOps.push(op);continue;}
+        const live=await getDocFromServer(doc(db,"usuarios",entry.uid,"avisos",op.id));
+        if(!live.exists()||live.data().tareaId!==entry.taskId){
+          if(op.value&&confirm("Un aviso ya no está disponible en esta tarea. ¿Crear un nuevo aviso vinculado a esta tarea con el contenido del borrador?"))alertOps.push({id:newItemId(),base:null,value:op.value});
+          else if(op.value) return;
+          continue;
+        }
+        const data=live.data(),base=draftAlertBase(data);
+        if(base.actualizacion!==op.base.actualizacion||!sameAlertFields(base,op.base)){
+          if(!confirm("El aviso ha cambiado.\nFirebase: "+data.texto+" · "+data.fechaHora+"\nLocal: "+(op.value?op.value.texto+" · "+op.value.fechaHora:"Eliminar aviso")+"\n¿Aplicar el cambio local?"))return;
+        }
+        alertOps.push({...op,base});
+      }
+      if(!await mutateQueue(entry.key,entry.opId,{...entry,alertOps,opId:newItemId(),expectedVersion:current.version||1,expectedFingerprint:taskFingerprint(current),error:""}))return;
     }
     await refreshLocalQueue(entry.uid);announceQueue();scheduleQueueSync();
   }catch(error){notify("No se pudo revisar el conflicto: "+error.message,"error");}
@@ -5017,7 +5070,7 @@ function startAlertListener(user){
     reminderMetadata=snap.metadata;reminderError=false;
     reminders=snap.docs.map(d=>({...d.data(),id:d.id})).filter(a=>typeof a.fechaHora==="string"&&validLocalReminder(a.fechaHora)&&typeof a.texto==="string");
     renderSyncIndicator();
-    if(changed){renderCalendar();if($("followModal").open)renderFollowAlerts();checkCustomAlerts();}
+    if(changed){renderCalendar();if(!$("taskModal").hidden&&!draftAlertDirty&&!busy)loadDraftAlerts(editingTaskId);checkCustomAlerts();}
   },error=>{if(generation!==reminderGeneration)return;reminderError=true;renderSyncIndicator();notify("No se pudieron cargar los avisos. Revisa las reglas de Firestore: "+error.message,"error");});
 }
 function stopAlertListener(){
@@ -5044,12 +5097,6 @@ function alertRow(a,showTask=true){
   const content=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
   title.textContent=a.texto;sub.textContent=reminderDate(a)+" · "+reminderLabel(a)+(showTask?" · "+(linkedTask(a)?.descripcion||(a.tareaId?"Tarea no disponible":"Independiente")):"");
   content.append(title,sub);const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent="Gestionar";button.addEventListener("click",()=>openAlertEditor(a.id));row.append(content,button);return row;
-}
-function renderFollowAlerts(){
-  const root=$("followAlerts");root.replaceChildren();
-  const list=sortedReminders(reminders.filter(a=>a.tareaId===followupTaskId));
-  if(!list.length){const p=document.createElement("p");p.className="follow-empty";p.textContent="No hay avisos personalizados.";root.append(p);}
-  list.forEach(a=>root.append(alertRow(a,false)));
 }
 function renderAlertAgenda(){
   const root=$("alertAgenda");root.replaceChildren();
@@ -5093,7 +5140,7 @@ function openAlertEditor(id=null,taskId=null,date=null){
 }
 $("alertEditorClose").onclick=()=>$("alertEditor").close();
 $("alertTask").onchange=()=>{$("alertOpenTask").hidden=!tasks.some(t=>t.id===$("alertTask").value);};
-$("alertOpenTask").onclick=()=>{const id=$("alertTask").value;if(!tasks.some(t=>t.id===id))return;$("alertEditor").close();if($("followModal").open){closeFollowModal();if($("followModal").open)return;}openDetail(id);};
+$("alertOpenTask").onclick=()=>{const id=$("alertTask").value;if(!tasks.some(t=>t.id===id))return;$("alertEditor").close();openDetail(id);};
 $("alertForm").onsubmit=e=>{
   e.preventDefault();const a=editReminderId?reminders.find(x=>x.id===editReminderId):null;
   if(editReminderId&&!a){$("alertError").textContent="El aviso ya no existe.";return;}
@@ -5104,7 +5151,6 @@ $("alertForm").onsubmit=e=>{
 };
 $("alertToggle").onclick=()=>{const a=reminders.find(x=>x.id===editReminderId);if(a&&writeReminder(a,{estado:a.estado==="cancelado"?"activo":"cancelado"},a.estado==="cancelado"?"Reactivado":"Cancelado"))$("alertEditor").close();};
 $("alertDelete").onclick=()=>{const a=reminders.find(x=>x.id===editReminderId);if(a&&confirm("¿Eliminar definitivamente este aviso y su historial?")&&writeReminder(a,{},"Eliminado",true))$("alertEditor").close();};
-$("followNewAlert").onclick=()=>openAlertEditor(null,followupTaskId);
 $("calendarNewAlert").onclick=()=>openAlertEditor();
 $("calendarList").onclick=()=>{calendarAgendaMode=true;renderCalendar();};
 for(const id of ["calAssignments","calDeadlines","calReminders"])$(id).onchange=renderCalendar;
