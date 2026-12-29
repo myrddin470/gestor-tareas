@@ -1,5 +1,5 @@
 /* JCOS PWA. Cachea exclusivamente recursos estáticos, nunca datos de Firebase. */
-const VERSION = "jcos-pwa-v21";
+const VERSION = "jcos-pwa-v23";
 const PREFIX = "jcos-gestor-tareas-";
 const CACHE = PREFIX + VERSION + "-" + new URL(self.registration.scope).pathname;
 const SCOPE = self.registration.scope;
