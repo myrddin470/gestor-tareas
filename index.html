@@ -569,18 +569,9 @@ textarea.form-control { resize:vertical; min-height:85px; }
   #detailModal .modal-footer {flex-wrap:wrap}
 }
 
-/* AVISOS OUTLOOK */
+/* AVISOS */
 .action-buttons {flex-wrap:wrap}
-.outlook-action {color:#185b9a;border-color:#cddff1;background:#f2f7fd;font-weight:bold}
-.outlook-action:hover {background:#e5effb;color:#124a82}
 #detailModal .modal-footer {flex-wrap:wrap}
-#outlookModal {border:0;border-radius:13px;padding:0;width:min(540px,calc(100% - 32px));max-height:calc(100dvh - 32px);color:var(--text);box-shadow:0 20px 70px #0003}
-#outlookModal::backdrop {background:#101e32a8}
-#outlookModal .modal-footer {flex-wrap:wrap}
-.outlook-task-name {font-size:15px;font-weight:bold;color:var(--navy);margin:0 0 16px;overflow-wrap:anywhere}
-.outlook-info {background:#f1f6fc;border:1px solid #dce8f4;border-radius:8px;color:#425870;font-size:12px;line-height:1.55;padding:12px;margin:12px 0 0}
-.outlook-preview {font-size:13px;margin:12px 0;color:var(--navy);line-height:1.5}
-.outlook-preview.warning {color:#a05a17}
 
 /* HISTORIAL */
 .history-list {display:grid;gap:10px}
@@ -781,7 +772,6 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .action-button {display:inline-flex;align-items:center;justify-content:center;padding:0;flex:0 0 36px;width:36px;height:36px;border-radius:9px;color:#47617d;background:#fff;transition:background .15s,border-color .15s}
 .action-button .ui-icon {width:17px;height:17px}
 .action-button:hover {border-color:#a6bad1;background:#edf3fa}
-.outlook-action {color:#185b9a;background:#f1f7fd;border-color:#cddff1}
 .history-action {color:#46577f;background:#f5f7fc;border-color:#dbe1ef}
 .delete-button:hover {color:#ad3030;background:#fff1f1;border-color:#edb9b9}
 .task-card {padding:18px}
@@ -800,7 +790,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .login-mark {margin-bottom:19px}
 .login-card .logo {font-size:25px;letter-spacing:-.5px}
 .login-subtitle {letter-spacing:.4px}
-.modal,.modal-backdrop dialog,#detailModal,#outlookModal,#historyModal,#restoreModal {border-radius:17px}
+.modal,.modal-backdrop dialog,#detailModal,#historyModal,#restoreModal {border-radius:17px}
 .modal {max-height:calc(100dvh - 36px)}
 .modal-header {gap:10px}
 .close-modal {width:36px;height:36px;border-radius:9px;line-height:1}
@@ -1243,11 +1233,24 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   #printArea .report-comment-date {display:block;font-size:8.5pt;font-weight:bold;color:#52647a;margin-bottom:1mm}
   #printArea .report-comment-text {display:block;white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+.alert-dialog{border:0;border-radius:17px;padding:0;width:min(620px,calc(100% - 24px));max-height:calc(100dvh - 24px);color:var(--text);box-shadow:0 20px 70px #0003;overflow:auto}
+.alert-dialog::backdrop{background:#101e32a8}
+.alert-body{padding:20px;display:grid;gap:10px}.alert-body h3,.alert-body p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.alert-body label{font-weight:600;font-size:13px}
+.alert-actions{display:flex;flex-wrap:wrap;gap:8px}.alert-actions button{flex:1 1 auto;min-height:36px}.alert-date{color:#925410;font-weight:600}
+.alert-bell{display:flex;align-items:center;gap:6px;border:1px solid #dce5ef;border-radius:10px;background:white;padding:7px 10px;color:#29476b;cursor:pointer;font-weight:700}.alert-bell span{border-radius:20px;background:#a74c13;color:white;padding:2px 6px;font-size:12px}
+.calendar-alert{background:#fff5e3!important;color:#784710!important;border:1px solid #f1d3a2!important;border-left:3px solid #d9922c!important;cursor:grab}.calendar-alert:active{cursor:grabbing}.calendar-day.alert-drop{outline:2px solid #d9922c;outline-offset:-2px;background:#fff8ea}
+.calendar-add-alert{border:0;background:#f0f3f8;color:#4a6078;border-radius:6px;cursor:pointer;margin:0 0 4px 5px;padding:2px 7px;font-size:14px}
+.calendar-kind-filters{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;padding:12px 0}.calendar-kind-filters label{display:flex;align-items:center;gap:5px}
+.calendar-grid.agenda-only{display:none!important}.calendar-agenda.agenda-only{display:block!important}
+.alert-list{display:grid;gap:8px}.alert-row{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid #e1e8f0;border-radius:9px;padding:10px;background:#fff;min-width:0}.alert-row>div{min-width:0;flex:1}.alert-row strong{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.alert-row small{display:block;margin-top:3px;color:#62748a}.alert-row button{flex:none}.alert-row.is-late{border-color:#eab97f;background:#fffbf3}.alert-history-entry{padding:8px 0;border-bottom:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
+#calendarAlerts{margin-top:16px;padding:16px;background:#f8fafc;border:1px solid #e1e8f0;border-radius:12px}#calendarAlerts h3{margin:0 0 10px;font-size:15px}
+@media(max-width:600px){.alert-body{padding:14px}.alert-row{flex-wrap:wrap}.alert-bell{padding:6px}.calendar-add-alert{font-size:16px}}
 </style>
 </head>
 
 <body>
-<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m2-4h3m-3 6h3"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 9 1.4 1.4 2.4-2.5m-3.8 7 1.4 1.4 2.4-2.5M13 9h5m-5 6h5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3.5 8 3.5s8-1.8 8-3.5v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c4-3 8 3 14 0v11c-6 3-10-3-14 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-.8L20 7l-4-4L4 15zM13.5 5.5l4 4M4 20h16"/></symbol><symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-outlook" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v6m-3-3h6"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9H3z"/></symbol><symbol id="i-folder-minus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13h6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v5h5M8 13h8m-8 4h8"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></symbol><symbol id="i-density" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-follow" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 13h8m-8 7 3-3h13v-4h-5"/><path d="m15 17 2 2 4-4"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/></symbol></defs></svg>
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><defs><symbol id="i-brand" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="m8 8 1.5 1.5L12 7m-4 7 1.5 1.5L12 13m2-4h3m-3 6h3"/></symbol><symbol id="i-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-tasks" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m6 9 1.4 1.4 2.4-2.5m-3.8 7 1.4 1.4 2.4-2.5M13 9h5m-5 6h5"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-14 4h3m4 0h3m-10 4h3"/></symbol><symbol id="i-backup" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="3"/><path d="M4 5.5v13c0 1.7 3.6 3.5 8 3.5s8-1.8 8-3.5v-13M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20v-1a7 7 0 0 1 14 0v1"/></symbol><symbol id="i-logout" viewBox="0 0 24 24"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m5-13 5 5-5 5m5-5H8"/></symbol><symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></symbol><symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4m0 1c4-3 8 3 14 0v11c-6 3-10-3-14 0"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol><symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l4-.8L20 7l-4-4L4 15zM13.5 5.5l4 4M4 20h16"/></symbol><symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></symbol><symbol id="i-history" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 4v6h6m3-3v5l3 2"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 14h12l1-14M10 10v6m4-6v6"/></symbol><symbol id="i-folder-open" viewBox="0 0 24 24"><path d="M3 19V6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v2"/><path d="M3 19l3-9h16l-3 9H3z"/></symbol><symbol id="i-folder-minus" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13h6"/></symbol><symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H5v18h14V8zm0 0v5h5M8 13h8m-8 4h8"/></symbol><symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6h-3M6 14h12v7H6z"/></symbol><symbol id="i-chevron" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol><symbol id="i-kanban" viewBox="0 0 24 24"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="4" height="15" rx="1"/></symbol><symbol id="i-density" viewBox="0 0 24 24"><path d="M4 5h16M4 10h16M4 14h16M4 19h16"/></symbol><symbol id="i-follow" viewBox="0 0 24 24"><path d="M4 5h16M4 9h16M4 13h8m-8 7 3-3h13v-4h-5"/><path d="m15 17 2 2 4-4"/></symbol><symbol id="i-grip" viewBox="0 0 24 24"><circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/></symbol></defs></svg>
 
 <!-- ACCESO -->
 <section id="loginScreen" class="login-screen">
@@ -1290,7 +1293,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
           <button type="button" class="nav-item" data-page="calendar"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-calendar"></use></svg><span>Calendario</span></button>
           <button type="button" class="nav-item" data-page="backup" aria-label="Copias de seguridad"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-backup"></use></svg><span class="nav-long">Copias de seguridad</span><span class="nav-short">Copias</span></button>
         </nav>
-        <div class="workspace-meta">
+        <div class="workspace-meta"><button id="alertBell" type="button" class="alert-bell" title="Avisos pendientes" aria-label="Avisos pendientes">🔔 <span id="alertBellCount">0</span></button>
           <div id="syncIndicator" class="sync-indicator" data-state="connecting" role="status" aria-live="polite" title="Esperando a Firestore"><span class="sync-dot" aria-hidden="true"></span><span id="syncLabel">Conectando…</span></div>
           <div class="workspace-date"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="#i-calendar"></use></svg><span id="currentDate"></span></div>
         </div>
@@ -1499,7 +1502,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             </div>
             <div class="calendar-controls">
               <button id="calendarMonth" aria-pressed="true">Mes</button>
-              <button id="calendarWeek" aria-pressed="false">Semana</button>
+              <button id="calendarWeek" aria-pressed="false">Semana</button><button id="calendarList" aria-pressed="false">Agenda</button><button id="calendarNewAlert" type="button">+ Aviso</button>
               <select id="calendarStatus" class="filter-control" aria-label="Estado de las tareas">
                 <option value="">Todos excepto completadas</option>
                 <option value="Pendiente">Pendiente</option>
@@ -1517,8 +1520,9 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <span class="badge priority-urgente">Urgente</span>
             <span class="overdue">! Vencida</span>
           </div>
+          <div class="calendar-kind-filters"><label><input id="calAssignments" type="checkbox" checked> Asignaciones</label><label><input id="calDeadlines" type="checkbox" checked> Vencimientos</label><label><input id="calReminders" type="checkbox" checked> Avisos</label></div>
           <div id="calendarGrid" class="calendar-grid"></div>
-          <div id="calendarAgenda" class="calendar-agenda"></div>
+          <div id="calendarAgenda" class="calendar-agenda"></div><section id="calendarAlerts"><h3>Agenda de avisos</h3><label>Mostrar <select id="alertAgendaFilter" class="filter-control"><option value="active">Pendientes y próximos</option><option value="all">Todos (incluidos cancelados y ocultos)</option><option value="late">Vencidos</option></select></label><div id="alertAgenda" class="alert-list"></div></section>
         </div>
       </section>
 
@@ -1641,25 +1645,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
             <div id="draftSubtasks" class="subtask-list"></div>
             <div class="form-help">Marca los pasos terminados. Se guardarán junto con la tarea.</div>
           </div>
-          <div class="form-group full">
-            <label for="taskReminder">Fecha y hora del aviso de Outlook</label>
-            <input id="taskReminder" class="form-control" type="datetime-local">
-            <div class="form-help">Campo opcional. Se utiliza para generar el archivo de aviso de Outlook.</div>
-          </div>
 
-          <div class="form-group full">
-            <label for="taskAdvance">Antelación del recordatorio de Outlook</label>
-            <select id="taskAdvance" class="form-control">
-              <option value="0">En el momento indicado</option>
-              <option value="5">5 minutos antes</option>
-              <option value="15">15 minutos antes</option>
-              <option value="30">30 minutos antes</option>
-              <option value="60">1 hora antes</option>
-              <option value="1440">1 día antes</option>
-              <option value="2880">2 días antes</option>
-              <option value="10080">1 semana antes</option>
-            </select>
-          </div>
 
         </div>
         <div id="formError" class="modal-error" role="alert"></div>
@@ -1683,7 +1669,6 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   <div class="modal-footer">
     <button id="detailFollow" type="button" class="secondary-button">Seguimiento</button>
     <button id="detailHistory" type="button" class="secondary-button">Historial</button>
-    <button id="detailOutlook" type="button" class="secondary-button outlook-action">Outlook</button>
     <button id="detailDelete" type="button" class="secondary-button detail-delete">Eliminar</button>
     <button id="detailEdit" type="button" class="primary-button">Editar</button>
   </div>
@@ -1704,7 +1689,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
       <label class="follow-label" for="followCommentInput">Nuevo comentario</label><textarea id="followCommentInput" class="form-control" maxlength="1000" placeholder="Describe el avance, respuesta recibida o siguiente paso..."></textarea>
       <div class="follow-comment-footer"><span id="followCommentLength" class="form-help">0 / 1000</span><button type="button" id="followCommentAdd" class="primary-button">Añadir comentario</button></div>
     </section>
-    <div id="followError" class="modal-error" role="alert"></div>
+    <section class="follow-section"><div class="follow-heading"><h4>Avisos de calendario</h4><button type="button" id="followNewAlert" class="secondary-button">+ Aviso</button></div><div id="followAlerts" class="alert-list"></div></section><div id="followError" class="modal-error" role="alert"></div>
   </div>
   <div class="modal-footer"><button id="followDone" type="button" class="secondary-button">Cerrar</button></div>
 </dialog>
@@ -1730,43 +1715,25 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
   </div>
 </dialog>
 
-<!-- PERSONALIZAR AVISO OUTLOOK -->
-<dialog id="outlookModal" aria-labelledby="outlookTitle">
-  <div class="modal-header">
-    <h2 id="outlookTitle">Aviso de Outlook</h2>
-    <button type="button" id="outlookClose" class="close-modal" aria-label="Cerrar">×</button>
-  </div>
-  <form id="outlookForm">
-    <div class="detail-content">
-      <p class="outlook-task-name" id="outlookTaskName"></p>
-      <div class="form-grid">
-        <div class="form-group full">
-          <label for="outlookDate">Fecha y hora del evento *</label>
-          <input type="datetime-local" id="outlookDate" class="form-control" required>
-        </div>
-        <div class="form-group full">
-          <label for="outlookAdvance">Recordatorio</label>
-          <select id="outlookAdvance" class="form-control">
-            <option value="0">En el momento indicado</option>
-            <option value="5">5 minutos antes</option>
-            <option value="15">15 minutos antes</option>
-            <option value="30">30 minutos antes</option>
-            <option value="60">1 hora antes</option>
-            <option value="1440">1 día antes</option>
-            <option value="2880">2 días antes</option>
-            <option value="10080">1 semana antes</option>
-          </select>
-        </div>
-      </div>
-      <div id="outlookPreview" class="outlook-preview" aria-live="polite"></div>
-      <div class="outlook-info">Se descargará un evento de 15 minutos con un recordatorio. No bloqueará tu disponibilidad. Abre el archivo en Outlook y guarda el evento. Los ajustes de esta ventana solo se aplican al archivo descargado; no modifican la tarea.</div>
-      <div id="outlookError" class="modal-error" role="alert"></div>
-    </div>
-    <div class="modal-footer">
-      <button id="outlookCancel" type="button" class="secondary-button">Cancelar</button>
-      <button type="submit" class="primary-button">Descargar .ics</button>
-    </div>
-  </form>
+<!-- AVISOS PERSONALIZADOS -->
+<dialog id="alertEditor" aria-labelledby="alertEditorTitle" class="alert-dialog">
+  <div class="modal-header"><h2 id="alertEditorTitle">Aviso de calendario</h2><button type="button" class="close-modal" id="alertEditorClose" aria-label="Cerrar">×</button></div>
+  <form id="alertForm"><div class="alert-body">
+    <label for="alertText">Texto del aviso *</label><textarea id="alertText" class="form-control" maxlength="1500" required rows="3"></textarea>
+    <label for="alertDate">Fecha y hora *</label><input id="alertDate" class="form-control" type="datetime-local" required>
+    <label for="alertTask">Tarea vinculada (opcional)</label><select class="form-control" id="alertTask"></select>
+    <p id="alertStatus" class="form-help"></p>
+    <details id="alertHistoryBox" hidden><summary>Historial del aviso</summary><div id="alertHistory"></div></details>
+    <div id="alertError" class="modal-error" role="alert"></div>
+  </div><div class="modal-footer alert-actions"><button type="button" class="secondary-button" id="alertOpenTask">Abrir tarea</button><button type="button" class="secondary-button" id="alertToggle">Cancelar aviso</button><button type="button" class="secondary-button" id="alertDelete">Eliminar</button><button type="submit" class="primary-button">Guardar aviso</button></div></form>
+</dialog>
+<dialog id="customAlertModal" class="alert-dialog" aria-labelledby="customAlertTitle">
+ <div class="modal-header"><h2 id="customAlertTitle">🔔 Aviso pendiente</h2><span id="customAlertCount" class="badge"></span></div>
+ <div class="alert-body"><h3 id="customAlertText"></h3><p id="customAlertTask"></p><p id="customAlertDate" class="alert-date"></p>
+ <label for="customSnooze">Posponer hasta</label><input id="customSnooze" type="datetime-local" class="form-control">
+ <div class="alert-actions" id="quickSnooze"><button type="button" class="secondary-button" data-minutes="15">15 min</button><button type="button" class="secondary-button" data-minutes="60">1 h</button><button type="button" class="secondary-button" data-minutes="1440">Mañana</button></div>
+ <div id="customAlertError" class="modal-error" role="alert"></div></div>
+ <div class="modal-footer alert-actions"><button type="button" id="customOpen" class="secondary-button">Abrir tarea</button><button type="button" id="customCancel" class="secondary-button">Cancelar aviso</button><button type="button" id="customDelete" class="secondary-button">Eliminar</button><button type="button" id="customPostpone" class="primary-button">Posponer</button><button type="button" id="customLater" class="secondary-button">Cerrar por ahora</button></div>
 </dialog>
 
 <!-- AVISOS INTERNOS DE VENCIMIENTO -->
@@ -1807,6 +1774,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
     <label class="restore-option"><input id="restoreNew" type="checkbox" checked><span>Recuperar tareas nuevas (identificadores que faltan).</span></label>
     <details id="restoreNewDetails" hidden style="margin:8px 0 12px"><summary class="restore-note" style="cursor:pointer">Ver tareas nuevas que contiene la copia</summary><ul id="restoreNewList" class="restore-note"></ul></details>
     <label class="restore-option"><input id="restoreHistory" type="checkbox" checked><span>Recuperar registros históricos que faltan de tareas existentes o recuperadas, sin modificar los registros existentes.</span></label>
+    <label class="restore-option"><input id="restoreAlerts" type="checkbox" checked><span>Recuperar avisos nuevos y su historial (no sobrescribe avisos existentes).</span></label>
     <h3 style="font-size:15px;color:var(--navy)">Tareas coincidentes con diferencias</h3>
     <p class="restore-note">Selecciona individualmente las tareas que deseas actualizar. Cada actualización conservará el historial actual y dejará un nuevo registro.</p>
     <div id="restoreConflicts"></div>
@@ -1841,6 +1809,9 @@ import {
   getDocsFromServer,
   getDocFromServer,
   setDoc,
+  updateDoc,
+  deleteDoc,
+  arrayUnion,
   deleteField,
   Timestamp,
   collection,
@@ -1882,6 +1853,8 @@ let queueEpoch=0;
 let offlineChannel=null;
 let orphanPlan=null;
 
+let reminders=[],reminderUnsubscribe=null,reminderMetadata=null,reminderError=false,reminderWrites=0,reminderGeneration=0;
+let editReminderId=null,customCurrentId=null,reminderDragId=null,customMuted=new Map();
 let currentUser = null;
 let tasks = [];
 let unsubscribeTasks = null;
@@ -2018,9 +1991,9 @@ function getSyncState(online,metadata,listenerError,writes){
   return "synced";
 }
 function renderSyncIndicator(){
-  const combinedMetadata=syncMetadata?{fromCache:syncMetadata.fromCache||!!currentUser&&(!manualOrderMetadata||manualOrderMetadata.fromCache),hasPendingWrites:syncMetadata.hasPendingWrites||manualOrderMetadata?.hasPendingWrites}:null;
-  const state=getSyncState(navigator.onLine,combinedMetadata,syncListenerError||manualOrderError,syncWriteCount+manualWrites);
-  const labels={error:"Error de conexión",offline:"Sin conexión",pending:"Guardando…",cache:"Datos en caché",connecting:"Conectando…",synced:"Tareas sincronizadas"};
+  const combinedMetadata=syncMetadata?{fromCache:syncMetadata.fromCache||!!currentUser&&(!manualOrderMetadata||manualOrderMetadata.fromCache||!reminderMetadata||reminderMetadata.fromCache),hasPendingWrites:syncMetadata.hasPendingWrites||manualOrderMetadata?.hasPendingWrites||reminderMetadata?.hasPendingWrites}:null;
+  const state=getSyncState(navigator.onLine,combinedMetadata,syncListenerError||manualOrderError||reminderError,syncWriteCount+manualWrites+reminderWrites);
+  const labels={error:"Error de conexión",offline:"Sin conexión",pending:"Guardando…",cache:"Datos en caché",connecting:"Conectando…",synced:"Datos sincronizados"};
   const pendingCount=offlineItems.length;
   if(pendingCount)labels[state]=state==="offline"?"Sin conexión · "+pendingCount+" local"+(pendingCount===1?"":"es"):state==="synced"||state==="pending"?pendingCount+" cambio"+(pendingCount===1?"":"s")+" pendiente"+(pendingCount===1?"":"s"):labels[state]+" · "+pendingCount+" local"+(pendingCount===1?"":"es");
   const details={
@@ -2087,7 +2060,7 @@ $("loginForm").addEventListener("submit", async event => {
 $("logoutButton").addEventListener("click", async () => {
   if (busy||queueSyncing) {notify("Espera a que termine la operación en curso.","info");return;}
   if((manualWrites||manualOrderMetadata?.hasPendingWrites)&&!persistentCacheRequested){notify("Espera a que se confirme el orden antes de cerrar sesión en este dispositivo sin caché persistente.","info");return;}
-  if((offlineItems.length||manualWrites||manualOrderMetadata?.hasPendingWrites)&&!confirm("Hay cambios pendientes de sincronizar. Los cambios conservados en caché se enviarán al volver a conectar e iniciar sesión con esta cuenta. ¿Cerrar sesión?"))return;
+  if((offlineItems.length||manualWrites||manualOrderMetadata?.hasPendingWrites||reminderWrites||reminderMetadata?.hasPendingWrites)&&!confirm("Hay cambios pendientes de sincronizar. Los cambios conservados en caché se enviarán al volver a conectar e iniciar sesión con esta cuenta. ¿Cerrar sesión?"))return;
   try { await signOut(auth); } catch (error) { showMessage("No se pudo cerrar sesión: " + error.message); }
 });
 
@@ -2101,12 +2074,14 @@ onAuthStateChanged(auth, user => {
     $("sidebarUser").title = user.email||"";
     serverTasks=[];offlineItems=[];offlineReady=false;
     resetDueAlerts();
+    startAlertListener(user);
     startManualOrderListener(user);
     startTaskListener(user);
     initOfflineSession(user);
     refreshBackupReminder(user);
     loadBackupFolder(user);
   } else {
+    stopAlertListener();
     stopManualOrderListener();
     resetDueAlerts();
     queueEpoch++;clearTimeout(queueTimer);queueTimer=null;serverTasks=[];offlineItems=[];offlineReady=false;orphanPlan=null;$("deleteOrphans").hidden=true;$("maintenanceStatus").textContent="No se ha realizado ningún análisis.";renderOfflineUI();
@@ -2122,7 +2097,6 @@ onAuthStateChanged(auth, user => {
     completedPage=1;
     resetKanbanPages();clearKanbanDrag();showKanbanNotice("");
     $("completedSection").open=false;
-    if ($("outlookModal").open) $("outlookModal").close();
     if ($("detailModal").open) $("detailModal").close();
     closeModal(true);
     updateDashboard();
@@ -2490,7 +2464,7 @@ function makeAction(label,action,id,extraClass="") {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "action-button " + extraClass;
-  button.title = action==="outlook" ? "Crear aviso Outlook" : label;
+  button.title = label;
   button.setAttribute("aria-label",button.title);
   button.append(makeUiIcon(action));
   button.dataset.action = action;
@@ -2504,7 +2478,7 @@ function makeTaskActions(id) {
   div.append(
     makeAction("Editar","edit",id),
     makeAction("Duplicar","duplicate",id),
-    makeAction("Outlook","outlook",id,"outlook-action"),
+
     makeAction("Seguimiento","follow",id,"history-action"),
     makeAction("Historial","history",id,"history-action"),
     makeAction("Eliminar","delete",id,"delete-button")
@@ -2706,7 +2680,7 @@ function buildTaskCard(task,completed=false,kanban=false) {
     actions.append(
       makeAction("Editar","edit",task.id),
       makeAction("Duplicar","duplicate",task.id),
-      makeAction("Outlook","outlook",task.id,"outlook-action"),
+
       makeAction("Seguimiento","follow",task.id,"history-action"),
       makeAction("Historial","history",task.id,"history-action"),
       makeAction("Eliminar","delete",task.id,"delete-button")
@@ -2785,7 +2759,7 @@ function renderKanban(filtered=getFilteredTasks(false)){
     header.append(dot,title,count);column.append(header);
     const cards=document.createElement("div");cards.className="kanban-cards";
     const subset=list.slice((page-1)*kanbanPageSize,page*kanbanPageSize);
-    if(!subset.length){const empty=document.createElement("div");empty.className="kanban-empty";empty.textContent="Sin tareas";cards.append(empty);}
+    if(!subset.length){const empty=document.createElement("div");empty.className="kanban-empty";empty.textContent="Sin eventos";cards.append(empty);}
     for(const task of subset)cards.append(buildTaskCard(task,false,true));
     column.append(cards);
     if(totalPages>1){
@@ -3195,8 +3169,6 @@ function openModal(task=null,duplicate=false) {
   $("taskObservations").value = task ? (task.observaciones || "") : "";
   draftSubtasks=normalizedSubtasks(task?.subtareas).map(item=>duplicate?{id:newItemId(),texto:item.texto,hecha:false}:item);
   $("draftSubtaskInput").value="";renderDraftSubtasks();
-  $("taskReminder").value = duplicate ? "" : task ? (task.fechaAviso || "") : "";
-  $("taskAdvance").value = duplicate ? "0" : task ? String(task.anticipacionMinutos ?? 0) : "0";
 
   $("taskModal").hidden = false;
   document.body.style.overflow = "hidden";
@@ -3252,6 +3224,7 @@ function closeFollowModal(force=false){
 function refreshFollowModal(){
   const task=tasks.find(t=>t.id===followupTaskId);
   if(!task){closeFollowModal(true);return;}
+  renderFollowAlerts();
   $("followTaskName").textContent=task.descripcion||"Tarea";
   const subs=normalizedSubtasks(task.subtareas),comments=normalizedComments(task.comentarios),m=followMetrics(task);
   $("followProgressText").textContent=m.done+" / "+m.total+" completadas";
@@ -3344,8 +3317,6 @@ $("taskForm").addEventListener("submit",async event => {
   const dueTime = due?$("taskDueTime").value:"";
   const status = $("taskStatus").value;
   const priority = $("taskPriority").value;
-  const reminder = $("taskReminder").value;
-  const advance = Number($("taskAdvance").value);
 
   if (!description || !assigned) {
     $("formError").textContent =
@@ -3358,7 +3329,7 @@ $("taskForm").addEventListener("submit",async event => {
     return;
   }
 
-  if(due&&(!validDueTime(dueTime)||!parseOutlookDate(due+"T"+dueTime))){
+  if(due&&(!validDueTime(dueTime)||!parseLocalDateTime(due+"T"+dueTime))){
     $("formError").textContent="Selecciona una hora de vencimiento válida.";return;
   }
   if (due && due < assigned) {
@@ -3395,8 +3366,8 @@ $("taskForm").addEventListener("submit",async event => {
       importancia:priority,
       observaciones:$("taskObservations").value,
       subtareas,comentarios:[],
-      fechaAviso:reminder || null,
-      anticipacionMinutos:advance,
+      fechaAviso:editingTaskId?tasks.find(t=>t.id===editingTaskId)?.fechaAviso||null:null,
+      anticipacionMinutos:editingTaskId?Number(tasks.find(t=>t.id===editingTaskId)?.anticipacionMinutos)||0:0,
       fechaFinalizacion:status === "Completada"
         ? (editingTaskId
             ? (tasks.find(t => t.id === editingTaskId)?.fechaFinalizacion || new Date().toISOString())
@@ -3502,11 +3473,12 @@ async function deleteTaskWithHistory(uid,task) {
       throw new Error("La tarea ha cambiado desde otro dispositivo. Revisa sus datos antes de eliminarla.");
     // Leer desde el servidor, no desde una caché potencialmente desactualizada.
     // Los cambios de tarea y las recuperaciones de historial incrementan su versión.
-    const history=await getDocsFromServer(historyQuery);
+    const [history,alerts]=await Promise.all([getDocsFromServer(historyQuery),getDocsFromServer(query(collection(db,"usuarios",uid,"avisos"),where("tareaId","==",task.id)))]);
     if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
     // Evita una eliminación parcial si excede el máximo de escrituras de una transacción.
-    if(history.docs.length>499)throw new Error("La tarea tiene más de 499 movimientos. No se ha eliminado ningún dato; requiere una limpieza administrativa.");
+    if(history.docs.length+alerts.docs.length>499)throw new Error("La tarea tiene más de 499 movimientos y avisos. No se ha eliminado ningún dato; requiere una limpieza administrativa.");
     for(const entry of history.docs)tx.delete(entry.ref);
+    for(const entry of alerts.docs)tx.delete(entry.ref);
     tx.delete(taskRef);
     return history.docs.length;
   });
@@ -3523,10 +3495,6 @@ async function handleTaskAction(action,id) {
     openHistoryModal(task);
     return;
   }
-  if (action === "outlook") {
-    openOutlookModal(task);
-    return;
-  }
   if (action === "edit") {
     openModal(task);
     return;
@@ -3541,7 +3509,7 @@ async function handleTaskAction(action,id) {
     if(task._localDraft){notify("Antes de eliminar esta tarea, sincroniza o descarta su borrador local en Copias de seguridad.","info");return;}
     if(!allowDirectWrite(id))return;
     const confirmed = confirm(
-      `¿Quieres eliminar definitivamente esta tarea y todos sus registros de historial?\n\n${task.descripcion}\n\nSe eliminarán de Firebase. Esta operación no se puede deshacer.`
+      `¿Quieres eliminar definitivamente esta tarea, sus avisos y todos sus registros de historial?\n\n${task.descripcion}\n\nSe eliminarán de Firebase. Esta operación no se puede deshacer.`
     );
 
     if (!confirmed || !currentUser || busy) return;
@@ -3555,7 +3523,7 @@ async function handleTaskAction(action,id) {
       }
       if(historyTaskId===id)closeHistoryModal();
       if(detailTaskId===id&&$("detailModal").open)$("detailModal").close();
-      notify("Tarea eliminada junto con "+removed+" registro"+(removed===1?"":"s")+" de historial.","success");
+      notify("Tarea y sus avisos eliminados junto con "+removed+" registro"+(removed===1?"":"s")+" de historial.","success");
 
     } catch(error) {
       console.error(error);
@@ -3578,6 +3546,7 @@ for (const id of ["taskTableBody","mobileCards","completedTableBody","completedM
 // CALENDARIO: fechas locales, semanas de lunes a domingo
 let calendarDate = new Date();
 let calendarMode = "month";
+let calendarAgendaMode=false;
 let detailTaskId = null;
 const dateLabel = (d, options) => d.toLocaleDateString("es-ES",options);
 function calendarStartOfWeek(date) {
@@ -3608,13 +3577,19 @@ function calendarEvents() {
     if (task.estado === "Completada") continue;
     if (filter && task.estado !== filter) continue;
     for (const [date,type] of [[task.fechaAsignacion,"Asignación"],[task.fechaLimite,"Vencimiento"]]) {
-      if (!date) continue;
+      if (!date || (type==="Asignación"&&!$("calAssignments").checked) || (type==="Vencimiento"&&!$("calDeadlines").checked)) continue;
       if (!map.has(date)) map.set(date,[]);
       map.get(date).push({task,type});
     }
   }
+  if($("calReminders").checked)for(const alert of reminders.filter(isVisibleReminder)){
+    const task=linkedTask(alert);if(filter&&(!task||task.estado!==filter))continue;
+    const date=alert.fechaHora.slice(0,10);if(!map.has(date))map.set(date,[]);
+    map.get(date).push({task:task||{},type:"Aviso",alert});
+  }
   for (const events of map.values()) events.sort((a,b) =>
     a.type.localeCompare(b.type,"es")
+    || (a.type==="Aviso"?a.alert.fechaHora.localeCompare(b.alert.fechaHora):0)
     || (a.type==="Vencimiento"?compareNullableDates(dueTimestamp(a.task),dueTimestamp(b.task)):0)
     || priorities.indexOf(b.task.importancia)-priorities.indexOf(a.task.importancia)
     || String(a.task.descripcion || "").localeCompare(String(b.task.descripcion || ""),"es"));
@@ -3622,6 +3597,7 @@ function calendarEvents() {
 }
 function calendarEventButton(event) {
   const {task,type} = event;
+  if(type==="Aviso")return makeReminderEvent(event.alert);
   const b = document.createElement("button");
   b.type="button";
   b.className="calendar-event priority-"+(priorities.includes(task.importancia)?escapeStatus(task.importancia):"media");
@@ -3648,8 +3624,10 @@ function renderCalendar() {
   const grid=$("calendarGrid"), agenda=$("calendarAgenda");
   grid.replaceChildren();
   agenda.replaceChildren();
-  $("calendarMonth").setAttribute("aria-pressed",String(calendarMode==="month"));
-  $("calendarWeek").setAttribute("aria-pressed",String(calendarMode==="week"));
+  grid.classList.toggle("agenda-only",calendarAgendaMode);agenda.classList.toggle("agenda-only",calendarAgendaMode);$("calendarList").setAttribute("aria-pressed",String(calendarAgendaMode));
+  renderAlertAgenda();
+  $("calendarMonth").setAttribute("aria-pressed",String(calendarMode==="month"&&!calendarAgendaMode));
+  $("calendarWeek").setAttribute("aria-pressed",String(calendarMode==="week"&&!calendarAgendaMode));
   $("calendarPeriod").textContent=calendarMode==="month"
     ? dateLabel(calendarDate,{month:"long",year:"numeric"})
     : dateLabel(start,{day:"numeric",month:"short",year:"numeric"})+" – "+dateLabel(end,{day:"numeric",month:"short",year:"numeric"});
@@ -3671,6 +3649,7 @@ function renderCalendar() {
     number.className="calendar-day-number";
     number.textContent=day.getDate()+(key===localDate()?" · Hoy":"");
     cell.append(number);
+    if(!outside){cell.append(dayAlertAdd(key));attachReminderDrop(cell,key);}
     dayEvents.forEach(e=>cell.append(calendarEventButton(e)));
     grid.append(cell);
     if (!outside && (calendarMode==="week" || dayEvents.length || key===localDate())) {
@@ -3679,10 +3658,11 @@ function renderCalendar() {
       const header=document.createElement("h3");
       header.textContent=dateLabel(day,{weekday:"long",day:"numeric",month:"long"})+(key===localDate()?" · Hoy":"");
       row.append(header);
+      row.append(dayAlertAdd(key));attachReminderDrop(row,key);
       if (!dayEvents.length) {
         const empty=document.createElement("div");
         empty.className="agenda-empty";
-        empty.textContent="Sin tareas";
+        empty.textContent="Sin eventos";
         row.append(empty);
       }
       dayEvents.forEach(e=>row.append(calendarEventButton(e)));
@@ -3693,7 +3673,7 @@ function renderCalendar() {
   if (!agendaCount) {
     const empty=document.createElement("p");
     empty.className="agenda-empty";
-    empty.textContent="No hay asignaciones ni vencimientos en este periodo.";
+    empty.textContent="No hay eventos en este periodo.";
     agenda.append(empty);
   }
 }
@@ -3706,8 +3686,8 @@ function moveCalendar(n) {
 $("calendarPrev").addEventListener("click",()=>moveCalendar(-1));
 $("calendarNext").addEventListener("click",()=>moveCalendar(1));
 $("calendarToday").addEventListener("click",()=>{calendarDate=new Date();renderCalendar();});
-$("calendarMonth").addEventListener("click",()=>{calendarMode="month";renderCalendar();});
-$("calendarWeek").addEventListener("click",()=>{calendarMode="week";renderCalendar();});
+$("calendarMonth").addEventListener("click",()=>{calendarMode="month";calendarAgendaMode=false;renderCalendar();});
+$("calendarWeek").addEventListener("click",()=>{calendarMode="week";calendarAgendaMode=false;renderCalendar();});
 $("calendarStatus").addEventListener("change",renderCalendar);
 
 function refreshDetail() {
@@ -3740,8 +3720,6 @@ function refreshDetail() {
     const current=state?.vencimiento===dueKey(task)?state:null;
     field("Aviso en JCOS",current?.estado==="descartado"?"Descartado":current?.estado==="pospuesto"&&Number.isFinite(current.hasta)?"Pospuesto hasta "+new Date(current.hasta).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"}):"Al vencer la tarea");
   }
-  field("Aviso de Outlook",task.fechaAviso ? formatDate(task.fechaAviso.split("T")[0])+" · "+(task.fechaAviso.split("T")[1]||"") : "Sin aviso");
-  field("Antelación",task.fechaAviso ? (Number(task.anticipacionMinutos)||0)+" min" : "—");
   field("Finalización",task.fechaFinalizacion ? new Date(task.fechaFinalizacion).toLocaleString("es-ES") : "—");
   field("Observaciones",task.observaciones || "Sin observaciones",true);
   content.append(title,badges,fields);
@@ -3763,10 +3741,10 @@ $("detailEdit").addEventListener("click",()=>{
 $("detailDelete").addEventListener("click",()=>handleTaskAction("delete",detailTaskId));
 
 
-// AVISOS OUTLOOK: iCalendar (RFC 5545)
-const outlookAdvances=[0,5,15,30,60,1440,2880,10080];
-let outlookTaskId=null;
-function parseOutlookDate(value) {
+// Fechas y compatibilidad con copias antiguas
+const legacyAdvances=[0,5,15,30,60,1440,2880,10080];
+
+function parseLocalDateTime(value) {
   if(typeof value!=="string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2})?$/.test(value)) return null;
   const d=new Date(value);
   if(!Number.isFinite(d.getTime())) return null;
@@ -3776,113 +3754,16 @@ function parseOutlookDate(value) {
   if(check!==(value.length===16 ? value+":00" : value)) return null;
   return d;
 }
-function toIcsUtc(date) {
-  return date.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}Z$/,"Z");
-}
-function escapeIcsText(value) {
-  return String(value??"").replace(/\\/g,"\\\\").replace(/\r\n|\r|\n/g,"\\n").replace(/;/g,"\\;").replace(/,/g,"\\,");
-}
-function foldIcsLine(line) {
-  // 75 octetos por línea física, sin dividir caracteres UTF-8.
-  const encoder=new TextEncoder();
-  const lines=[];
-  let current="", bytes=0;
-  for(const char of line) {
-    const n=encoder.encode(char).length;
-    if(bytes+n>75) {lines.push(current);current=" ";bytes=1;}
-    current+=char;bytes+=n;
-  }
-  lines.push(current);
-  return lines.join("\r\n");
-}
-function buildOutlookIcs(task,dateValue,advanceValue,now=new Date()) {
-  const start=parseOutlookDate(dateValue), advance=Number(advanceValue);
-  if(!start) throw new Error("Introduce una fecha y hora válidas en la zona horaria del dispositivo.");
-  if(!outlookAdvances.includes(advance)) throw new Error("La antelación del recordatorio no es válida.");
-  const end=new Date(start.getTime()+15*60000);
-  const title=task.descripcion || "Tarea";
-  const priority=({Urgente:1,Alta:3,Media:5,Baja:9})[task.importancia]||5;
-  const description=[
-    "GESTOR DE TAREAS - JCOS",
-    "Estado: "+(task.estado||"—"),
-    "Importancia: "+(task.importancia||"—"),
-    "Asignación: "+formatDate(task.fechaAsignacion),
-    "Fecha límite: "+formatTaskDue(task),
-    "Observaciones: "+(task.observaciones||"Sin observaciones")
-  ].join("\n");
-  const uid=encodeURIComponent(String(task.id||"tarea"))+"-"+toIcsUtc(start)+"@gestor-tareas-jcos";
-  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JCOS//Gestor de tareas//ES","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT",
-    "UID:"+uid,"DTSTAMP:"+toIcsUtc(now),"DTSTART:"+toIcsUtc(start),"DTEND:"+toIcsUtc(end),
-    "SUMMARY:"+escapeIcsText(title),"DESCRIPTION:"+escapeIcsText(description),
-    "PRIORITY:"+priority,"TRANSP:TRANSPARENT","STATUS:CONFIRMED",
-    "BEGIN:VALARM","ACTION:DISPLAY","TRIGGER:"+(advance===0?"PT0M":"-PT"+advance+"M"),
-    "DESCRIPTION:"+escapeIcsText(title),"END:VALARM","END:VEVENT","END:VCALENDAR"];
-  return lines.map(foldIcsLine).join("\r\n")+"\r\n";
-}
-function downloadOutlookEvent(task,dateValue,advanceValue) {
-  const start=parseOutlookDate(dateValue), advance=Number(advanceValue);
-  const ics=buildOutlookIcs(task,dateValue,advance);
-  if(start.getTime()-advance*60000<=Date.now() &&
-     !confirm("El momento del recordatorio ya ha pasado. ¿Quieres descargar el evento igualmente?")) return false;
-  const name=String(task.descripcion||"tarea").normalize("NFC").replace(/[<>:"/\\|?*\x00-\x1f]/g," ").replace(/\s+/g," ").trim().slice(0,65).replace(/[. ]+$/,"")||"tarea";
-  const filename="Aviso-"+name+"-"+dateValue.slice(0,10)+".ics";
-  const url=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"}));
-  const link=document.createElement("a");
-  link.href=url;link.download=filename;
-  document.body.append(link);link.click();link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
-  return true;
-}
-function outlookLocalInput(d) {
+function localDateTimeInput(d) {
   return localDate(d)+"T"+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");
 }
-function updateOutlookPreview() {
-  const date=parseOutlookDate($("outlookDate").value);
-  const box=$("outlookPreview");
-  box.className="outlook-preview";
-  if(!date) {box.textContent="Selecciona una fecha y hora válidas.";return;}
-  const alarm=new Date(date.getTime()-Number($("outlookAdvance").value)*60000);
-  const zone=Intl.DateTimeFormat().resolvedOptions().timeZone || "zona local";
-  box.textContent="Outlook avisará: "+alarm.toLocaleString("es-ES",{dateStyle:"medium",timeStyle:"short"})+" ("+zone+").";
-  if(alarm.getTime()<=Date.now()) {box.classList.add("warning");box.textContent+=" El momento del aviso ya ha pasado.";}
-}
-function openOutlookModal(task) {
-  outlookTaskId=task.id;
-  $("outlookTaskName").textContent=task.descripcion||"Tarea";
-  const saved=parseOutlookDate(task.fechaAviso);
-  const due=parseOutlookDate(dueKey(task));
-  const next=new Date(Date.now()+60*60000);next.setSeconds(0,0);
-  $("outlookDate").value=outlookLocalInput(saved || (due && due.getTime()>Date.now()?due:next));
-  const advance=Number(task.anticipacionMinutos??0);
-  $("outlookAdvance").value=String(saved && outlookAdvances.includes(advance)?advance:15);
-  $("outlookError").textContent="";
-  updateOutlookPreview();
-  if(!$("outlookModal").open) $("outlookModal").showModal();
-}
-$("outlookDate").addEventListener("input",updateOutlookPreview);
-$("outlookAdvance").addEventListener("change",updateOutlookPreview);
-$("outlookClose").addEventListener("click",()=>$("outlookModal").close());
-$("outlookCancel").addEventListener("click",()=>$("outlookModal").close());
-$("outlookModal").addEventListener("close",()=>{outlookTaskId=null;});
-$("outlookForm").addEventListener("submit",event=>{
-  event.preventDefault();
-  $("outlookError").textContent="";
-  const task=tasks.find(t=>t.id===outlookTaskId);
-  if(!task || !currentUser) {$("outlookError").textContent="La tarea ya no está disponible.";return;}
-  try {
-    if(downloadOutlookEvent(task,$("outlookDate").value,$("outlookAdvance").value)) {
-      $("outlookModal").close();notify("Archivo .ics generado. Ábrelo en Outlook para guardar el aviso.","info");
-    }
-  } catch(error) {$("outlookError").textContent=error.message;}
-});
-$("detailOutlook").addEventListener("click",()=>handleTaskAction("outlook",detailTaskId));
 
 // HISTORIAL: registro de cambios en la misma operación atómica que la tarea.
 const historyFields=[
   ["descripcion","Descripción"],["fechaAsignacion","Fecha de asignación"],
   ["fechaLimite","Fecha límite"],["horaLimite","Hora de vencimiento"],["estado","Estado"],["importancia","Importancia"],
-  ["observaciones","Observaciones"],["subtareas","Subtareas"],["comentarios","Comentarios"],["fechaAviso","Fecha y hora del aviso"],
-  ["anticipacionMinutos","Antelación del aviso"],["fechaFinalizacion","Fecha de finalización"]
+  ["observaciones","Observaciones"],["subtareas","Subtareas"],["comentarios","Comentarios"],["fechaAviso","Aviso anterior (datos históricos)"],
+  ["anticipacionMinutos","Antelación anterior (datos históricos)"],["fechaFinalizacion","Fecha de finalización"]
 ];
 const historyClass={Creada:"created",Duplicada:"duplicated",Modificada:"edited",
   Completada:"completed",Reabierta:"reopened",Cancelada:"cancelled",Eliminada:"deleted",Restaurada:"reopened",Subtareas:"edited",Comentario:"created"};
@@ -4060,7 +3941,7 @@ $("detailHistory").addEventListener("click",()=>{
 
 // COPIAS DE SEGURIDAD Y RESTAURACIÓN
 const backupFormat="GESTOR-TAREAS-JCOS";
-const backupSchema=2;
+const backupSchema=3;
 let restorePlan=null;
 let restoreRunning=false;
 let reminderDismissed=false;
@@ -4092,14 +3973,15 @@ function historyBackupRecord(id,data) {
 }
 async function readBackup(uid) {
   if(!canWriteOnline()||offlineItems.length)throw new Error("Conecta y sincroniza los borradores locales antes de realizar esta operación.");
-  const [taskSnap,historySnap]=await Promise.all([
+  const [taskSnap,historySnap,alertSnap]=await Promise.all([
     getDocsFromServer(collection(db,"usuarios",uid,"tareas")),
-    getDocsFromServer(collection(db,"usuarios",uid,"historial"))
+    getDocsFromServer(collection(db,"usuarios",uid,"historial")),
+    getDocsFromServer(collection(db,"usuarios",uid,"avisos"))
   ]);
   if(currentUser?.uid!==uid) throw new Error("La sesión ha cambiado.");
   return {format:backupFormat,version:backupSchema,exportedAt:new Date().toISOString(),ownerUid:uid,
     tareas:taskSnap.docs.map(d=>taskBackupRecord(d.id,d.data())),
-    historial:historySnap.docs.map(d=>historyBackupRecord(d.id,d.data()))};
+    historial:historySnap.docs.map(d=>historyBackupRecord(d.id,d.data())),avisos:alertSnap.docs.map(d=>({...d.data(),id:d.id}))};
 }
 function backupFileStem(label) {
   const d=new Date();return "GESTOR_TAREAS_JCOS_"+label+"_"+localDate(d)+"_"+String(d.getHours()).padStart(2,"0")+"-"+String(d.getMinutes()).padStart(2,"0");
@@ -4313,14 +4195,14 @@ function validateTaskFields(value,name) {
   backupAssert(statuses.includes(value.estado)&&priorities.includes(value.importancia),"Estado o importancia no válidos: "+name);
   backupAssert(typeof value.observaciones==="string"&&value.observaciones.length<=3000,"Observaciones no válidas: "+name);
   backupAssert(value.fechaAviso===null||value.fechaAviso===""||validLocalReminder(value.fechaAviso),"Aviso no válido: "+name);
-  backupAssert(outlookAdvances.includes(value.anticipacionMinutos),"Antelación no válida: "+name);
+  backupAssert(legacyAdvances.includes(value.anticipacionMinutos),"Antelación no válida: "+name);
   backupAssert(value.fechaFinalizacion===null||value.fechaFinalizacion===""||(typeof value.fechaFinalizacion==="string"&&/^\d{4}-\d{2}-\d{2}T/.test(value.fechaFinalizacion)&&Number.isFinite(Date.parse(value.fechaFinalizacion))),"Finalización no válida: "+name);
   return {descripcion:value.descripcion,fechaAsignacion:value.fechaAsignacion,fechaLimite:value.fechaLimite||"",horaLimite:effectiveDueTime(value),estado:value.estado,
     importancia:value.importancia,observaciones:value.observaciones,subtareas:validateFollowItems(value.subtareas,name,"subtareas"),comentarios:validateFollowItems(value.comentarios,name,"comentarios"),fechaAviso:value.fechaAviso||null,
     anticipacionMinutos:value.anticipacionMinutos,fechaFinalizacion:value.fechaFinalizacion||null};
 }
 function validateBackup(data,uid) {
-  backupAssert(data&&data.format===backupFormat&&[1,backupSchema].includes(data.version),"El archivo no pertenece al formato de copias de JCOS o su versión no es compatible.");
+  backupAssert(data&&data.format===backupFormat&&[1,2,backupSchema].includes(data.version),"El archivo no pertenece al formato de copias de JCOS o su versión no es compatible.");
   backupAssert(data.ownerUid===uid,"Esta copia pertenece a otra cuenta de Firebase.");
   backupAssert(typeof data.exportedAt==="string"&&Number.isFinite(Date.parse(data.exportedAt)),"Fecha de la copia no válida.");
   backupAssert(Array.isArray(data.tareas)&&Array.isArray(data.historial),"Faltan los listados de tareas o historial.");
@@ -4342,7 +4224,15 @@ function validateBackup(data,uid) {
       antes:h.antes===null?null:validateTaskFields(h.antes,h.id),despues:h.despues===null?null:validateTaskFields(h.despues,h.id),
       origenId:h.origenId,fecha:validateStamp(h.fecha,h.id,false)};
   });
-  return {format:backupFormat,version:data.version,exportedAt:data.exportedAt,ownerUid:uid,tareas:cleanTasks,historial:cleanHistory};
+  const cleanAlerts=[],alertIds=new Set();
+  if(data.version>=3)backupAssert(Array.isArray(data.avisos)&&data.avisos.length<=20000,"Listado de avisos no válido.");
+  for(const a of data.version>=3?data.avisos:[]){
+    backupAssert(a&&validBackupId(a.id)&&!alertIds.has(a.id)&&typeof a.texto==="string"&&a.texto.trim()&&a.texto.length<=1500&&validLocalReminder(a.fechaHora)&&["activo","cancelado"].includes(a.estado)&&(a.tareaId===null||validBackupId(a.tareaId)),"Aviso no válido o repetido.");
+    alertIds.add(a.id);backupAssert(Array.isArray(a.historial)&&typeof a.creado==="string"&&Number.isFinite(Date.parse(a.creado))&&typeof a.actualizacion==="string"&&Number.isFinite(Date.parse(a.actualizacion)),"Historial de aviso inválido.");
+    const historial=a.historial.map(h=>{backupAssert(h&&typeof h.accion==="string"&&h.accion.length<=100&&typeof h.fecha==="string"&&Number.isFinite(Date.parse(h.fecha))&&validLocalReminder(h.fechaHora)&&typeof h.texto==="string"&&h.texto.length<=1500&&(h.tareaId===null||validBackupId(h.tareaId))&&["activo","cancelado"].includes(h.estado),"Movimiento de aviso inválido.");return {accion:h.accion,fecha:h.fecha,fechaHora:h.fechaHora,texto:h.texto,tareaId:h.tareaId,estado:h.estado};});
+    cleanAlerts.push({id:a.id,texto:a.texto,fechaHora:a.fechaHora,estado:a.estado,tareaId:a.tareaId,creado:a.creado,actualizacion:a.actualizacion,historial});
+  }
+  return {format:backupFormat,version:data.version,exportedAt:data.exportedAt,ownerUid:uid,tareas:cleanTasks,historial:cleanHistory,avisos:cleanAlerts};
 }
 function restoreFields(t) {const r=historySnapshot(t);r.fechaLimite=r.fechaLimite||"";r.fechaAviso=r.fechaAviso||null;r.fechaFinalizacion=r.fechaFinalizacion||null;return r;}
 function taskFingerprint(t){return JSON.stringify([restoreFields(t),t.version||1,stampData(t.actualizacion)]);}
@@ -4367,7 +4257,8 @@ function makeRestorePlan(data,live) {
   }
   const knownTaskIds=new Set([...current.keys(),...data.tareas.map(t=>t.id)]);
   const missing=data.historial.filter(h=>!histIds.has(h.id));
-  return {uid:data.ownerUid,data,added,conflicts,equal,missingHistory:missing.filter(h=>knownTaskIds.has(h.tareaId)),orphanHistory:missing.filter(h=>!knownTaskIds.has(h.tareaId)).length,existingHistory:data.historial.filter(h=>histIds.has(h.id)).length};
+  const liveAlertIds=new Set((live.avisos||[]).map(a=>a.id)),missingAlerts=(data.avisos||[]).filter(a=>!liveAlertIds.has(a.id)&&(!a.tareaId||knownTaskIds.has(a.tareaId)));
+  return {uid:data.ownerUid,data,added,conflicts,equal,missingAlerts,missingHistory:missing.filter(h=>knownTaskIds.has(h.tareaId)),orphanHistory:missing.filter(h=>!knownTaskIds.has(h.tareaId)).length,existingHistory:data.historial.filter(h=>histIds.has(h.id)).length};
 }
 function closeRestore() {
   if(restoreRunning)return;
@@ -4381,7 +4272,7 @@ function closeRestore() {
 function renderRestorePlan(plan) {
   $("restoreFileInfo").textContent="Copia del "+new Date(plan.data.exportedAt).toLocaleString("es-ES")+" · "+plan.data.tareas.length+" tareas · "+plan.data.historial.length+" movimientos.";
   $("restoreStats").replaceChildren();
-  for(const [name,n] of [["Tareas nuevas",plan.added.length],["Tareas con diferencias",plan.conflicts.length],["Tareas iguales (se omiten)",plan.equal],["Registros históricos nuevos",plan.missingHistory.length],["Historiales sin tarea (omitidos)",plan.orphanHistory]]) {
+  for(const [name,n] of [["Avisos nuevos",plan.missingAlerts.length],["Tareas nuevas",plan.added.length],["Tareas con diferencias",plan.conflicts.length],["Tareas iguales (se omiten)",plan.equal],["Registros históricos nuevos",plan.missingHistory.length],["Historiales sin tarea (omitidos)",plan.orphanHistory]]) {
     const row=document.createElement("div");row.className="restore-stat";const strong=document.createElement("strong");strong.textContent=n;
     row.append(strong,document.createTextNode(name));$("restoreStats").append(row);
   }
@@ -4393,6 +4284,7 @@ function renderRestorePlan(plan) {
     const li=document.createElement("li");li.textContent=item.descripcion+" · "+item.estado+" · "+formatTaskDue(item);
     $("restoreNewList").append(li);
   }
+  $("restoreAlerts").checked=plan.missingAlerts.length>0;$("restoreAlerts").disabled=!plan.missingAlerts.length;
   $("restoreHistory").checked=plan.missingHistory.length>0;$("restoreHistory").disabled=!plan.missingHistory.length;
   $("restoreConflicts").replaceChildren();
   for(const item of plan.conflicts) {
@@ -4489,12 +4381,13 @@ $("restoreApply").addEventListener("click",async()=>{
   const plan=restorePlan,uid=plan.uid;
   const selected=new Set([...$("restoreConflicts").querySelectorAll('input[data-restore-task-id]:checked')].map(e=>e.dataset.restoreTaskId));
   const added=$("restoreNew").checked?plan.added:[],updated=plan.conflicts.filter(c=>selected.has(c.incoming.id)),history=$("restoreHistory").checked?plan.missingHistory:[];
-  if(!added.length&&!updated.length&&!history.length){restoreProgress("Selecciona al menos una opción.","error");return;}
-  if(!confirm("¿Confirmas la restauración? Se recuperarán "+added.length+" tareas nuevas, se actualizarán "+updated.length+" y se intentarán recuperar "+history.length+" registros históricos. No se eliminarán datos."))return;
+  const alerts=$("restoreAlerts").checked?plan.missingAlerts:[];
+  if(!added.length&&!updated.length&&!history.length&&!alerts.length){restoreProgress("Selecciona al menos una opción.","error");return;}
+  if(!confirm("¿Confirmas la restauración? Se recuperarán "+added.length+" tareas nuevas, se actualizarán "+updated.length+" y se intentarán recuperar "+history.length+" registros históricos y "+alerts.length+" avisos nuevos. No se eliminarán datos."))return;
   restoreRunning=true;setBackupBusy(true);beginSyncWrite();
-  for(const id of ["restoreApply","restoreCancel","restoreClose","restoreNew","restoreHistory"])$(id).disabled=true;
+  for(const id of ["restoreApply","restoreCancel","restoreClose","restoreNew","restoreHistory","restoreAlerts"])$(id).disabled=true;
   $("restoreConflicts").querySelectorAll("input").forEach(i=>i.disabled=true);
-  const counts={added:0,updated:0,same:0,conflict:0,history:0,historySkipped:0};let failure=null;
+  const counts={added:0,updated:0,same:0,conflict:0,history:0,historySkipped:0,alerts:0,alertsSkipped:0};let failure=null;
   try {
     for(const item of added) {
       counts[await restoreOneTask(uid,item,null)]++;
@@ -4509,10 +4402,21 @@ $("restoreApply").addEventListener("click",async()=>{
       counts.history+=result.count;counts.historySkipped+=result.skipped;
       restoreProgress("Recuperando historial… "+counts.history+" registros nuevos.");
     }
+    for(const a of alerts){
+      const ref=doc(db,"usuarios",uid,"avisos",a.id);
+      const restored=await runTransaction(db,async tx=>{
+        const old=await tx.get(ref);if(old.exists())return false;
+        if(a.tareaId&&!(await tx.get(doc(db,"usuarios",uid,"tareas",a.tareaId))).exists())return false;
+        if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
+        const {id,...fields}=a;tx.set(ref,fields);return true;
+      });
+      if(restored)counts.alerts++;else counts.alertsSkipped++;
+      restoreProgress("Recuperando avisos… "+counts.alerts+" guardados.");
+    }
   } catch(error){failure=error;console.error(error);}
   finally{
     restoreRunning=false;setBackupBusy(false);endSyncWrite();
-    const summary=counts.added+" tareas recuperadas; "+counts.updated+" actualizadas; "+counts.history+" registros históricos recuperados; "+counts.conflict+" conflictos omitidos; "+(counts.historySkipped+plan.orphanHistory)+" registros sin tarea omitidos.";
+    const summary=counts.alerts+" avisos recuperados; "+counts.alertsSkipped+" avisos omitidos; "+counts.added+" tareas recuperadas; "+counts.updated+" actualizadas; "+counts.history+" registros históricos recuperados; "+counts.conflict+" conflictos omitidos; "+(counts.historySkipped+plan.orphanHistory)+" registros sin tarea omitidos.";
     const note=failure?"Restauración interrumpida: "+failure.message+"\n"+summary+"\nLas operaciones confirmadas se conservan. Vuelve a seleccionar la copia para revisar y continuar.":"Restauración terminada. "+summary;
     if(currentUser?.uid===uid) {
       backupStatus(note,failure?"error":"success");
@@ -4550,10 +4454,10 @@ function excelLocalDateTime(value) {
 }
 const statusStyle={Pendiente:4,"En curso":5,Bloqueada:6,Completada:7,Cancelada:8};
 const importanceStyle={Baja:8,Media:5,Alta:6,Urgente:9};
-const xlsxHeader=["Descripción","Fecha de asignación","Fecha y hora límite","Estado","Importancia","Observaciones","Fecha y hora del aviso","Antelación (min)","Finalización","ID"];
+const xlsxHeader=["Descripción","Fecha de asignación","Fecha y hora límite","Estado","Importancia","Observaciones","Finalización","ID"];
 function xlsxTaskRow(t) {
   return [t.descripcion,excelDate(t.fechaAsignacion),t.fechaLimite?excelLocalDateTime(dueKey(t)):"Sin vencimiento",{v:t.estado,s:statusStyle[t.estado]||0},{v:t.importancia,s:importanceStyle[t.importancia]||0},
-    t.observaciones,excelLocalDateTime(t.fechaAviso),t.anticipacionMinutos,excelDateTime(t.fechaFinalizacion),t.id];
+    t.observaciones,excelDateTime(t.fechaFinalizacion),t.id];
 }
 function buildWorkbookSheets(data) {
   const count=st=>data.tareas.filter(t=>t.estado===st).length;
@@ -4561,7 +4465,7 @@ function buildWorkbookSheets(data) {
   const late=data.tareas.filter(task=>isOverdue(task,referenceNow)).length;
   const sheets=[{name:"Resumen",widths:[36,34],rows:[["Indicador","Valor"],["Generado",excelDateTime(data.exportedAt)],["Total tareas",data.tareas.length],...statuses.map(s=>[s,count(s)]),["Retrasadas",late],["Movimientos históricos",data.historial.length]]}];
   const names={Pendiente:"Pendientes","En curso":"En curso",Bloqueada:"Bloqueadas",Completada:"Completadas",Cancelada:"Canceladas"};
-  for(const status of statuses) sheets.push({name:names[status],widths:[45,19,23,17,15,65,23,20,23,25],rows:[xlsxHeader,...data.tareas.filter(t=>t.estado===status).sort((a,b)=>compareNullableDates(dueTimestamp(a),dueTimestamp(b))||a.descripcion.localeCompare(b.descripcion,"es")).map(xlsxTaskRow)]});
+  for(const status of statuses) sheets.push({name:names[status],widths:[45,19,23,17,15,65,23,25],rows:[xlsxHeader,...data.tareas.filter(t=>t.estado===status).sort((a,b)=>compareNullableDates(dueTimestamp(a),dueTimestamp(b))||a.descripcion.localeCompare(b.descripcion,"es")).map(xlsxTaskRow)]});
   const rows=[["Fecha del cambio","Tarea","ID tarea","Operación","Campo","Antes","Después","ID movimiento"]];
   const sorted=[...data.historial].sort((a,b)=>(b.fecha?.seconds||0)-(a.fecha?.seconds||0)||(b.fecha?.nanoseconds||0)-(a.fecha?.nanoseconds||0));
   for(const h of sorted){
@@ -4581,6 +4485,13 @@ function buildWorkbookSheets(data) {
     for(const item of normalizedComments(t.comentarios))commentRows.push([t.descripcion,t.id,excelDateTime(item.fecha),item.texto]);
   }
   sheets.push({name:"Subtareas",widths:[45,25,65,16],rows:subRows},{name:"Comentarios",widths:[45,25,23,85],rows:commentRows});
+  const avisos=[["Texto","Fecha y hora","Estado","Tarea","ID tarea","ID aviso"]],movimientos=[["ID aviso","Fecha movimiento","Acción","Texto","Fecha del aviso","ID tarea","Estado"]];
+  for(const a of data.avisos||[]){
+    const t=data.tareas.find(t=>t.id===a.tareaId);
+    avisos.push([a.texto,excelLocalDateTime(a.fechaHora),a.estado==="cancelado"?"Cancelado":t?.estado==="Completada"?"Oculto":"Activo",t?.descripcion||(a.tareaId?"Tarea no disponible":"Independiente"),a.tareaId||"",a.id]);
+    for(const h of a.historial||[])movimientos.push([a.id,excelDateTime(h.fecha),h.accion,h.texto,excelLocalDateTime(h.fechaHora),h.tareaId||"",h.estado]);
+  }
+  sheets.push({name:"Avisos",widths:[65,23,19,45,25,25],rows:avisos},{name:"Historial avisos",widths:[25,23,22,65,23,25,19],rows:movimientos});
   return sheets;
 }
 function xlsxSheetXml(sheet) {
@@ -4666,8 +4577,8 @@ function printableTaskReport(data,status) {
   table.append(tbody);area.append(table);
   // Seguimiento agrupado por tarea: un solo encabezado para sus subtareas y comentarios.
   const groups=filtered.map(t=>({task:t,subs:normalizedSubtasks(t.subtareas),comments:normalizedComments(t.comentarios)})).filter(g=>g.subs.length||g.comments.length);
-  if(!groups.length)return;
-  const followHeading=document.createElement("h2");followHeading.className="report-followup-title";followHeading.textContent="Seguimiento por tarea";area.append(followHeading);
+
+  const followHeading=document.createElement("h2");followHeading.className="report-followup-title";followHeading.textContent="Seguimiento por tarea";if(groups.length)area.append(followHeading);
   for(const {task,subs,comments} of groups){
     const group=document.createElement("section");group.className="report-task-group";
     const name=document.createElement("h3");name.className="report-task-heading";name.textContent=task.descripcion||"Sin descripción";
@@ -4699,6 +4610,12 @@ function printableTaskReport(data,status) {
     }
     area.append(group);
   }
+  const avisos=(data.avisos||[]).filter(a=>!a.tareaId||filtered.some(t=>t.id===a.tareaId));
+  if(avisos.length){
+    const h=document.createElement("h2");h.textContent="Avisos de calendario";area.append(h);
+    const groups=new Map();for(const a of sortedReminders(avisos)){const id=a.tareaId||"";if(!groups.has(id))groups.set(id,[]);groups.get(id).push(a);}
+    for(const [id,list] of groups){const section=document.createElement("section");section.className="report-task-group";const name=document.createElement("h3");name.className="report-task-heading";const t=filtered.find(t=>t.id===id);name.textContent=t?.descripcion||"Avisos independientes";section.append(name);const ul=document.createElement("ul");ul.className="report-follow-list";for(const a of list){const li=document.createElement("li");li.textContent=reminderDate(a)+" · "+(a.estado==="cancelado"?"Cancelado":t?.estado==="Completada"?"Oculto":"Activo")+" · "+a.texto;li.style.whiteSpace="pre-wrap";ul.append(li);}section.append(ul);area.append(section);}
+  }
 }
 $("backupPrint").addEventListener("click",async()=>{
   if(!currentUser||busy)return;
@@ -4706,11 +4623,10 @@ $("backupPrint").addEventListener("click",async()=>{
   try {
     if(!canWriteOnline()||offlineItems.length){
       if(!confirm("El informe incluirá datos locales y posibles cambios sin sincronizar. ¿Continuar?"))return;
-      printableTaskReport({exportedAt:new Date().toISOString(),tareas:tasks,local:true},status);
+      printableTaskReport({exportedAt:new Date().toISOString(),tareas:tasks,avisos:reminders,local:true},status);
     }else{
-      const snap=await getDocsFromServer(collection(db,"usuarios",uid,"tareas"));
-      if(currentUser?.uid!==uid)throw new Error("La sesión ha cambiado.");
-      printableTaskReport({exportedAt:new Date().toISOString(),tareas:snap.docs.map(d=>taskBackupRecord(d.id,d.data()))},status);
+      const data=await readBackup(uid);
+      printableTaskReport(data,status);
     }
     backupStatus("Informe preparado. Selecciona «Guardar como PDF» si quieres conservarlo como archivo.","success");
     window.print();
@@ -4766,10 +4682,9 @@ function renderMergedTasks(){
     map.set(entry.taskId,{...base,...entry.data,id:entry.taskId,version:entry.expectedVersion||1,comentarios:normalizedComments(base.comentarios||entry.data.comentarios),_localDraft:entry});
   }
   tasks=[...map.values()];updateDashboard();renderTasks();renderCalendar();
-  checkDueAlerts();
+  checkDueAlerts();checkCustomAlerts();
   if($("detailModal").open)refreshDetail();
   if($("followModal").open)refreshFollowModal();
-  if($("outlookModal").open&&!tasks.some(t=>t.id===outlookTaskId))$("outlookModal").close();
 }
 async function refreshLocalQueue(uid,render=true){
   if(!trustedDevice||!offlineReady)return;
@@ -4913,7 +4828,7 @@ $("offlineQueueGo").addEventListener("click",()=>showPage("backup"));
 $("offlineRetry").addEventListener("click",()=>syncOfflineQueue());
 try{offlineChannel=new BroadcastChannel("jcos-offline-gestor-tareas-ae975");offlineChannel.onmessage=()=>{if(currentUser&&offlineReady)refreshLocalQueue(currentUser.uid).then(scheduleQueueSync).catch(console.warn);};}catch{}
 $("offlineTrustToggle").addEventListener("click",async()=>{
-  if(busy||queueSyncing||offlineItems.length||manualWrites||manualOrderMetadata?.hasPendingWrites){notify("Sincroniza o descarta los cambios locales antes de modificar la caché.","info");return;}
+  if(busy||queueSyncing||offlineItems.length||manualWrites||manualOrderMetadata?.hasPendingWrites||reminderWrites||reminderMetadata?.hasPendingWrites){notify("Sincroniza o descarta los cambios locales antes de modificar la caché.","info");return;}
   if(!trustedDevice){if(confirm("¿Activar caché persistente en este dispositivo de confianza?")){localStorage.setItem(TRUST_KEY,"yes");location.reload();}return;}
   if(!confirm("¿Desactivar y borrar la caché de Firestore en este navegador? Cierra las demás pestañas de JCOS antes de continuar."))return;
   try{
@@ -5033,7 +4948,7 @@ function checkDueAlerts(){
   $("dueAlertName").textContent=item.task.descripcion||"Tarea";
   $("dueAlertDue").textContent="Vencimiento: "+formatTaskDue(item.task);
   $("dueAlertNote").textContent=item.postponed?"Recordatorio pospuesto pendiente desde "+new Date(item.at).toLocaleString("es-ES",{dateStyle:"short",timeStyle:"short"})+".":"La tarea ha alcanzado su fecha y hora límite.";
-  $("dueAlertSnooze").value=outlookLocalInput(new Date(Date.now()+60*60000));
+  $("dueAlertSnooze").value=localDateTimeInput(new Date(Date.now()+60*60000));
   $("dueAlertError").textContent="";
   updateDueAlertButtons();
   dialog.showModal();
@@ -5044,7 +4959,7 @@ function resolveDueAlert(postpone){
   if(!item){checkDueAlerts();return;}
   let until=null;
   if(postpone){
-    const value=parseOutlookDate($("dueAlertSnooze").value);
+    const value=parseLocalDateTime($("dueAlertSnooze").value);
     if(!value||value.getTime()<=Date.now()){
       $("dueAlertError").textContent="Selecciona una fecha y hora futura válida.";$("dueAlertSnooze").focus();return;
     }
@@ -5064,7 +4979,7 @@ function resolveDueAlert(postpone){
   }).finally(()=>{
     if(currentUser?.uid!==uid||generation!==manualOrderGeneration)return;
     if(dueAlertPending.get(id)===action)dueAlertPending.delete(id);
-    manualWrites=Math.max(0,manualWrites-1);renderSyncIndicator();checkDueAlerts();
+    manualWrites=Math.max(0,manualWrites-1);renderSyncIndicator();renderAlertAgenda();checkDueAlerts();
   });
   checkDueAlerts();
 }
@@ -5075,18 +4990,173 @@ $("dueAlertModal").addEventListener("cancel",event=>event.preventDefault());
 // Revisar de nuevo al regresar de una pestaña suspendida, al abrir y periódicamente.
 function dueAlertTick(){
   if(!currentUser||document.hidden)return;
-  const signature=localDate()+"|"+tasks.filter(t=>isOverdue(t)).map(t=>t.id).sort().join(",");
+  const signature=localDate()+"|"+tasks.filter(t=>isOverdue(t)).map(t=>t.id).sort().join(",")+"|"+pendingCustomAlerts().map(a=>a.id).join(",");
   if(signature!==dueVisualSignature&&!manualDrag){
     dueVisualSignature=signature;updateDashboard();renderTasks();renderCalendar();
   }
-  checkDueAlerts();
+  checkDueAlerts();checkCustomAlerts();
 }
 window.addEventListener("focus",dueAlertTick);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)dueAlertTick();});
 window.addEventListener("online",()=>{setTimeout(dueAlertTick,500);});
 window.addEventListener("offline",()=>{if($("dueAlertModal").open)updateDueAlertButtons();});
-document.addEventListener("close",()=>setTimeout(checkDueAlerts,0),true);
+document.addEventListener("close",()=>setTimeout(()=>{checkDueAlerts();checkCustomAlerts();},0),true);
 setInterval(dueAlertTick,5000);
+
+// FASE 8: avisos autónomos y vinculados.
+function linkedTask(a){return a.tareaId?tasks.find(t=>t.id===a.tareaId):null;}
+function isVisibleReminder(a){return a.estado==="activo"&&(!a.tareaId||(linkedTask(a)&&linkedTask(a).estado!=="Completada"));}
+function reminderLabel(a){return a.estado==="cancelado"?"Cancelado":a.tareaId&&!isVisibleReminder(a)?"Oculto por estado de tarea":Date.parse(a.fechaHora)<=Date.now()?"Vencido":"Programado";}
+function reminderDate(a){return formatDate(a.fechaHora.slice(0,10))+" · "+a.fechaHora.slice(11,16);}
+function sortedReminders(list){return [...list].sort((a,b)=>a.fechaHora.localeCompare(b.fechaHora)||a.id.localeCompare(b.id));}
+function availableReminderWrites(){return !!currentUser&&!!reminderMetadata&&!reminderError&&(navigator.onLine||trustedDevice&&persistentCacheRequested&&offlineReady);}
+function startAlertListener(user){
+  stopAlertListener();const generation=reminderGeneration;
+  reminderUnsubscribe=onSnapshot(collection(db,"usuarios",user.uid,"avisos"),{includeMetadataChanges:true},snap=>{
+    if(currentUser?.uid!==user.uid||generation!==reminderGeneration)return;
+    const changed=snap.docChanges().length>0||!reminderMetadata;
+    reminderMetadata=snap.metadata;reminderError=false;
+    reminders=snap.docs.map(d=>({...d.data(),id:d.id})).filter(a=>typeof a.fechaHora==="string"&&validLocalReminder(a.fechaHora)&&typeof a.texto==="string");
+    renderSyncIndicator();
+    if(changed){renderCalendar();if($("followModal").open)renderFollowAlerts();checkCustomAlerts();}
+  },error=>{if(generation!==reminderGeneration)return;reminderError=true;renderSyncIndicator();notify("No se pudieron cargar los avisos. Revisa las reglas de Firestore: "+error.message,"error");});
+}
+function stopAlertListener(){
+  reminderGeneration++;reminderUnsubscribe?.();reminderUnsubscribe=null;reminders=[];reminderMetadata=null;reminderError=false;reminderWrites=0;customCurrentId=null;customMuted.clear();
+  for(const id of ["alertEditor","customAlertModal"])if($(id).open)$(id).close();
+  $("alertBellCount").textContent="0";
+}
+function writeReminder(a,changes,action,remove=false){
+  if(!availableReminderWrites()){notify("No se pueden guardar avisos en este momento. Comprueba la conexión y los permisos.","error");return false;}
+  const uid=currentUser.uid,generation=reminderGeneration;
+  const ref=a?doc(db,"usuarios",uid,"avisos",a.id):doc(collection(db,"usuarios",uid,"avisos"));
+  const entry={accion:action,fecha:new Date().toISOString(),fechaHora:changes.fechaHora||a?.fechaHora||"",texto:changes.texto||a?.texto||"",tareaId:changes.tareaId===undefined?a?.tareaId||null:changes.tareaId,estado:changes.estado||a?.estado||"activo"};
+  reminderWrites++;renderSyncIndicator();
+  let promise;
+  if(remove)promise=deleteDoc(ref);
+  else if(a)promise=updateDoc(ref,{...changes,actualizacion:entry.fecha,historial:arrayUnion(entry)});
+  else promise=setDoc(ref,{...changes,estado:"activo",creado:entry.fecha,actualizacion:entry.fecha,historial:[entry]});
+  customMuted.set(ref.id,Date.now()+1500);
+  promise.then(()=>{if(generation===reminderGeneration)notify(remove?"Aviso eliminado.":"Aviso guardado.","success");}).catch(error=>{if(generation===reminderGeneration)notify("No se pudo guardar el aviso: "+error.message,"error");}).finally(()=>{if(generation===reminderGeneration){reminderWrites=Math.max(0,reminderWrites-1);renderSyncIndicator();checkCustomAlerts();}});
+  return true;
+}
+function alertRow(a,showTask=true){
+  const row=document.createElement("div");row.className="alert-row"+(isVisibleReminder(a)&&Date.parse(a.fechaHora)<=Date.now()?" is-late":"");
+  const content=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
+  title.textContent=a.texto;sub.textContent=reminderDate(a)+" · "+reminderLabel(a)+(showTask?" · "+(linkedTask(a)?.descripcion||(a.tareaId?"Tarea no disponible":"Independiente")):"");
+  content.append(title,sub);const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent="Gestionar";button.addEventListener("click",()=>openAlertEditor(a.id));row.append(content,button);return row;
+}
+function renderFollowAlerts(){
+  const root=$("followAlerts");root.replaceChildren();
+  const list=sortedReminders(reminders.filter(a=>a.tareaId===followupTaskId));
+  if(!list.length){const p=document.createElement("p");p.className="follow-empty";p.textContent="No hay avisos personalizados.";root.append(p);}
+  list.forEach(a=>root.append(alertRow(a,false)));
+}
+function renderAlertAgenda(){
+  const root=$("alertAgenda");root.replaceChildren();
+  const selection=$("alertAgendaFilter").value;
+  const list=sortedReminders(reminders.filter(a=>selection==="all"?true:isVisibleReminder(a)&&(selection!=="late"||Date.parse(a.fechaHora)<=Date.now())));
+  const due=pendingDueAlerts(tasks,effectiveAlertStates(dueAlertStates,dueAlertPending));
+  for(const item of due){
+    const row=document.createElement("div");row.className="alert-row is-late";const content=document.createElement("div"),title=document.createElement("strong"),sub=document.createElement("small");
+    title.textContent=item.task.descripcion;sub.textContent="Vencimiento automático · "+formatTaskDue(item.task);content.append(title,sub);
+    const button=document.createElement("button");button.type="button";button.className="secondary-button";button.textContent="Abrir tarea";button.onclick=()=>openDetail(item.task.id);row.append(content,button);root.append(row);
+  }
+  if(!list.length&&!due.length){const p=document.createElement("p");p.className="agenda-empty";p.textContent="No hay avisos para mostrar.";root.append(p);}
+  list.forEach(a=>root.append(alertRow(a)));
+  updateAlertBell();
+}
+function updateAlertBell(){
+  const custom=reminders.filter(a=>isVisibleReminder(a)&&Date.parse(a.fechaHora)<=Date.now()).length;
+  const due=pendingDueAlerts(tasks,effectiveAlertStates(dueAlertStates,dueAlertPending)).length;
+  $("alertBellCount").textContent=custom+due;
+  $("alertBell").title=custom+" avisos personalizados y "+due+" vencimientos pendientes";
+}
+function openAlertEditor(id=null,taskId=null,date=null){
+  if(!currentUser)return;
+  const a=id?reminders.find(x=>x.id===id):null;if(id&&!a)return;
+  editReminderId=id;
+  $("alertEditorTitle").textContent=a?"Gestionar aviso":"Nuevo aviso";
+  $("alertText").value=a?.texto||"";$("alertDate").value=a?.fechaHora||(date?date+"T09:00":localDateTimeInput(new Date(Date.now()+60*60000)));
+  const select=$("alertTask");select.replaceChildren(new Option("Aviso independiente",""));
+  const linked=a?.tareaId||taskId||"";
+  for(const t of tasks.filter(t=>!t._localDraft&&(t.estado!=="Completada"||t.id===linked)).sort((a,b)=>a.descripcion.localeCompare(b.descripcion,"es")))select.add(new Option(t.descripcion,t.id));
+  if(linked&&![...select.options].some(o=>o.value===linked))select.add(new Option("Tarea no disponible",linked));
+  select.value=linked;
+  $("alertStatus").textContent=a?reminderLabel(a):"Se mostrará un aviso emergente en la fecha indicada.";
+  $("alertError").textContent="";$("alertToggle").hidden=!a;$("alertDelete").hidden=!a;$("alertOpenTask").hidden=!linkedTask(a||{tareaId:linked});
+  $("alertToggle").textContent=a?.estado==="cancelado"?"Reactivar aviso":"Cancelar aviso";
+  $("alertHistoryBox").hidden=!a;$("alertHistoryBox").open=false;$("alertHistory").replaceChildren();
+  for(const h of [...(a?.historial||[])].reverse()){
+    const item=document.createElement("div");item.className="alert-history-entry";item.textContent=new Date(h.fecha).toLocaleString("es-ES")+" · "+h.accion+"\n"+(h.fechaHora||"")+" · "+(h.texto||"");$("alertHistory").append(item);
+  }
+  $("alertEditor").showModal();
+}
+$("alertEditorClose").onclick=()=>$("alertEditor").close();
+$("alertTask").onchange=()=>{$("alertOpenTask").hidden=!tasks.some(t=>t.id===$("alertTask").value);};
+$("alertOpenTask").onclick=()=>{const id=$("alertTask").value;if(!tasks.some(t=>t.id===id))return;$("alertEditor").close();if($("followModal").open){closeFollowModal();if($("followModal").open)return;}openDetail(id);};
+$("alertForm").onsubmit=e=>{
+  e.preventDefault();const a=editReminderId?reminders.find(x=>x.id===editReminderId):null;
+  if(editReminderId&&!a){$("alertError").textContent="El aviso ya no existe.";return;}
+  const texto=$("alertText").value.trim(),fechaHora=$("alertDate").value,tareaId=$("alertTask").value||null;
+  if(!texto||!parseLocalDateTime(fechaHora)){ $("alertError").textContent="Introduce texto y una fecha y hora válidas.";return;}
+  if(tareaId&&!tasks.some(t=>t.id===tareaId&&!t._localDraft)){$("alertError").textContent="La tarea debe estar guardada antes de vincular el aviso.";return;}
+  if(writeReminder(a,{texto,fechaHora,tareaId},a?"Editado":"Creado"))$("alertEditor").close();
+};
+$("alertToggle").onclick=()=>{const a=reminders.find(x=>x.id===editReminderId);if(a&&writeReminder(a,{estado:a.estado==="cancelado"?"activo":"cancelado"},a.estado==="cancelado"?"Reactivado":"Cancelado"))$("alertEditor").close();};
+$("alertDelete").onclick=()=>{const a=reminders.find(x=>x.id===editReminderId);if(a&&confirm("¿Eliminar definitivamente este aviso y su historial?")&&writeReminder(a,{},"Eliminado",true))$("alertEditor").close();};
+$("followNewAlert").onclick=()=>openAlertEditor(null,followupTaskId);
+$("calendarNewAlert").onclick=()=>openAlertEditor();
+$("calendarList").onclick=()=>{calendarAgendaMode=true;renderCalendar();};
+for(const id of ["calAssignments","calDeadlines","calReminders"])$(id).onchange=renderCalendar;
+$("alertAgendaFilter").onchange=renderAlertAgenda;
+$("alertBell").onclick=()=>{showPage("calendar");$("alertAgendaFilter").value="late";renderAlertAgenda();$("calendarAlerts").scrollIntoView({behavior:"smooth",block:"start"});dueAlertTick();};
+function dayAlertAdd(date){const b=document.createElement("button");b.type="button";b.className="calendar-add-alert";b.textContent="+";b.title="Añadir aviso el "+formatDate(date);b.setAttribute("aria-label",b.title);b.onclick=()=>openAlertEditor(null,null,date);return b;}
+function makeReminderEvent(a){
+  const b=document.createElement("button");b.type="button";b.className="calendar-event calendar-alert";
+  const label=document.createElement("span");label.className="calendar-event-type";label.textContent="🔔 Aviso · "+a.fechaHora.slice(11,16)+(Date.parse(a.fechaHora)<=Date.now()?" · Vencido":"");
+  const text=document.createElement("span");text.className="calendar-event-title";text.textContent=a.texto;
+  b.append(label,text);b.onclick=()=>openAlertEditor(a.id);b.draggable=true;
+  b.ondragstart=e=>{reminderDragId=a.id;e.dataTransfer.setData("text/plain",a.id);e.dataTransfer.effectAllowed="move";};
+  b.ondragend=()=>{reminderDragId=null;document.querySelectorAll(".alert-drop").forEach(el=>el.classList.remove("alert-drop"));};return b;
+}
+function attachReminderDrop(cell,date){
+  cell.ondragover=e=>{if(reminderDragId){e.preventDefault();e.dataTransfer.dropEffect="move";cell.classList.add("alert-drop");}};
+  cell.ondragleave=e=>{if(!cell.contains(e.relatedTarget))cell.classList.remove("alert-drop");};
+  cell.ondrop=e=>{if(!reminderDragId)return;e.preventDefault();cell.classList.remove("alert-drop");const a=reminders.find(x=>x.id===reminderDragId);reminderDragId=null;if(!a)return;const fechaHora=date+a.fechaHora.slice(10);if(fechaHora!==a.fechaHora&&parseLocalDateTime(fechaHora))writeReminder(a,{fechaHora},"Movido en calendario");};
+}
+function pendingCustomAlerts(){return sortedReminders(reminders.filter(a=>isVisibleReminder(a)&&Date.parse(a.fechaHora)<=Date.now()));}
+function checkCustomAlerts(){
+  if(!currentUser)return;updateAlertBell();if(document.hidden)return;
+  const dialog=$("customAlertModal"),pending=pendingCustomAlerts();
+  if(dialog.open){
+    const active=pending.find(a=>a.id===customCurrentId);
+    if(active){$("customAlertCount").textContent=pending.length+" pendientes";return;}
+    customCurrentId=null;dialog.close();
+  }
+  if(busy||manualDrag||reminderDragId||!$("taskModal").hidden||document.querySelector("dialog[open]"))return;
+  const a=pending.find(a=>Date.now()>=(customMuted.get(a.id)||0));if(!a)return;
+  customCurrentId=a.id;$("customAlertCount").textContent=pending.length+" pendientes";$("customAlertText").textContent=a.texto;
+  $("customAlertTask").textContent=linkedTask(a)?.descripcion||"Aviso independiente";$("customAlertDate").textContent=reminderDate(a);
+  $("customOpen").hidden=!linkedTask(a);$("customSnooze").value=localDateTimeInput(new Date(Date.now()+60*60000));$("customAlertError").textContent="";dialog.showModal();
+}
+function closeCustom(mute=1500){if(customCurrentId)customMuted.set(customCurrentId,Date.now()+mute);customCurrentId=null;$("customAlertModal").close();}
+function resolveCustom(action){
+  const a=reminders.find(x=>x.id===customCurrentId);if(!a){closeCustom();return;}
+  if(action==="open"){closeCustom(60000);if(linkedTask(a))openDetail(a.tareaId);return;}
+  if(action==="delete"){if(confirm("¿Eliminar el aviso y su historial definitivamente?")&&writeReminder(a,{},"Eliminado",true))closeCustom();return;}
+  if(action==="cancel"){if(writeReminder(a,{estado:"cancelado"},"Cancelado"))closeCustom();return;}
+  const value=$("customSnooze").value;
+  if(!parseLocalDateTime(value)||Date.parse(value)<=Date.now()){$("customAlertError").textContent="Selecciona una fecha y hora futura.";return;}
+  if(writeReminder(a,{fechaHora:value},"Pospuesto"))closeCustom();
+}
+$("quickSnooze").onclick=e=>{const b=e.target.closest("[data-minutes]");if(!b)return;const minutes=Number(b.dataset.minutes),d=new Date();if(minutes===1440)d.setDate(d.getDate()+1);else d.setTime(d.getTime()+minutes*60000);$("customSnooze").value=localDateTimeInput(d);resolveCustom("postpone");};
+$("customOpen").onclick=()=>resolveCustom("open");
+$("customCancel").onclick=()=>resolveCustom("cancel");
+$("customDelete").onclick=()=>resolveCustom("delete");
+$("customPostpone").onclick=()=>resolveCustom("postpone");
+$("customLater").onclick=()=>closeCustom(60000);
+$("customAlertModal").oncancel=e=>{e.preventDefault();closeCustom(60000);};
 
 // INICIO
 showPage("dashboard");
