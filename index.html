@@ -1240,12 +1240,11 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
 .alert-actions{display:flex;flex-wrap:wrap;gap:8px}.alert-actions button{flex:1 1 auto;min-height:36px}.alert-date{color:#925410;font-weight:600}
 .alert-bell{display:flex;align-items:center;gap:6px;border:1px solid #dce5ef;border-radius:10px;background:white;padding:7px 10px;color:#29476b;cursor:pointer;font-weight:700}.alert-bell span{border-radius:20px;background:#a74c13;color:white;padding:2px 6px;font-size:12px}
 .calendar-alert{background:#fff5e3!important;color:#784710!important;border:1px solid #f1d3a2!important;border-left:3px solid #d9922c!important;cursor:grab}.calendar-alert:active{cursor:grabbing}.calendar-day.alert-drop{outline:2px solid #d9922c;outline-offset:-2px;background:#fff8ea}
-.calendar-add-alert{border:0;background:#f0f3f8;color:#4a6078;border-radius:6px;cursor:pointer;margin:0 0 4px 5px;padding:2px 7px;font-size:14px}
 .calendar-kind-filters{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;padding:12px 0}.calendar-kind-filters label{display:flex;align-items:center;gap:5px}
 .calendar-grid.agenda-only{display:none!important}.calendar-agenda.agenda-only{display:block!important}
 .alert-list{display:grid;gap:8px}.alert-row{display:flex;align-items:center;gap:8px;justify-content:space-between;border:1px solid #e1e8f0;border-radius:9px;padding:10px;background:#fff;min-width:0}.alert-row>div{min-width:0;flex:1}.alert-row strong{display:block;white-space:pre-wrap;overflow-wrap:anywhere}.alert-row small{display:block;margin-top:3px;color:#62748a}.alert-row button{flex:none}.alert-row.is-late{border-color:#eab97f;background:#fffbf3}.alert-history-entry{padding:8px 0;border-bottom:1px solid #e2e8f0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px}
 #calendarAlerts{margin-top:16px;padding:16px;background:#f8fafc;border:1px solid #e1e8f0;border-radius:12px}#calendarAlerts h3{margin:0 0 10px;font-size:15px}
-@media(max-width:600px){.alert-body{padding:14px}.alert-row{flex-wrap:wrap}.alert-bell{padding:6px}.calendar-add-alert{font-size:16px}}
+@media(max-width:600px){.alert-body{padding:14px}.alert-row{flex-wrap:wrap}.alert-bell{padding:6px}}
 </style>
 </head>
 
@@ -1733,7 +1732,7 @@ body {font-family:"Inter","Segoe UI",Roboto,Arial,sans-serif;line-height:1.45}
  <label for="customSnooze">Posponer hasta</label><input id="customSnooze" type="datetime-local" class="form-control">
  <div class="alert-actions" id="quickSnooze"><button type="button" class="secondary-button" data-minutes="15">15 min</button><button type="button" class="secondary-button" data-minutes="60">1 h</button><button type="button" class="secondary-button" data-minutes="1440">Mañana</button></div>
  <div id="customAlertError" class="modal-error" role="alert"></div></div>
- <div class="modal-footer alert-actions"><button type="button" id="customOpen" class="secondary-button">Abrir tarea</button><button type="button" id="customCancel" class="secondary-button">Cancelar aviso</button><button type="button" id="customDelete" class="secondary-button">Eliminar</button><button type="button" id="customPostpone" class="primary-button">Posponer</button><button type="button" id="customLater" class="secondary-button">Cerrar por ahora</button></div>
+ <div class="modal-footer alert-actions"><button type="button" id="customOpen" class="secondary-button">Abrir tarea</button><button type="button" id="customCancel" class="secondary-button">Cancelar aviso</button><button type="button" id="customDelete" class="secondary-button">Eliminar</button><button type="button" id="customPostpone" class="primary-button">Posponer</button><button type="button" id="customLater" class="secondary-button">Cerrar</button></div>
 </dialog>
 
 <!-- AVISOS INTERNOS DE VENCIMIENTO -->
@@ -3649,7 +3648,7 @@ function renderCalendar() {
     number.className="calendar-day-number";
     number.textContent=day.getDate()+(key===localDate()?" · Hoy":"");
     cell.append(number);
-    if(!outside){cell.append(dayAlertAdd(key));attachReminderDrop(cell,key);}
+    if(!outside){attachReminderDrop(cell,key);}
     dayEvents.forEach(e=>cell.append(calendarEventButton(e)));
     grid.append(cell);
     if (!outside && (calendarMode==="week" || dayEvents.length || key===localDate())) {
@@ -3658,7 +3657,7 @@ function renderCalendar() {
       const header=document.createElement("h3");
       header.textContent=dateLabel(day,{weekday:"long",day:"numeric",month:"long"})+(key===localDate()?" · Hoy":"");
       row.append(header);
-      row.append(dayAlertAdd(key));attachReminderDrop(row,key);
+      attachReminderDrop(row,key);
       if (!dayEvents.length) {
         const empty=document.createElement("div");
         empty.className="agenda-empty";
@@ -5111,7 +5110,6 @@ $("calendarList").onclick=()=>{calendarAgendaMode=true;renderCalendar();};
 for(const id of ["calAssignments","calDeadlines","calReminders"])$(id).onchange=renderCalendar;
 $("alertAgendaFilter").onchange=renderAlertAgenda;
 $("alertBell").onclick=()=>{showPage("calendar");$("alertAgendaFilter").value="late";renderAlertAgenda();$("calendarAlerts").scrollIntoView({behavior:"smooth",block:"start"});dueAlertTick();};
-function dayAlertAdd(date){const b=document.createElement("button");b.type="button";b.className="calendar-add-alert";b.textContent="+";b.title="Añadir aviso el "+formatDate(date);b.setAttribute("aria-label",b.title);b.onclick=()=>openAlertEditor(null,null,date);return b;}
 function makeReminderEvent(a){
   const b=document.createElement("button");b.type="button";b.className="calendar-event calendar-alert";
   const label=document.createElement("span");label.className="calendar-event-type";label.textContent="🔔 Aviso · "+a.fechaHora.slice(11,16)+(Date.parse(a.fechaHora)<=Date.now()?" · Vencido":"");
