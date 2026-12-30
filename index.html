@@ -1925,7 +1925,9 @@ function formatDate(value) {
 function formatDueDate(value) {
   return value ? formatDate(value) : "Sin vencimiento";
 }
+// Las tareas antiguas sin hora conservan su vencimiento histórico.
 const DEFAULT_DUE_TIME="23:59";
+const NEW_DUE_TIME="10:00";
 function validDueTime(value){return typeof value==="string"&&/^([01]\d|2[0-3]):[0-5]\d$/.test(value);}
 function effectiveDueTime(task){return task?.fechaLimite?(validDueTime(task.horaLimite)?task.horaLimite:DEFAULT_DUE_TIME):"";}
 function dueKey(task){return task?.fechaLimite&&validYmd(task.fechaLimite)?task.fechaLimite+"T"+effectiveDueTime(task):"";}
@@ -3197,7 +3199,7 @@ $("newTaskButton").addEventListener("click",() => openModal());
 function syncTaskDueTime(){
   const time=$("taskDueTime"),enabled=!!$("taskDue").value;
   time.disabled=!enabled;time.required=enabled;
-  if(enabled&&!validDueTime(time.value))time.value=DEFAULT_DUE_TIME;
+  if(enabled&&!validDueTime(time.value))time.value=NEW_DUE_TIME;
   if(!enabled)time.value="";
 }
 $("taskDue").addEventListener("input",syncTaskDueTime);
